@@ -1,6 +1,12 @@
+import '../../../../core/design/keyboard_dismiss_surface.dart';
+
 import 'package:flutter/material.dart';
+
 import 'dart:async';
-import '../../../../core/design/auth_tokens.dart';
+
+import '../../../../app/dou_layout_host.dart';
+import '../../../../core/design/native_app_theme.dart';
+
 import '../../domain/trusted_identity_display_port.dart';
 import '../../domain/trusted_incoming_identity.dart';
 import 'trusted_identity_credentials_page.dart';
@@ -36,14 +42,13 @@ class _OverlayState extends State<TrustedIdentityOverlayApp> {
     final identity = _identity;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      builder: (context, child) =>
-          TooltipVisibility(visible: false, child: child!),
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AuthTokens.accent,
-        ).copyWith(primary: AuthTokens.accent),
+      builder: (context, child) => DouLayoutHost(
+        child: TooltipVisibility(
+          visible: false,
+          child: KeyboardDismissSurface(child: child!),
+        ),
       ),
+      theme: NativeAppTheme.light(),
       home: identity == null
           ? const Scaffold(backgroundColor: Color(0xFF383B40))
           : TrustedIdentityCredentialsPage(

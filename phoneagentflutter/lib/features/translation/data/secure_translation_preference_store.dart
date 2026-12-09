@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../core/storage/app_local_storage.dart';
 import '../../../core/storage/preference_operation_queue.dart';
 import '../domain/translation_preference_store.dart';
@@ -9,14 +11,14 @@ class SecureTranslationPreferenceStore implements TranslationPreferenceStore {
   const SecureTranslationPreferenceStore(
     this.scope, {
     this.legacyRead,
-    FlutterSecureStorage storage = const AppLocalStorage(
+    this._storage = const AppLocalStorage(
       preference: true,
       aOptions: AndroidOptions(encryptedSharedPreferences: true),
       iOptions: IOSOptions(
         accessibility: KeychainAccessibility.unlocked_this_device,
       ),
     ),
-  }) : _storage = storage;
+  });
   final String scope;
   final FlutterSecureStorage _storage;
   final Future<TranslationPreferences?> Function()? legacyRead;
@@ -74,9 +76,8 @@ abstract final class TranslationPreferenceCodec {
         allowed.contains(value[key]) ? value[key] as String : fallback;
     String language(String key, String fallback) =>
         value[key] is String &&
-            RegExp(
-              r'^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$',
-            ).hasMatch(value[key] as String)
+            RegExp(r'^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$')
+                .hasMatch(value[key] as String)
         ? value[key] as String
         : fallback;
     String country(String key) =>
@@ -107,9 +108,8 @@ abstract final class TranslationPreferenceCodec {
       forceBackend: value['forceBackend'] == true,
       simulatedCountryIso:
           value['simulatedCountryIso'] is String &&
-              RegExp(
-                r'^[A-Z]{2}$',
-              ).hasMatch(value['simulatedCountryIso'] as String)
+              RegExp(r'^[A-Z]{2}$')
+                  .hasMatch(value['simulatedCountryIso'] as String)
           ? value['simulatedCountryIso'] as String
           : '',
     );

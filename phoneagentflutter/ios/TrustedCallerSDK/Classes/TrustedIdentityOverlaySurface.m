@@ -107,7 +107,13 @@
             }
         } else reply(FlutterMethodNotImplemented);
     }];
-    FlutterViewController *controller = [[FlutterViewController alloc] initWithEngine:engine
+    // The optional app-owned subclass adds only read-only per-view layout data.
+    // Keep the SDK usable without that app class and its original controller path.
+    Class controllerClass = NSClassFromString(@"PhoneAgentDouFlutterViewController");
+    if (!controllerClass || ![controllerClass isSubclassOfClass:FlutterViewController.class]) {
+        controllerClass = FlutterViewController.class;
+    }
+    FlutterViewController *controller = [[controllerClass alloc] initWithEngine:engine
         nibName:nil bundle:nil];
     controller.modalPresentationStyle = UIModalPresentationFullScreen;
     controller.modalInPresentation = YES;

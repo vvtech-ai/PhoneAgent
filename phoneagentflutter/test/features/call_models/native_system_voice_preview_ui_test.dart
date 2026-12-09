@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,7 +48,8 @@ void main() {
         final button = find.bySemanticsLabel('试听Lzy');
         await show();
         expect(
-          tester.getSemantics(button).hasFlag(SemanticsFlag.isEnabled),
+          tester.getSemantics(button).flagsCollection.isEnabled ==
+              Tristate.isTrue,
           isTrue,
         );
         await tester.tap(button);
@@ -60,13 +63,15 @@ void main() {
         ]) {
           await blocked();
           expect(
-            tester.getSemantics(button).hasFlag(SemanticsFlag.isEnabled),
+            tester.getSemantics(button).flagsCollection.isEnabled ==
+                Tristate.isTrue,
             isFalse,
           );
         }
         await show(url: '');
         expect(
-          tester.getSemantics(button).hasFlag(SemanticsFlag.isEnabled),
+          tester.getSemantics(button).flagsCollection.isEnabled ==
+              Tristate.isTrue,
           isTrue,
         );
         await tester.tap(button);
@@ -118,7 +123,7 @@ void main() {
       expect([selected, previews], [0, 2]);
       await show(enabled: false);
       final node = tester.getSemantics(find.bySemanticsLabel('试听Andre'));
-      expect(node.hasFlag(SemanticsFlag.isEnabled), isFalse);
+      expect(node.flagsCollection.isEnabled == Tristate.isTrue, isFalse);
       expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
       await tester.tap(find.bySemanticsLabel('试听Andre'));
       expect([selected, previews], [0, 2]);

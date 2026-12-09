@@ -62,6 +62,11 @@ class CloneRequestDiagnostics {
 
   static DiagnosticCloneStage? _stage(String path) {
     const root = '/api/account/settings/voice-clone';
+    if (RegExp(
+      '^$root/professional/trainings/[A-Za-z0-9._-]+/reuse-certified-recording\$',
+    ).hasMatch(path)) {
+      return DiagnosticCloneStage.professionalCertificationReuse;
+    }
     if (path == '$root/models') return DiagnosticCloneStage.modelDirectory;
     if (path == '$root/verification/init') {
       return DiagnosticCloneStage.verificationInit;

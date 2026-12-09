@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/invite_registration_providers.dart';
 import '../../../auth/presentation/controller/auth_providers.dart';
 import '../controller/invite_welcome_controller.dart';
@@ -53,9 +54,12 @@ class _InviteWelcomePageState extends ConsumerState<InviteWelcomePage>
     }
   }
 
-  void _login() {
-    ref.read(authControllerProvider.notifier).useReferral(widget.code);
-    ref.read(pendingInviteProvider.notifier).continueLogin();
+  void _login({bool prompt = false}) {
+    final pending = ref.read(pendingInviteProvider.notifier);
+    if (!pending.separateCandidate) {
+      ref.read(authControllerProvider.notifier).useReferral(widget.code);
+    }
+    pending.continueLogin(prompt: prompt);
   }
 
   @override
@@ -68,7 +72,7 @@ class _InviteWelcomePageState extends ConsumerState<InviteWelcomePage>
       code: widget.code,
       state: ref.watch(inviteWelcomeProvider(_entry)),
       onBack: _login,
-      onContinue: _login,
+      onContinue: () => _login(prompt: true),
       onRetry: () => ref.read(inviteWelcomeProvider(_entry).notifier).load(),
     ),
   );

@@ -17,6 +17,9 @@ class CloneFlowState {
     this.canRerecord = false,
     this.creationFailed = false,
     this.identityRetry = false,
+    this.recordingSaveAccepted = false,
+    this.recordingSaved = false,
+    this.localRecordingAvailable = false,
   });
   final CloneEnrollmentState ui;
   final CloneFlowRecovery recovery;
@@ -28,6 +31,8 @@ class CloneFlowState {
   final bool resetCleanupPending;
   final bool saveFailed, canRerecord, creationFailed;
   final bool identityRetry;
+  final bool recordingSaveAccepted, recordingSaved;
+  final bool localRecordingAvailable;
   CloneFlowState copy({
     CloneEnrollmentState? ui,
     CloneFlowRecovery? recovery,
@@ -42,6 +47,9 @@ class CloneFlowState {
     bool? canRerecord,
     bool? creationFailed,
     bool? identityRetry,
+    bool? recordingSaveAccepted,
+    bool? recordingSaved,
+    bool? localRecordingAvailable,
   }) => CloneFlowState(
     ui: ui ?? this.ui,
     recovery: recovery ?? this.recovery,
@@ -56,5 +64,9 @@ class CloneFlowState {
     canRerecord: canRerecord ?? this.canRerecord,
     creationFailed: creationFailed ?? this.creationFailed,
     identityRetry: identityRetry ?? this.identityRetry,
+    recordingSaveAccepted: recordingSaveAccepted ?? this.recordingSaveAccepted,
+    recordingSaved: recordingSaved ?? this.recordingSaved,
+    localRecordingAvailable:
+        localRecordingAvailable ?? this.localRecordingAvailable,
   );
 }

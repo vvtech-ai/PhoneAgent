@@ -58,11 +58,14 @@ abstract final class TaskVoiceCodec {
 
   static VoiceGatewayEvent? decodeTts(String message) {
     final payload = _object(message);
+    final modelId = payload['modelId'], voiceCode = payload['voiceCode'];
     return switch (_type(payload)) {
       'ready' => const VoiceReady(),
       'pong' => const VoiceHeartbeatPong(),
       'started' => VoiceSynthesisStarted(
         generation: _optionalInt(payload, 'generation'),
+        modelId: modelId is String ? modelId : null,
+        voiceCode: voiceCode is String ? voiceCode : null,
       ),
       'complete' => VoiceSynthesisComplete(
         generation: _optionalInt(payload, 'generation'),

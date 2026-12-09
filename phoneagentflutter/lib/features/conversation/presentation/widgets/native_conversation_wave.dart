@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 enum NativeConversationWaveMode { standby, listening, speaking }
@@ -41,7 +42,7 @@ class _WaveState extends State<NativeConversationWave>
     final active =
         widget.mode != NativeConversationWaveMode.standby &&
         !MediaQuery.disableAnimationsOf(context) &&
-        TickerMode.of(context);
+        TickerMode.valuesOf(context).enabled;
     final next = active ? widget.mode : null;
     if (next == _running) return;
     _delay?.cancel();

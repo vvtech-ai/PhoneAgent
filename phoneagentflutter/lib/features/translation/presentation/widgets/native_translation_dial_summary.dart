@@ -1,5 +1,8 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_layout_scope.dart';
 
 /// Shared model and language entry row above the dial pad.
 class NativeTranslationDialSummary extends StatelessWidget {
@@ -32,6 +35,7 @@ class NativeTranslationDialSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dou = DouLayoutScope.dataOf(context).enabled;
     final languageLabel = translationEnabled ? languages : '实时翻译  关';
     final rate = multiplier;
     final rateLabel = rate != null && rate.isFinite && rate > 0
@@ -61,19 +65,37 @@ class NativeTranslationDialSummary extends StatelessWidget {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final languageWidth = measure(languageLabel, languageStyle) + 17;
+        const modelAffordanceWidth = 7 + 6 + 17.0;
+        const rateGap = 5.0;
+        const entryGap = 8.0;
+        final scaler = MediaQuery.textScalerOf(context);
         final minimumModelWidth =
-            7 +
-            6 +
-            17 +
-            math.min(
-              measure(model, _modelStyle),
-              MediaQuery.textScalerOf(context).scale(48),
-            ) +
-            (rateLabel == null ? 0 : 5 + measure(rateLabel, _rateStyle));
-        final stacked = languageWidth + minimumModelWidth + 8 > width;
+            modelAffordanceWidth +
+            math.min(measure(model, _modelStyle), scaler.scale(48)) +
+            (rateLabel == null ? 0 : rateGap + measure(rateLabel, _rateStyle));
+        final stacked =
+            !dou && languageWidth + minimumModelWidth + entryGap > width;
+        final languageSlotWidth = dou
+            ? math.min(
+                languageWidth,
+                math.max(width * .4, width - minimumModelWidth - entryGap),
+              )
+            : math.min(width, languageWidth);
+        final rateMaxWidth = dou
+            ? math.max(
+                0.0,
+                width -
+                    languageSlotWidth -
+                    entryGap -
+                    modelAffordanceWidth -
+                    rateGap -
+                    scaler.scale(_modelStyle.fontSize!),
+              )
+            : double.infinity;
         final modelEntry = _Entry(
           key: const ValueKey('translation-model-open'),
           maxWidth: width,
+          minHeight: dou ? 48 : 18,
           label: '翻译模型：$model${rateLabel == null ? '' : '，$rateLabel'}',
           onTap: onModel,
           children: [
@@ -98,8 +120,16 @@ class NativeTranslationDialSummary extends StatelessWidget {
             ),
             if (rateLabel != null)
               Padding(
-                padding: const EdgeInsets.only(left: 5),
-                child: Text(rateLabel, maxLines: 1, style: _rateStyle),
+                padding: const EdgeInsets.only(left: rateGap),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: rateMaxWidth),
+                  child: Text(
+                    rateLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _rateStyle,
+                  ),
+                ),
               ),
             const Icon(
               Icons.keyboard_arrow_down,
@@ -110,7 +140,9 @@ class NativeTranslationDialSummary extends StatelessWidget {
         );
         final languageEntry = _Entry(
           key: const ValueKey('translation-presets-open'),
-          maxWidth: math.min(width, languageWidth),
+          maxWidth: languageSlotWidth,
+          minHeight: dou ? 48 : 18,
+          trailing: dou,
           label: '设置双方语言，$languageLabel',
           onTap: onLanguages,
           children: [
@@ -119,6 +151,7 @@ class NativeTranslationDialSummary extends StatelessWidget {
                 languageLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                textAlign: dou ? TextAlign.end : null,
                 style: languageStyle,
               ),
             ),
@@ -146,8 +179,11 @@ class NativeTranslationDialSummary extends StatelessWidget {
               : Row(
                   children: [
                     Expanded(child: modelEntry),
-                    const SizedBox(width: 8),
-                    languageEntry,
+                    const SizedBox(width: entryGap),
+                    if (dou)
+                      SizedBox(width: languageSlotWidth, child: languageEntry)
+                    else
+                      languageEntry,
                   ],
                 ),
         );
@@ -163,11 +199,15 @@ class _Entry extends StatelessWidget {
     required this.label,
     required this.onTap,
     required this.children,
+    this.minHeight = 18,
+    this.trailing = false,
   });
   final double maxWidth;
   final String label;
   final VoidCallback? onTap;
   final List<Widget> children;
+  final double minHeight;
+  final bool trailing;
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
@@ -179,8 +219,14 @@ class _Entry extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: 18, maxWidth: maxWidth),
-          child: Row(mainAxisSize: MainAxisSize.min, children: children),
+          constraints: BoxConstraints(minHeight: minHeight, maxWidth: maxWidth),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: trailing
+                ? MainAxisAlignment.end
+                : MainAxisAlignment.start,
+            children: children,
+          ),
         ),
       ),
     ),

@@ -6,6 +6,25 @@ import 'package:phone_agent/features/dialer/presentation/widgets/dial_permission
 import 'package:phone_agent/core/design/native_business_dialog.dart';
 
 void main() {
+  testWidgets(
+    'iOS host skips initial rationale and requests system port',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(home: DialPermissionPreviewPage()),
+      );
+      await tester.tap(find.text('iOS 直接授权'));
+      await tester.pumpAndSettle();
+      expect(find.text('开启位置权限'), findsNothing);
+      expect(find.byType(NativeBusinessDialog), findsNothing);
+      expect(find.text('阶段：ready'), findsOneWidget);
+      expect(find.textContaining('location:request'), findsOneWidget);
+      expect(find.textContaining('callLog:'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets(
       'native location prompt short large text and backdrop $platform',
@@ -144,8 +163,12 @@ void main() {
   testWidgets(
     'iOS retains its existing settings return dialog',
     (tester) async {
-      await open(tester, 'Android 拒绝后去设置');
-      await tap(tester, find.widgetWithText(TextButton, '开启位置权限'));
+      await tester.pumpWidget(
+        const MaterialApp(home: DialPermissionPreviewPage()),
+      );
+      await tap(tester, find.text('Android 拒绝后去设置'));
+      expect(find.byType(NativeBusinessDialog), findsNothing);
+      expect(find.text('阶段：ready'), findsOneWidget);
       await tap(tester, find.text('打开拨号配置'));
       await tap(tester, find.byKey(const Key('translation-enabled')));
       await tap(tester, find.text('前往系统设置'));

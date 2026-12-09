@@ -1,11 +1,18 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
+import '../../../../core/design/dou/dou_layout_scope.dart';
+
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
+
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/native_model_refresh_button.dart';
 
 Future<T?> showNativeTranslationModelPanel<T>(
   BuildContext context, {
   required WidgetBuilder builder,
-}) => showGeneralDialog<T>(
+}) => showDouGeneralDialog<T>(
   context: context,
   useRootNavigator: false,
   barrierDismissible: true,
@@ -50,7 +57,12 @@ class NativeTranslationModelPanel extends StatelessWidget {
       mainAxisSize: ios ? MainAxisSize.max : MainAxisSize.min,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(20, 24, ios ? 8 : 20, 20),
+          padding: EdgeInsets.fromLTRB(
+            20,
+            24,
+            ios && !DouLayoutScope.dataOf(context).enabled ? 8 : 20,
+            20,
+          ),
           child: Row(
             children: [
               const Expanded(
@@ -73,14 +85,16 @@ class NativeTranslationModelPanel extends StatelessWidget {
               if (ios) const SizedBox(width: 4),
               SizedBox.square(
                 dimension: 44,
-                child: IconButton(
-                  tooltip: '关闭',
-                  onPressed: onClose,
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(
-                    Icons.close,
-                    size: 22,
-                    color: Color(0xFF999999),
+                child: NativeTooltipSemantics(
+                  child: IconButton(
+                    tooltip: '关闭',
+                    onPressed: onClose,
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(
+                      Icons.close,
+                      size: 22,
+                      color: Color(0xFF999999),
+                    ),
                   ),
                 ),
               ),

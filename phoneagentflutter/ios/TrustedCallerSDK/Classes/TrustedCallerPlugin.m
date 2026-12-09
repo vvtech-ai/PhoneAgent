@@ -8,12 +8,35 @@
 #import "TrustedCallerSystemCallObserver.h"
 #import "TrustedCallerIdentityLink.h"
 #import "TrustedCallerIncomingDiagnostics.h"
+#import "TrustedCallerApplicationNotifications.h"
 static TrustedCallerIncomingSession *latestIncoming;
 static NSUInteger latestConsumer;
 static TrustedIncomingReport activityReportObserver;
 
+// Register before engine creation, using Flutter's existing application
+// dispatcher so unhandled notifications still reach other legitimate delegates.
+@interface TrustedCallerProcessNotificationDelegate : NSObject <FlutterApplicationLifeCycleDelegate>
+@end
+@implementation TrustedCallerProcessNotificationDelegate
+- (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)token {
+    [TrustedCallerApplicationNotifications.shared receivedDeviceToken:token];
+}
+- (void)application:(UIApplication *)application didFailToRegisterForRemoteNotificationsWithError:(NSError *)error {
+    [TrustedCallerApplicationNotifications.shared receivedRegistrationError:error];
+}
+- (BOOL)application:(UIApplication *)application didReceiveRemoteNotification:(NSDictionary *)userInfo
+    fetchCompletionHandler:(void (^)(UIBackgroundFetchResult))completionHandler {
+    [TrustedCallerPlugin recordIncomingStage:@"incomingReceive" code:@"IOS_PUSH_BACKGROUND" result:@"received"];
+    return [TrustedCallerApplicationNotifications.shared receiveUserInfo:userInfo completion:^(BOOL verified) {
+        completionHandler(verified ? UIBackgroundFetchResultNewData : UIBackgroundFetchResultNoData);
+    }];
+}
+@end
+
 @interface TrustedCallerPlugin () <FlutterStreamHandler>
 @property (nonatomic, strong) TrustedCallerSettingsSurface *surface;
+@property (nonatomic, strong) NSObject<FlutterPluginRegistrar> *registrar;
+@property (nonatomic, weak) UIViewController *initialHost;
 @property (nonatomic) NSUInteger accountConsumer;
 @property (nonatomic, strong) TrustedCallerIncomingSession *incoming;
 @property (nonatomic, strong) TrustedCallerSystemCallObserver *callObserver;
@@ -23,26 +46,29 @@ static TrustedIncomingReport activityReportObserver;
     [self registerWithRegistrar:registrar host:nil];
 }
 + (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar host:(UIViewController *)host {
+    [self registerWithRegistrar:registrar host:host settingsGeometryDidChange:nil];
+}
++ (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar settingsGeometryDidChange:(void (^)(UIWindow *))didChange {
+    [self registerWithRegistrar:registrar host:nil settingsGeometryDidChange:didChange];
+}
++ (BOOL)isSettingsPresentation:(UIViewController *)controller {
+    return [TrustedCallerSettingsSurface isSettingsPresentation:controller];
+}
++ (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar host:(UIViewController *)host
+    settingsGeometryDidChange:(void (^)(UIWindow *))didChange {
     FlutterMethodChannel *channel = [FlutterMethodChannel
         methodChannelWithName:@"phone_agent/trusted_caller" binaryMessenger:registrar.messenger];
     TrustedCallerPlugin *plugin = [[self alloc] init];
+    plugin.registrar = registrar;
+    plugin.initialHost = host;
     plugin.surface = [[TrustedCallerSettingsSurface alloc] initWithHost:host];
+    plugin.surface.geometryDidChange = didChange;
     [plugin.surface configureIdentityOverlayWithMessenger:registrar.messenger];
     [registrar addMethodCallDelegate:plugin channel:channel];
-    plugin.accountConsumer = [TrustedCallerPushRegistration.sharedRegistration attachConsumer];
+    plugin.accountConsumer = [TrustedCallerApplicationNotifications.shared attachConsumer];
     [TrustedCallerIncomingDiagnostics.shared attachConsumer:plugin.accountConsumer];
-    static TrustedCallerIncomingSession *incoming;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{
-        incoming = [[TrustedCallerIncomingSession alloc]
-            initWithBootstrap:^(void (^completion)(BOOL)) {
-                [TrustedCallerSdkClient.sharedClient initializeWithCompletion:completion];
-            } parse:^(TrustedCallerIncomingPayload *payload, void (^completion)(NSInteger, id)) {
-                [TrustedCallerSdkClient.sharedClient verifyIncomingPayload:payload completion:completion];
-            }];
-    });
+    TrustedCallerIncomingSession *incoming = TrustedCallerApplicationNotifications.shared.incoming;
     plugin.incoming = incoming;
-    [incoming attachConsumer:plugin.accountConsumer];
     latestIncoming = incoming;
     latestConsumer = plugin.accountConsumer;
     [incoming setLifecycleListener:activityReportObserver forKey:@"activity" consumer:latestConsumer];
@@ -57,7 +83,7 @@ static TrustedIncomingReport activityReportObserver;
     FlutterEventChannel *events = [FlutterEventChannel
         eventChannelWithName:@"phone_agent/trusted_caller_incoming" binaryMessenger:registrar.messenger];
     [events setStreamHandler:plugin];
-    [registrar addApplicationDelegate:plugin];
+    [registrar addSceneDelegate:plugin];
     [registrar publish:plugin];
 }
 - (void)handleMethodCall:(FlutterMethodCall *)call result:(FlutterResult)result {
@@ -110,24 +136,58 @@ static TrustedIncomingReport activityReportObserver;
         [self.surface markIntroductionSeen:owner reply:reply];
     } else if ([call.method isEqualToString:@"openSettings"]) {
         [TrustedCallerPushRegistration.sharedRegistration retryForOwner:owner.metadata];
+        // Registration may precede the scene's root view controller.
+        [self.surface updateHost:self.registrar ? self.registrar.viewController : self.initialHost];
         [self.surface openSettings:owner reply:reply];
     } else {
         [self.surface releaseSurface:owner];
         result(nil);
     }
 }
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    [TrustedCallerPushRegistration.sharedRegistration requestStartupAuthorization];
++ (void)startApplicationNotificationsWithProvider:(NSObject<FlutterAppLifeCycleProvider> *)provider
+    launchOptions:(NSDictionary *)launchOptions {
+    NSAssert(NSThread.isMainThread, @"Application notifications start on main thread");
+    static TrustedCallerProcessNotificationDelegate *delegate;
+    static __weak NSObject<FlutterAppLifeCycleProvider> *registeredProvider;
+    if (!delegate) delegate = [TrustedCallerProcessNotificationDelegate new];
+    if (registeredProvider != provider) {
+        [provider addApplicationLifeCycleDelegate:delegate];
+        registeredProvider = provider;
+    }
+    [TrustedCallerApplicationNotifications.shared start];
     id payload = launchOptions[UIApplicationLaunchOptionsRemoteNotificationKey];
     if ([payload isKindOfClass:NSDictionary.class]) {
+        [self recordIncomingStage:@"incomingReceive" code:@"IOS_PUSH_COLD" result:@"received"];
+        [TrustedCallerApplicationNotifications.shared receiveUserInfo:payload completion:^(BOOL verified) {}];
+    }
+}
+- (BOOL)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session
+    options:(UISceneConnectionOptions *)options {
+    BOOL handled = NO;
+    if (options.notificationResponse) {
+        NSDictionary *payload = options.notificationResponse.notification.request.content.userInfo;
         [TrustedCallerPlugin recordIncomingStage:@"incomingReceive" code:@"IOS_PUSH_COLD" result:@"received"];
-        [self.incoming receiveUserInfo:payload now:NSDate.date.timeIntervalSince1970
+        handled = [self.incoming receiveUserInfo:payload now:NSDate.date.timeIntervalSince1970
             consumer:self.accountConsumer completion:^(BOOL verified) {}];
     }
-    return YES;
+    for (UIOpenURLContext *context in options.URLContexts) {
+        if ([TrustedCallerPlugin handleTrustedIdentityURL:context.URL]) handled = YES;
+    }
+    return handled;
 }
-- (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken {
-    [TrustedCallerPushRegistration.sharedRegistration receivedDeviceToken:deviceToken];
+- (BOOL)scene:(UIScene *)scene openURLContexts:(NSSet<UIOpenURLContext *> *)contexts {
+    BOOL handled = NO;
+    for (UIOpenURLContext *context in contexts) {
+        if ([TrustedCallerPlugin handleTrustedIdentityURL:context.URL]) handled = YES;
+    }
+    return handled;
+}
+- (void)sceneDidDisconnect:(UIScene *)scene {
+    [self.surface close];
+    [self.surface updateHost:nil];
+}
+- (void)sceneDidBecomeActive:(UIScene *)scene {
+    [TrustedCallerNotificationRelay.sharedRelay install];
 }
 + (void)recordIncomingStage:(NSString *)stage code:(NSString *)code result:(NSString *)result {
     [TrustedCallerIncomingDiagnostics.shared recordStage:stage code:code result:result];
@@ -143,12 +203,6 @@ static TrustedIncomingReport activityReportObserver;
 + (BOOL)handleTrustedIdentityURL:(NSURL *)url {
     NSString *eventId = TrustedCallerEventIdFromURL(url);
     return eventId && [latestIncoming requestPresentationForEventId:eventId consumer:latestConsumer now:NSDate.date.timeIntervalSince1970];
-}
-- (void)application:(UIApplication *)application didFailToRegisterForRemoteNotificationsWithError:(NSError *)error {
-    [TrustedCallerPushRegistration.sharedRegistration receivedRegistrationError:error];
-}
-- (void)applicationDidBecomeActive:(UIApplication *)application {
-    [TrustedCallerNotificationRelay.sharedRelay install];
 }
 - (FlutterError *)onListenWithArguments:(id)arguments eventSink:(FlutterEventSink)events {
     [TrustedCallerIncomingDiagnostics.shared listen:events consumer:self.accountConsumer];
@@ -169,19 +223,12 @@ static TrustedIncomingReport activityReportObserver;
     [self.incoming cancelListener:self.accountConsumer];
     return nil;
 }
-- (BOOL)application:(UIApplication *)application didReceiveRemoteNotification:(NSDictionary *)userInfo
-    fetchCompletionHandler:(void (^)(UIBackgroundFetchResult))completionHandler {
-    [TrustedCallerPlugin recordIncomingStage:@"incomingReceive" code:@"IOS_PUSH_BACKGROUND" result:@"received"];
-    return [self.incoming receiveUserInfo:userInfo now:NSDate.date.timeIntervalSince1970
-        consumer:self.accountConsumer completion:^(BOOL verified) {
-            completionHandler(verified ? UIBackgroundFetchResultNewData : UIBackgroundFetchResultNoData);
-        }];
-}
 - (void)detachFromEngineForRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
+    self.registrar = nil;
+    self.initialHost = nil;
     [self.callObserver stop];
     [self.surface close];
-    [TrustedCallerPushRegistration.sharedRegistration detachConsumer:self.accountConsumer];
-    [self.incoming attachConsumer:self.accountConsumer + 1];
+    [TrustedCallerApplicationNotifications.shared detachConsumer:self.accountConsumer];
     [TrustedCallerNotificationRelay.sharedRelay detachConsumer:self.accountConsumer];
 }
 @end

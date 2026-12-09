@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../domain/task_voice.dart';
 
 class TaskVoiceState {
@@ -18,8 +21,27 @@ class TaskVoiceState {
 class TaskVoiceController extends StateNotifier<TaskVoiceState> {
   TaskVoiceController(this.store) : super(const TaskVoiceState());
   final TaskVoiceStore store;
-  Future<void> load() async {
-    if (state.busy) return;
+  Future<void>? _pendingLoad;
+  Future<void>? _pendingSelection;
+
+  Future<void> load() {
+    // A playback starting during a save must use its resolved selection.
+    final pending = _pendingSelection ?? _pendingLoad;
+    if (pending != null) return pending;
+    if (state.busy) return Future<void>.value();
+
+    // Store the future before notifying listeners that loading has started.
+    final completion = Completer<void>();
+    _pendingLoad = completion.future;
+    completion.complete(
+      _load().whenComplete(() {
+        _pendingLoad = null;
+      }),
+    );
+    return completion.future;
+  }
+
+  Future<void> _load() async {
     state = TaskVoiceState(
       voice: state.voice,
       voices: state.voices,
@@ -49,13 +71,26 @@ class TaskVoiceController extends StateNotifier<TaskVoiceState> {
     }
   }
 
-  Future<void> select(TaskVoice voice) async {
+  Future<void> select(TaskVoice voice) {
     if (!state.ready ||
         state.busy ||
+        _pendingSelection != null ||
         state.voice == voice ||
         !state.voices.contains(voice)) {
-      return;
+      return Future<void>.value();
     }
+
+    final completion = Completer<void>();
+    _pendingSelection = completion.future;
+    completion.complete(
+      _select(voice).whenComplete(() {
+        _pendingSelection = null;
+      }),
+    );
+    return completion.future;
+  }
+
+  Future<void> _select(TaskVoice voice) async {
     final previous = state.voice;
     state = TaskVoiceState(
       voice: previous,

@@ -12,8 +12,8 @@ class InviteEntryPresentation {
     return InviteEntryPresentation(
       activity != null,
       equal
-          ? '邀请好友注册 Phone Agent，双方各得 ${personal.inviterPoints} 积分'
-          : '邀请好友注册 Phone Agent，邀请奖励以活动规则为准',
+          ? '邀请好友注册 PhoneAgent，双方各得 ${personal.inviterPoints} 积分'
+          : '邀请好友注册 PhoneAgent，邀请奖励以活动规则为准',
     );
   }
   final bool visible;

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/android_bundled_font.dart';
 import '../../../../core/design/native_detail_header.dart';
 import '../../domain/identity_profile.dart';
 import '../controller/identity_controller.dart';
@@ -31,7 +33,7 @@ class IdentityPage extends StatelessWidget {
   final IdentityActions actions;
   @override
   Widget build(BuildContext context) => DefaultTextStyle(
-    style: IdentityStyle.body,
+    style: IdentityStyle.body.copyWith(fontFamily: AndroidBundledFont.family),
     child: Column(
       children: [
         NativeDetailHeader(

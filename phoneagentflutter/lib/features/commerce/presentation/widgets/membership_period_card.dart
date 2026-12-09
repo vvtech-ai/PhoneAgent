@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/android_font_weight.dart';
+import '../../../../core/design/native_text.dart';
+
 import '../../domain/commerce_catalog.dart';
 import '../controller/catalog_controller.dart';
 import 'commerce_display_format.dart';
@@ -21,6 +25,7 @@ class MembershipPeriodCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = state.selectedMonths == offer.months;
     final original = membershipOriginalPrice(state, offer);
+    final monthlyPrice = membershipMonthlyPrice(state, offer);
     return InkWell(
       onTap: onSelect,
       borderRadius: BorderRadius.circular(14),
@@ -39,7 +44,7 @@ class MembershipPeriodCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
+            NativeText(
               offer.months == null ? '会员套餐' : periodName(offer.months!),
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             ),
@@ -48,8 +53,18 @@ class MembershipPeriodCard extends StatelessWidget {
               state: state,
               offer: offer,
               onReload: onReload,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              style: AndroidFontWeight.apply(
+                context,
+                const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
             ),
+            if (monthlyPrice != null) ...[
+              const SizedBox(height: 3),
+              Text(
+                monthlyPrice,
+                style: const TextStyle(fontSize: 9, color: Color(0xFF686C75)),
+              ),
+            ],
             const SizedBox(height: 4),
             if (original != null)
               Wrap(
@@ -65,7 +80,7 @@ class MembershipPeriodCard extends StatelessWidget {
                       decoration: TextDecoration.lineThrough,
                     ),
                   ),
-                  Text(
+                  NativeText(
                     '${(offer.cashAmountFen * 10 / original).toStringAsFixed(1)}折',
                     style: const TextStyle(
                       fontSize: 9,

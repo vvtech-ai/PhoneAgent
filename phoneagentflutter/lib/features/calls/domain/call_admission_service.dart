@@ -1,5 +1,6 @@
 import 'call_admission.dart';
 import 'call_launch_request.dart';
+import '../../call_models/domain/call_model_price.dart';
 
 /// Per conversation. A missing balance delegates to the backend atomic check;
 /// failed notice persistence never turns a known-insufficient balance into allow.
@@ -10,13 +11,15 @@ class CallAdmissionService {
     required this.readBalance,
     required this.refreshBalance,
     required this.readModel,
+    required this.readPrice,
     this.modelAvailable,
     this.wait = Future<void>.delayed,
   });
   final CallAdmissionNoticeStore store;
   final CallAdmissionNoticeRepository notices;
   final int? Function() readBalance;
-  final String? Function() readModel;
+  final Object? Function() readModel;
+  final Future<CallModelPrice> Function() readPrice;
   final bool Function()? modelAvailable;
   bool get modelReady => modelAvailable?.call() ?? true;
   void ensureModelAvailable() {
@@ -51,9 +54,16 @@ class CallAdmissionService {
     }
     if (!isCurrent()) return null;
     ensureModelAvailable();
+    final model = readModel();
+    final price = await readPrice();
+    if (!isCurrent()) return null;
+    ensureModelAvailable();
+    if (model != readModel()) {
+      throw StateError('Call model changed while reading price');
+    }
     CallAdmissionDecision decide(int? balance) => CallAdmissionPolicy.evaluate(
       balance: balance,
-      model: readModel(),
+      price: price,
       recipients: request.confirmation.recipientCount,
       notified: notified,
       persistenceFailed: persistenceFailed,
@@ -66,6 +76,9 @@ class CallAdmissionService {
       final balance = await refreshBalance();
       if (!isCurrent()) return null;
       ensureModelAvailable();
+      if (model != readModel()) {
+        throw StateError('Call model changed while reading balance');
+      }
       decision = decide(balance);
     }
     // Restored confirmation gates only a repeated insufficiency. The user's

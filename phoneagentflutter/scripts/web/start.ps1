@@ -1,10 +1,10 @@
-param([string]$Flutter = 'E:/dev/flutter/bin/flutter.bat')
+param([string]$Flutter)
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 Set-Location -LiteralPath $projectRoot
-if (!(Test-Path -LiteralPath $Flutter -PathType Leaf)) {
-  throw "Flutter executable not found: $Flutter"
-}
+. (Join-Path $PSScriptRoot '../flutter-sdk.ps1')
+$Flutter = Get-PhoneAgentFlutter $Flutter
+Assert-PhoneAgentFlutterVersion $Flutter $projectRoot
 Get-Command node -ErrorAction Stop | Out-Null
 foreach ($port in @(8080, 8090)) {
   if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {

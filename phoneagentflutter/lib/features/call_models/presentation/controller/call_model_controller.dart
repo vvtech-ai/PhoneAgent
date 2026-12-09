@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../domain/call_models.dart';
 import '../../domain/clone_voice.dart';
 
@@ -44,6 +45,16 @@ class CallModelState {
       : modelName(voiceProvider ?? '', '');
   bool get canUseVoiceModel =>
       !loading && !saving && voiceModel?.available == true;
+
+  bool get voiceActionsBusy =>
+      voiceLoading || cloneLoading || voiceSaving || saving;
+
+  /// Null while the panel is still deciding whether creation can be shown.
+  bool? get showsCloneCreation {
+    if (!supportsCloneVoice(cloneProvider)) return false;
+    if (voiceActionsBusy || cloneNeedsRefresh) return null;
+    return cloneError.isEmpty && clone?.canSelect != true;
+  }
 
   bool get canDeleteClone =>
       voiceProvider != null &&
@@ -95,12 +106,12 @@ class CallModelState {
 }
 
 class CallModelController extends StateNotifier<CallModelState> {
-  CallModelController(this._repository, {CloneVoiceRepository? cloneRepository})
-    : _cloneRepository = cloneRepository,
-      super(const CallModelState());
+  CallModelController(this._repository, {this._cloneRepository})
+    : super(const CallModelState());
   final CallModelRepository _repository;
   final CloneVoiceRepository? _cloneRepository;
   int _catalogGeneration = 0, _voiceGeneration = 0;
+  int get selectionRevision => _catalogGeneration;
   bool _refreshAfterSave = false;
 
   Future<void> load() async {

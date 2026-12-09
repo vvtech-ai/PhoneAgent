@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:phone_agent/features/tasks/domain/task_record_presentation.dart';
 import 'package:flutter/semantics.dart';
@@ -76,7 +78,8 @@ void main() {
             expect(
               tester
                   .getSemantics(find.bySemanticsLabel('正在同步...，任务列表会自动更新'))
-                  .hasFlag(SemanticsFlag.isButton),
+                  .flagsCollection
+                  .isButton,
               isFalse,
             );
             const failed = TaskCatalog(
@@ -90,8 +93,8 @@ void main() {
                 '同步失败，点击重试，部分任务同步失败（保留上次数据）',
               );
               final node = tester.getSemantics(action);
-              expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
-              expect(node.hasFlag(SemanticsFlag.isEnabled), !busy);
+              expect(node.flagsCollection.isButton, isTrue);
+              expect(node.flagsCollection.isEnabled == Tristate.isTrue, !busy);
               expect(
                 node.getSemanticsData().hasAction(SemanticsAction.tap),
                 !busy,

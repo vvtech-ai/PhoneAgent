@@ -1,4 +1,4 @@
-import '../../../../core/diagnostics/diagnostic_event.dart';
+import '../../../core/diagnostics/diagnostic_event.dart';
 
 /// Captures the request's owner once. Logging failures cannot affect the query.
 class InviteResolveDiagnostics {

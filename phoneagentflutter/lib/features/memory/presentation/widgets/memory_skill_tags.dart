@@ -1,4 +1,6 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
 import '../../domain/account_memory.dart';
 import 'memory_frame.dart';
 
@@ -85,19 +87,21 @@ class MemorySkillTags extends StatelessWidget {
                         ),
                       ),
                     ),
-                    IconButton(
-                      tooltip: '移除${tag.name}标签',
-                      padding: const EdgeInsets.all(11),
-                      constraints: const BoxConstraints(),
-                      onPressed: enabled
-                          ? () => onRemove(tag.id.isEmpty ? null : tag.id)
-                          : null,
-                      icon: Icon(
-                        Icons.close,
-                        size: 14,
-                        color: tag.enabled
-                            ? MemoryColors.blue
-                            : MemoryColors.secondary,
+                    NativeTooltipSemantics(
+                      child: IconButton(
+                        tooltip: '移除${tag.name}标签',
+                        padding: const EdgeInsets.all(11),
+                        constraints: const BoxConstraints(),
+                        onPressed: enabled
+                            ? () => onRemove(tag.id.isEmpty ? null : tag.id)
+                            : null,
+                        icon: Icon(
+                          Icons.close,
+                          size: 14,
+                          color: tag.enabled
+                              ? MemoryColors.blue
+                              : MemoryColors.secondary,
+                        ),
                       ),
                     ),
                   ],

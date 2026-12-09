@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/commerce_diagnostics.dart';
 import '../../domain/commerce_catalog.dart';
 import '../../domain/membership_purchase_eligibility.dart';
@@ -15,13 +16,13 @@ class CatalogState {
     this.loading = false,
     this.error = '',
     this.selectedLevel = 'BASIC',
-    int selectedMonths = 1,
+    this._selectedMonths = 1,
     this.agreementAccepted = false,
     this.channelAvailable = false,
     this.platformProducts = const {},
     this.requiresPlatformProducts = false,
     this.platformStatus = PlatformProductsStatus.idle,
-  }) : _selectedMonths = selectedMonths;
+  });
   final PlatformProductsStatus platformStatus;
   final CommerceCatalog? catalog;
   final MembershipCurrent? membership;
@@ -45,9 +46,9 @@ class CatalogState {
       .where((p) => p.productType == type && p.available && _salesEnabled(p))
       .toList();
   List<ProductOffer> get offers =>
-      visibleOffers(
-          'MEMBERSHIP',
-        ).where((p) => p.level == selectedLevel).toList()
+      visibleOffers('MEMBERSHIP')
+          .where((p) => p.level == selectedLevel)
+          .toList()
         ..sort((a, b) => (a.months ?? 0).compareTo(b.months ?? 0));
   int get selectedMonths {
     final available = offers;

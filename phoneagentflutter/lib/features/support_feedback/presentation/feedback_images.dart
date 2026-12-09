@@ -1,4 +1,6 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
 import '../domain/feedback.dart';
 
 class FeedbackImages extends StatelessWidget {
@@ -45,10 +47,12 @@ class FeedbackImages extends StatelessWidget {
                               children: [
                                 Align(
                                   alignment: Alignment.centerRight,
-                                  child: IconButton(
-                                    tooltip: '关闭图片预览',
-                                    onPressed: () => Navigator.pop(context),
-                                    icon: const Icon(Icons.close),
+                                  child: NativeTooltipSemantics(
+                                    child: IconButton(
+                                      tooltip: '关闭图片预览',
+                                      onPressed: () => Navigator.pop(context),
+                                      icon: const Icon(Icons.close),
+                                    ),
                                   ),
                                 ),
                                 Flexible(
@@ -78,18 +82,20 @@ class FeedbackImages extends StatelessWidget {
               Positioned(
                 top: -7,
                 right: -4,
-                child: IconButton.filled(
-                  constraints: const BoxConstraints.tightFor(
-                    width: 32,
-                    height: 32,
+                child: NativeTooltipSemantics(
+                  child: IconButton.filled(
+                    constraints: const BoxConstraints.tightFor(
+                      width: 32,
+                      height: 32,
+                    ),
+                    padding: EdgeInsets.zero,
+                    tooltip: '删除图片 ${i + 1}',
+                    style: IconButton.styleFrom(
+                      backgroundColor: const Color(0xFF44414E),
+                    ),
+                    onPressed: busy ? null : () => onRemove(i),
+                    icon: const Icon(Icons.close, size: 20),
                   ),
-                  padding: EdgeInsets.zero,
-                  tooltip: '删除图片 ${i + 1}',
-                  style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFF44414E),
-                  ),
-                  onPressed: busy ? null : () => onRemove(i),
-                  icon: const Icon(Icons.close, size: 20),
                 ),
               ),
             ],

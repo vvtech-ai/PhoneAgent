@@ -1,4 +1,7 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/native_page_header.dart';
 import '../../../../core/design/shell_tokens.dart';
 import '../../domain/points_presentation.dart';
@@ -167,9 +170,11 @@ class PointsLedgerPage extends StatelessWidget {
                           style: TextButton.styleFrom(
                             foregroundColor: const Color(0xFF276EF1),
                             padding: const EdgeInsets.all(16),
-                            textStyle: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
+                            textStyle: AndroidBundledFont.apply(
+                              const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
                           ),
                           child: Text(state.loadingNext ? '加载中…' : '加载更多'),

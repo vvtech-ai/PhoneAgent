@@ -1,5 +1,9 @@
 import '../widgets/membership_plan_details_button.dart';
+
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/native_text.dart';
+
 import '../../domain/commerce_catalog.dart';
 import '../controller/catalog_controller.dart';
 import '../widgets/commerce_widgets.dart';
@@ -58,10 +62,11 @@ class MembershipPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CommerceScaffold(
     title: '会员与积分',
+    douWideBodyWidth: 800,
     onBack: onBack,
     action: TextButton(
       onPressed: onOrders,
-      child: const Text(
+      child: NativeText(
         '订单与发票',
         style: TextStyle(
           fontSize: 13,
@@ -190,7 +195,7 @@ class MembershipPage extends StatelessWidget {
                                     ]
                                   : null,
                             ),
-                            child: Text(
+                            child: NativeText(
                               membershipName(level),
                               textAlign: TextAlign.center,
                               style: TextStyle(

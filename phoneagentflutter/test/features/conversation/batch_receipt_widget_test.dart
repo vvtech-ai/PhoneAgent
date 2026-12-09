@@ -11,6 +11,60 @@ import 'package:phone_agent/features/conversation/presentation/widgets/call_rece
 import 'package:phone_agent/features/conversation/presentation/widgets/conversation_message_tile.dart';
 
 void main() {
+  testWidgets(
+    'only DIY batch badges prefer the short outcome over business text',
+    (tester) async {
+      const headline = '已确认今晚线上看房';
+      const businessResult = '确认今晚8点线上看房，通过线上链接方式，链接发至其手机号';
+      final result = BatchReceipt.fromJson({
+        'status': 'COMPLETED',
+        'totalCount': 1,
+        'items': [
+          {
+            'itemId': 'diy-item',
+            'targetName': '合成甲',
+            'status': 'SUCCESS',
+            'headline': headline,
+            'receiptFields': [
+              {
+                'key': 'businessResult',
+                'label': '业务结果',
+                'value': businessResult,
+              },
+            ],
+          },
+        ],
+      }, fallbackId: 'diy-result');
+      for (final isDiy in [false, true]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: ConversationMessageTile(
+                  message: ConversationMessage(
+                    id: 'diy-result',
+                    role: MessageRole.assistant,
+                    text: '',
+                    batchReceipt: result,
+                  ),
+                  isDiyTask: isDiy,
+                  optionsEnabled: false,
+                  onChoose: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.text(headline), findsOneWidget);
+        expect(find.text('已完成'), isDiy ? findsOneWidget : findsNothing);
+        expect(
+          find.text(businessResult),
+          isDiy ? findsNothing : findsOneWidget,
+        );
+      }
+    },
+  );
+
   final receipt = BatchReceipt.fromJson({
     'status': 'RUNNING',
     'totalCount': 4,
@@ -251,9 +305,9 @@ void main() {
         },
       ),
     ];
-    final result = ConversationMessages.project(
-      facts,
-    ).where((message) => message.batchReceipt != null).single;
+    final result = ConversationMessages.project(facts)
+        .where((message) => message.batchReceipt != null)
+        .single;
     final live = ReceiptMessageMapper.fromFinal({
       'text': '本次任务已结束，结果处理异常',
       'batchCallResult': {

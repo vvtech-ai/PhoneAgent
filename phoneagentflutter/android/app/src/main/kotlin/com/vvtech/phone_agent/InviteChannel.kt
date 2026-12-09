@@ -47,6 +47,10 @@ class InviteChannel(private val activity: Activity, messenger: BinaryMessenger) 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) { sink = events }
     override fun onCancel(arguments: Any?) { sink = null }
     private fun save(data: ByteArray?, result: MethodChannel.Result) {
+        if (!StartupPrivacy.businessStarted) {
+            result.error("PRIVACY_REQUIRED", "请先同意隐私说明", null)
+            return
+        }
         if (pending != null) { result.error("BUSY", "保存进行中", null); return }
         if (data == null || data.size !in 8..10485760 ||
             !data.take(8).toByteArray().contentEquals(byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10))) {

@@ -4,6 +4,26 @@ import { test } from 'node:test';
 import { once } from 'node:events';
 import { createDevServer } from './dev-server.mjs';
 
+test('missing upstream is reported locally', async () => {
+  const proxy = createDevServer({ api: null, translationCatalog: {} });
+  proxy.listen(0, '127.0.0.1');
+  await once(proxy, 'listening');
+  const base = `http://127.0.0.1:${proxy.address().port}`;
+  try {
+    for (const path of [
+      '/aiassistant-api/status',
+      '/translation-catalog/US/api/app-translation-calls/languages',
+    ]) {
+      const response = await fetch(base + path);
+      assert.equal(response.status, 503);
+      assert.equal(await response.text(), 'Development upstream not configured');
+    }
+  } finally {
+    proxy.closeAllConnections();
+    proxy.close();
+  }
+});
+
 test('translation proxy only permits fixed catalog GET and strips credentials', async () => {
   let queries = 0;
   const upstream = http.createServer((req, res) => {

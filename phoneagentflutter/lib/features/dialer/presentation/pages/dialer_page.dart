@@ -1,5 +1,10 @@
+import '../../../calls/presentation/widgets/dou_special_safe_area.dart';
 import '../widgets/native_dial_pad.dart';
+import '../../../../core/design/dou/dou_layout_scope.dart';
+import '../widgets/dou_dialer_layout.dart';
+
 import 'package:flutter/material.dart';
+
 import '../widgets/dialer_bottom_actions.dart';
 import '../widgets/native_dial_number_header.dart';
 import '../controller/dialer_controller.dart';
@@ -19,6 +24,7 @@ class DialerPage extends StatelessWidget {
     this.bottomNote,
     this.suggestions,
     this.dialLabel = '拨号',
+    this.translationHistory = false,
     this.translationEnabled = false,
   });
   final DialerState state;
@@ -29,18 +35,23 @@ class DialerPage extends StatelessWidget {
   final Widget? suggestions;
   final String dialLabel;
   final bool translationEnabled;
+  final bool translationHistory;
   final ValueChanged<String> onDigit;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
+    body: DouSpecialSafeArea(
       child: ColoredBox(
         color: const Color(0xFFF8F9FC),
         child: Column(
           children: [
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
+                padding: EdgeInsets.symmetric(
+                  horizontal: DouLayoutScope.metricsOf(context).enabled
+                      ? 0
+                      : 28,
+                ),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final header = Column(
@@ -96,6 +107,32 @@ class DialerPage extends StatelessWidget {
                         NativeDialPad(onDigit: state.busy ? null : onDigit),
                       ],
                     );
+                    final dou = DouLayoutScope.metricsOf(context);
+                    if (dou.enabled) {
+                      return DouDialerLayout(
+                        translationHistory: translationHistory,
+                        showHistoryDivider:
+                            translationHistory && state.input.isEmpty,
+                        header: header,
+                        records: suggestions ?? const SizedBox.shrink(),
+                        keypad: tail,
+                        actions: DialerBottomActions(
+                          busy: state.busy,
+                          hasInput: state.input.isNotEmpty,
+                          translationEnabled: translationEnabled,
+                          dialLabel: dialLabel,
+                          onClose: onClose,
+                          onDial: onDial,
+                          onDelete: onDelete,
+                          onClear: onClear,
+                          note: dou.sideRail ? null : bottomNote,
+                          showClose: !dou.sideRail,
+                          rail: dou.sideRail,
+                        ),
+                        onClose: onClose,
+                        note: bottomNote,
+                      );
+                    }
                     final compact =
                         state.preview ||
                         onPreview != null ||
@@ -141,17 +178,18 @@ class DialerPage extends StatelessWidget {
                 ),
               ),
             ),
-            DialerBottomActions(
-              busy: state.busy,
-              hasInput: state.input.isNotEmpty,
-              translationEnabled: translationEnabled,
-              dialLabel: dialLabel,
-              onClose: onClose,
-              onDial: onDial,
-              onDelete: onDelete,
-              onClear: onClear,
-              note: bottomNote,
-            ),
+            if (!DouLayoutScope.metricsOf(context).enabled)
+              DialerBottomActions(
+                busy: state.busy,
+                hasInput: state.input.isNotEmpty,
+                translationEnabled: translationEnabled,
+                dialLabel: dialLabel,
+                onClose: onClose,
+                onDial: onDial,
+                onDelete: onDelete,
+                onClear: onClear,
+                note: bottomNote,
+              ),
           ],
         ),
       ),

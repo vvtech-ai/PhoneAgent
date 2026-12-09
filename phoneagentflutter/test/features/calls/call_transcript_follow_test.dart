@@ -5,6 +5,7 @@ import 'package:phone_agent/features/calls/domain/call_transcript.dart';
 import 'package:phone_agent/features/calls/presentation/controller/call_presentation.dart';
 import 'package:phone_agent/features/calls/presentation/controller/call_session_state.dart';
 import 'package:phone_agent/features/calls/presentation/pages/call_session_page.dart';
+import 'package:phone_agent/features/calls/presentation/widgets/call_transcript_viewport.dart';
 
 Future<void> render(
   WidgetTester tester,
@@ -16,9 +17,8 @@ Future<void> render(
     MaterialApp(
       theme: ThemeData(platform: platform),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: const TextScaler.linear(1.6)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: const TextScaler.linear(1.6)),
         child: child!,
       ),
       home: Scaffold(
@@ -48,6 +48,44 @@ Future<void> render(
 }
 
 void main() {
+  testWidgets('first and last transcript rows respect caller insets', (
+    tester,
+  ) async {
+    const first = ValueKey('first-row');
+    const last = ValueKey('last-row');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            height: 180,
+            child: CallTranscriptViewport(
+              revision: 'visible rows',
+              contentPadding: const EdgeInsets.only(top: 24, bottom: 32),
+              children: [
+                const SizedBox(key: first, height: 60),
+                ...List.generate(10, (_) => const SizedBox(height: 60)),
+                const SizedBox(key: last, height: 60),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final viewport = tester.getRect(find.byType(CallTranscriptViewport));
+    expect(
+      tester.getBottomRight(find.byKey(last)).dy,
+      lessThanOrEqualTo(viewport.bottom - 32),
+    );
+    final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
+    scrollable.position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byKey(first)).dy,
+      greaterThanOrEqualTo(viewport.top + 24),
+    );
+  });
+
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets('$platform follows live subtitles without polling source', (
       tester,

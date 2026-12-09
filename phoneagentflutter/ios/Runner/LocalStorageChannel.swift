@@ -15,6 +15,20 @@ final class LocalStorageChannel: NSObject, FlutterPlugin {
     registrar.addMethodCallDelegate(LocalStorageChannel(), channel: channel)
   }
 
+  static func startupPrivacyAccepted() -> Bool {
+    let storage = LocalStorageChannel()
+    guard let marker = try? storage.directory().appendingPathComponent("startup-privacy-consent"),
+          let data = try? Data(contentsOf: marker) else { return false }
+    return data == Data("v1".utf8)
+  }
+
+  static func acceptStartupPrivacy() throws {
+    let storage = LocalStorageChannel()
+    let marker = try storage.directory().appendingPathComponent("startup-privacy-consent")
+    try Data("v1".utf8).write(to: marker,
+      options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+  }
+
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     queue.async {
       do {

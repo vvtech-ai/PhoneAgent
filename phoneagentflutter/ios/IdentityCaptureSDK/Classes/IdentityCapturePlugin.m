@@ -13,7 +13,10 @@
 
 @interface IdentityCapturePlugin ()
 @property(nonatomic, weak) UIViewController *host;
+@property(nonatomic, strong) NSObject<FlutterPluginRegistrar> *registrar;
 @property(nonatomic, strong) UIViewController *captureHost;
+@property(nonatomic, copy) IdentityCapturePresentationRestorer presentationRestorer;
+@property(nonatomic, copy) IdentityCapturePresentationRestoration restorePresentation;
 @property(nonatomic, strong) IdentityCaptureAudioConfiguration *audioConfiguration;
 @property(nonatomic, copy) NSString *session;
 @property(nonatomic, copy) NSString *meta;
@@ -37,14 +40,26 @@ static IdentityCapturePlugin *captureOwner;
     [self registerWithRegistrar:registrar host:nil];
 }
 + (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar host:(UIViewController *)host {
+    [self registerWithRegistrar:registrar host:host presentationRestorer:nil];
+}
++ (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar
+        presentationRestorer:(IdentityCapturePresentationRestorer)restorer {
+    [self registerWithRegistrar:registrar host:nil presentationRestorer:restorer];
+}
++ (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar host:(UIViewController *)host
+        presentationRestorer:(IdentityCapturePresentationRestorer)restorer {
     IdentityCapturePlugin *plugin = [IdentityCapturePlugin new];
     plugin.traceIdentity = NSUUID.UUID.UUIDString.lowercaseString;
     plugin.releaseWaiters = [NSMutableArray new];
     plugin.dismissWaiters = [NSMutableArray new];
     plugin.host = host;
+    plugin.presentationRestorer = restorer;
+    plugin.registrar = registrar;
     FlutterMethodChannel *channel = [FlutterMethodChannel methodChannelWithName:@"phone_agent/identity_capture"
         binaryMessenger:registrar.messenger];
     [registrar addMethodCallDelegate:plugin channel:channel];
+    [registrar addSceneDelegate:plugin];
+    [registrar publish:plugin];
     // Do not initialize the vendor SDK during registration or app startup.
 }
 
@@ -117,7 +132,11 @@ static IdentityCapturePlugin *captureOwner;
     if (captureOwner != self || ![self.session isEqualToString:session] || !self.meta || self.inFlight) {
         [self busy:result]; return;
     }
-    if (!certify.length || certify.length > 4096 || !self.host.view.window || self.host.presentedViewController) {
+    UIViewController *host = self.registrar ? self.registrar.viewController : self.host;
+    UIWindow *window = host.viewIfLoaded.window;
+    if (!certify.length || certify.length > 4096 || !window ||
+        window.windowScene.activationState == UISceneActivationStateUnattached ||
+        window.windowScene.activationState == UISceneActivationStateBackground || host.presentedViewController) {
         [self unavailable:result]; return;
     }
     self.pending = result; self.inFlight = YES;
@@ -126,8 +145,9 @@ static IdentityCapturePlugin *captureOwner;
     container.view.backgroundColor = UIColor.systemBackgroundColor;
     container.modalPresentationStyle = UIModalPresentationFullScreen;
     container.modalInPresentation = YES;
+    self.restorePresentation = self.presentationRestorer ? self.presentationRestorer(window) : nil;
     self.captureHost = container;
-    [self.host presentViewController:container animated:YES completion:^{
+    [host presentViewController:container animated:YES completion:^{
         [self note:@"container.presented" session:session code:0];
         if (self.cancelled || self.detached) { [self finish:nil error:nil]; return; }
         [self requestPermissions:^(BOOL granted) {
@@ -227,16 +247,26 @@ static IdentityCapturePlugin *captureOwner;
         return;
     }
     UIViewController *container = self.captureHost;
-    if (!container.presentingViewController) { completion(); return; }
+    if (!container.presentingViewController) {
+        [self restoreCapturePresentation];
+        completion();
+        return;
+    }
     self.dismissing = YES;
     [self.dismissWaiters addObject:[completion copy]];
     [container dismissViewControllerAnimated:NO completion:^{
         self.dismissing = NO;
         [self note:@"container.closed" session:self.session code:0];
+        [self restoreCapturePresentation];
         NSArray *waiters = [self.dismissWaiters copy];
         [self.dismissWaiters removeAllObjects];
         for (void (^done)(void) in waiters) { done(); }
     }];
+}
+- (void)restoreCapturePresentation {
+    IdentityCapturePresentationRestoration restore = self.restorePresentation;
+    self.restorePresentation = nil;
+    if (restore) restore();
 }
 - (void)abort:(NSString *)session {
     [self note:@"abort.enter" session:session code:0];
@@ -289,8 +319,14 @@ static IdentityCapturePlugin *captureOwner;
 }
 - (void)busy:(FlutterResult)result { [self note:@"busy" session:self.session code:0]; result([FlutterError errorWithCode:@"capture_busy" message:@"Identity capture is busy" details:nil]); }
 - (void)unavailable:(FlutterResult)result { [self note:@"unavailable" session:self.session code:0]; result([FlutterError errorWithCode:@"capture_unavailable" message:@"Identity capture unavailable" details:nil]); }
+- (void)sceneDidDisconnect:(UIScene *)scene {
+    // Reuse the existing cancellation/release path. A reconnect must not present
+    // a capture started by the disconnected scene.
+    [self abort:self.session];
+}
 - (void)detachFromEngineForRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
     [self note:@"engine.detach" session:self.session code:0];
+    self.registrar = nil; self.host = nil;
     self.detached = YES; [self abort:self.session];
 }
 - (void)note:(NSString *)event session:(NSString *)session code:(NSInteger)code {

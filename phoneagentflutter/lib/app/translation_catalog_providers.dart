@@ -19,7 +19,6 @@ final translationEndpointProvider = Provider<Uri Function(String)>((ref) {
   );
   Uri endpoint(String region) {
     if (!app.isConfigured) throw const FormatException('App unconfigured');
-    final direct = config.resolve(region);
     final api = app.apiBaseUri!;
     if (kIsWeb &&
         app.environment == AppEnvironment.dev &&
@@ -29,7 +28,7 @@ final translationEndpointProvider = Provider<Uri Function(String)>((ref) {
         jpUrl.isEmpty) {
       return api.resolve('/translation-catalog/$region/');
     }
-    return direct;
+    return config.resolve(region);
   }
 
   return endpoint;

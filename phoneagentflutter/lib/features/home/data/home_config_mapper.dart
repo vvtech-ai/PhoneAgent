@@ -41,6 +41,7 @@ class HomeConfigMapper {
         'openSkill' => HomeAction.skill,
         'openTranslation' => HomeAction.translation,
         'openGenericTask' => HomeAction.genericTask,
+        'openDiySkillLibrary' => HomeAction.diySkillLibrary,
         'none' => HomeAction.none,
         _ => throw const FormatException('Invalid entry action'),
       };
@@ -48,6 +49,8 @@ class HomeConfigMapper {
       if ((action == HomeAction.skill && skill == null) ||
           (action == HomeAction.translation &&
               skill != 'simultaneous_interpretation') ||
+          (action == HomeAction.diySkillLibrary &&
+              skill != 'diy_skill_library') ||
           (action == HomeAction.genericTask && skill != 'generic_task')) {
         throw const FormatException('Missing entry skill');
       }
@@ -59,7 +62,11 @@ class HomeConfigMapper {
       }
       return HomeCard(
         id: id,
-        title: text(item, 'title', max: 6),
+        title: text(
+          item,
+          'title',
+          max: action == HomeAction.diySkillLibrary ? 12 : 6,
+        ),
         subtitle: text(item, 'subtitle', max: 20),
         status: switch (item['status']) {
           'enabled' => HomeCardStatus.enabled,

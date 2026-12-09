@@ -6,6 +6,7 @@ import 'package:phone_agent/core/storage/app_local_storage.dart';
 import 'package:phone_agent/features/conversation/data/drafts/secure_task_draft_repository.dart';
 import 'package:phone_agent/features/conversation/data/voice/secure_task_voice_preferences.dart';
 import 'package:phone_agent/features/conversation/domain/drafts/task_draft.dart';
+import 'package:phone_agent/features/diy_skill/data/diy_skill_draft_storage.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -71,6 +72,24 @@ void main() {
       expect(await const FlutterSecureStorage().readAll(), isEmpty);
     },
   );
+  test('DIY draft keeps iOS sandbox reads writes and deletion', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await diySkillDraftStorage.write(key: 'diy-test', value: 'draft');
+    expect(await diySkillDraftStorage.read(key: 'diy-test'), 'draft');
+    await diySkillDraftStorage.delete(key: 'diy-test');
+    expect(await diySkillDraftStorage.read(key: 'diy-test'), isNull);
+    expect(calls.map((call) => call.method), [
+      'write',
+      'read',
+      'delete',
+      'read',
+    ]);
+    expect(
+      calls.every((call) => call.arguments['kind'] == 'encrypted'),
+      isTrue,
+    );
+    expect(await const FlutterSecureStorage().readAll(), isEmpty);
+  });
   test(
     'iOS channel failure is propagated, never falls back to Keychain',
     () async {

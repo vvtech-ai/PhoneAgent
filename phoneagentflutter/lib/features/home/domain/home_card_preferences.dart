@@ -4,9 +4,53 @@ class HomeCardPreferences {
   const HomeCardPreferences({
     this.order = const [],
     this.visibility = const {},
+    this.diyOrderInitialized = false,
+    this.diyChange,
   });
   final List<String> order;
   final Map<String, bool> visibility;
+  final bool diyOrderInitialized;
+  final DiyHomeChange? diyChange;
+
+  HomeCardPreferences copy({
+    List<String>? order,
+    Map<String, bool>? visibility,
+    bool? diyOrderInitialized,
+    DiyHomeChange? diyChange,
+    bool clearDiyChange = false,
+  }) {
+    var change = diyChange ?? this.diyChange;
+    if (clearDiyChange) {
+      change = null;
+    } else if (order != null && change != null && diyChange == null) {
+      change = DiyHomeChange(
+        skillId: change.skillId,
+        cardId: change.cardId,
+        visible: change.visible,
+        order: order,
+      );
+    }
+    return HomeCardPreferences(
+      order: order ?? this.order,
+      visibility: visibility ?? this.visibility,
+      diyOrderInitialized: diyOrderInitialized ?? this.diyOrderInitialized,
+      diyChange: change,
+    );
+  }
+}
+
+/// A durable target allows an interrupted visibility request to be reconciled.
+class DiyHomeChange {
+  const DiyHomeChange({
+    required this.skillId,
+    required this.cardId,
+    required this.visible,
+    required this.order,
+  });
+
+  final String skillId, cardId;
+  final bool visible;
+  final List<String> order;
 }
 
 abstract interface class HomeCardPreferenceRepository {
@@ -23,7 +67,16 @@ abstract final class HomeCardPreferencePolicy {
         .where((c) => c.status != HomeCardStatus.disabled)
         .toList();
     final byId = {for (final card in available) card.id: card};
-    final saved = preferences.order.toSet().where(byId.containsKey).toList();
+    final pending = preferences.diyChange;
+    final pendingApplied =
+        pending != null &&
+        available.any(
+          (card) =>
+              card.id == pending.cardId &&
+              card.defaultVisible == pending.visible,
+        );
+    final ids = pendingApplied ? pending.order : preferences.order;
+    final saved = ids.toSet().where(byId.containsKey).toList();
     return saved.isEmpty
         ? available
         : [
@@ -33,7 +86,9 @@ abstract final class HomeCardPreferencePolicy {
   }
 
   static bool visible(HomeCard card, HomeCardPreferences preferences) =>
-      preferences.visibility[card.id] ?? card.defaultVisible;
+      card.diyVersion != null
+      ? card.defaultVisible
+      : preferences.visibility[card.id] ?? card.defaultVisible;
   static List<HomeCard> project(
     List<HomeCard> cards,
     HomeCardPreferences preferences,
@@ -57,7 +112,37 @@ abstract final class HomeCardPreferencePolicy {
     } else {
       overrides[id] = value;
     }
-    return HomeCardPreferences(order: current.order, visibility: overrides);
+    return current.copy(visibility: overrides);
+  }
+
+  static HomeCardPreferences initializeDiyOrder(
+    List<HomeCard> cards,
+    HomeCardPreferences current,
+  ) {
+    if (current.diyOrderInitialized) return current;
+    final ids = ordered(cards, current).map((card) => card.id).toList();
+    return current.copy(
+      order: List.unmodifiable({...ids, ...current.order}),
+      diyOrderInitialized: true,
+    );
+  }
+
+  static List<String> diyPlacement(
+    List<HomeCard> cards,
+    HomeCardPreferences current,
+    String id,
+    bool visible,
+  ) {
+    if (current.order.contains(id)) return current.order;
+    final eligible = ordered(cards, current).where(
+      (card) =>
+          card.diyVersion == null ||
+          card.defaultVisible ||
+          current.order.contains(card.id) ||
+          card.id == id,
+    );
+    final ids = eligible.map((card) => card.id);
+    return List.unmodifiable({if (visible) id, ...ids, ...current.order});
   }
 
   static HomeCardPreferences move(
@@ -71,6 +156,6 @@ abstract final class HomeCardPreferencePolicy {
       return current;
     }
     ids.insert(to, ids.removeAt(from));
-    return HomeCardPreferences(order: ids, visibility: current.visibility);
+    return current.copy(order: ids);
   }
 }

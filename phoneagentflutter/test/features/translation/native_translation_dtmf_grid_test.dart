@@ -66,7 +66,10 @@ void main() {
         expect(panelMaterial.color, const Color(0x66192B50));
         expect(panelMaterial.borderRadius, BorderRadius.circular(12));
         final mute = find.byKey(const ValueKey('translation-control-静音'));
-        expect(tester.getRect(mute).top - tester.getRect(pad).bottom, 12);
+        expect(
+          tester.getRect(mute).top - tester.getRect(pad).bottom,
+          closeTo(12, .01),
+        );
         for (final digit in '123456789*0#'.split('')) {
           final key = find.byKey(ValueKey('translation-dtmf-$digit'));
           expect(tester.getSemantics(key).getSemanticsData().label, digit);
@@ -85,13 +88,16 @@ void main() {
           await tester.tap(one);
           expect(digits.length, 12);
         }
+        final expandedHeight = platform == TargetPlatform.iOS
+            ? tester.getSize(find.byType(AnimatedSize)).height
+            : 0.0;
         state = const TranslationCallView(phase: TranslationPhase.translating);
         await render();
         if (platform == TargetPlatform.iOS) {
           await tester.pump(const Duration(milliseconds: 100));
           final height = tester.getSize(find.byType(AnimatedSize)).height;
           expect(height, greaterThan(0));
-          expect(height, lessThan(rowHeight * 4 + 3 + 12));
+          expect(height, lessThan(expandedHeight));
         }
         await tester.pumpAndSettle();
         expect(pad, findsNothing);

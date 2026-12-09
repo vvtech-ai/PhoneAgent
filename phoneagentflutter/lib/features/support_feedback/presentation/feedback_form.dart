@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/design/ai_content_notice.dart';
 import '../../../core/design/native_action_style.dart';
-import '../../../../core/design/shell_tokens.dart';
+import '../../../core/design/shell_tokens.dart';
 import 'feedback_images.dart';
 import 'feedback_state.dart';
 
@@ -44,7 +46,8 @@ class FeedbackForm extends StatelessWidget {
           maxLines: 8,
           style: const TextStyle(fontSize: 15, height: 1.6),
           onChanged: onDescription,
-          decoration: _decoration('请描述你遇到的问题或建议'),
+          decoration: _decoration('请描述你遇到的问题、建议、或投诉举报')
+              .copyWith(hintMaxLines: 2),
         ),
         Align(
           alignment: Alignment.centerRight,
@@ -160,6 +163,8 @@ class FeedbackForm extends StatelessWidget {
             child: Text(state.busy && !state.processing ? '提交中…' : '提交反馈'),
           ),
         ),
+        const SizedBox(height: 8),
+        const AiContentNotice.light(text: '我们将在收到反馈后 7 个工作日内受理并反馈处理结果'),
       ],
     ),
   );

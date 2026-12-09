@@ -1,4 +1,6 @@
+import '../test/support/retained_tooltip_finder.dart';
 import '../test/support/pump_ui_transitions.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +9,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:phone_agent/app/clone_flow_providers.dart';
 import 'package:phone_agent/app/phone_agent_app.dart';
 import 'package:phone_agent/features/voice_clone/presentation/widgets/native_clone_controls.dart';
+
 import '../tool/previews/migration_workbench.dart';
 import '../tool/previews/shell_clone_ports.dart';
 import '../tool/previews/workbench_catalog.dart';
@@ -104,15 +107,15 @@ void main() {
     await tap(find.text('设为默认声音'));
     await tap(find.text('完成并返回'));
     expect(find.text('我的身份'), findsOneWidget);
-    await tap(find.byTooltip('返回'));
+    await tap(find.bySemanticsLabel('返回'));
     await key('settings-models');
     await key('voices-QWEN_OMNI_PLUS');
     await capture('07-clone-management');
-    await tap(find.byTooltip('删除当前模型克隆音色'));
+    await tap(findRetainedTooltip('删除当前模型克隆音色'));
     await capture('08-clone-delete');
     await tap(find.text('取消'));
     expect(ports.catalog.cloneAssets.length, 2);
-    await tap(find.byTooltip('删除当前模型克隆音色'));
+    await tap(findRetainedTooltip('删除当前模型克隆音色'));
     await tap(find.text('确认删除'));
     expect(ports.catalog.cloneAssets, {'DOUBAO_SEEDUPLEX_3_0'});
     expect(ports.recording, isTrue);

@@ -1,5 +1,5 @@
-import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../domain/clone_candidate.dart';
 import '../../domain/clone_completion.dart';
 
@@ -31,8 +31,7 @@ class CloneCompletionController extends StateNotifier<CloneCompletionState> {
     required this.isCurrent,
     CloneRecordingGrant? grant,
     this.prepareRecording,
-  }) : _grant = grant,
-       super(const CloneCompletionState());
+  }) : _grant = grant, super(const CloneCompletionState());
   final CloneCandidate candidate;
   final CloneCompletionPort port;
   final Future<void> Function(CloneRecordingGrant) saveRecording;
@@ -113,18 +112,39 @@ class CloneCompletionController extends StateNotifier<CloneCompletionState> {
 
   Future<void> _confirmed() async {
     if (!_current) return;
-    final prepared = _prepared;
-    _prepared = null;
-    if (prepared != null) _grant = null;
-    state = const CloneCompletionState(phase: CloneCompletionPhase.confirmed);
-    if (prepared != null) {
-      // Account-bound repository outlives this route; successful confirmation
-      // closes immediately, while optional save completes independently.
-      unawaited(prepared.commit().catchError((Object _) {}));
+    if (_prepared != null) {
+      await _savePrepared();
     } else if (_saveRequested) {
       await _save();
     } else {
       _grant = null;
+      state = const CloneCompletionState(phase: CloneCompletionPhase.confirmed);
+    }
+  }
+
+  Future<void> _savePrepared() async {
+    final prepared = _prepared;
+    if (!_current || prepared == null) return;
+    state = const CloneCompletionState(
+      phase: CloneCompletionPhase.confirmed,
+      recording: CloneRecordingSave.saving,
+    );
+    try {
+      await prepared.commit();
+      if (!_current) return;
+      _prepared = null;
+      _grant = null;
+      state = const CloneCompletionState(
+        phase: CloneCompletionPhase.confirmed,
+        recording: CloneRecordingSave.saved,
+      );
+    } catch (_) {
+      if (_current) {
+        state = const CloneCompletionState(
+          phase: CloneCompletionPhase.confirmed,
+          recording: CloneRecordingSave.failed,
+        );
+      }
     }
   }
 
@@ -134,7 +154,11 @@ class CloneCompletionController extends StateNotifier<CloneCompletionState> {
         state.recording != CloneRecordingSave.failed) {
       return;
     }
-    await _save();
+    if (_prepared != null) {
+      await _savePrepared();
+    } else {
+      await _save();
+    }
   }
 
   Future<void> _save() async {

@@ -1,4 +1,9 @@
+import '../../../../core/design/android_bundled_font.dart';
+
+import '../../../../core/design/dou/dou_modal_region.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/conversation_tokens.dart';
 import 'conversation_text_editor.dart';
 import 'native_task_input_corner_icon.dart';
@@ -9,6 +14,7 @@ class ConversationTextDock extends StatefulWidget {
   const ConversationTextDock({
     super.key,
     this.compact = false,
+    this.showModeControl = true,
     required this.controller,
     required this.enabled,
     required this.onChanged,
@@ -21,6 +27,7 @@ class ConversationTextDock extends StatefulWidget {
   final TextEditingController controller;
   final bool enabled;
   final bool compact;
+  final bool showModeControl;
   final ValueChanged<String> onChanged;
   final VoidCallback onSend, onVoice;
   final VoidCallback? onAttachments;
@@ -71,7 +78,7 @@ class _TextDockState extends State<ConversationTextDock> {
     final selection = widget.controller.selection;
     _focus.unfocus();
     widget.controller.selection = selection;
-    await showModalBottomSheet<void>(
+    await showDouModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -128,158 +135,159 @@ class _TextDockState extends State<ConversationTextDock> {
     ),
   );
   @override
-  Widget build(BuildContext context) =>
-      ValueListenableBuilder<TextEditingValue>(
-        valueListenable: widget.controller,
-        builder: (context, value, _) => LayoutBuilder(
-          builder: (context, bounds) {
-            final painter =
-                TextPainter(
-                  text: TextSpan(
-                    text: value.text.isEmpty ? ' ' : value.text,
-                    style: const TextStyle(fontSize: 15, height: 21 / 15),
-                  ),
-                  textDirection: Directionality.of(context),
-                  textScaler: MediaQuery.textScalerOf(context),
-                )..layout(
-                  maxWidth: (bounds.maxWidth - 152).clamp(1.0, double.infinity),
-                );
-            final multiline = painter.computeLineMetrics().length > 1;
-            painter.dispose();
-            final summary = _collapsed && value.text.isNotEmpty;
-            final expandedControls = multiline && !summary && !widget.compact;
-            final canSend = widget.enabled && value.text.trim().isNotEmpty;
-            final input = summary
-                ? InkWell(
-                    key: const ValueKey('conversation-input-summary'),
-                    onTap: () {
-                      setState(() => _collapsed = false);
-                      _focus.requestFocus();
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 13,
-                      ),
-                      child: Text(
-                        value.text.replaceAll(RegExp(r'\s*\n\s*'), ' '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 15),
-                      ),
-                    ),
-                  )
-                : TextField(
-                    key: const ValueKey('conversation-input'),
-                    controller: widget.controller,
-                    focusNode: _focus,
-                    minLines: 1,
-                    maxLines: 5,
-                    keyboardType: TextInputType.multiline,
-                    textInputAction: TextInputAction.newline,
-                    onChanged: widget.onChanged,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      height: 21 / 15,
-                      color: ConversationTokens.ink,
-                    ),
-                    decoration: const InputDecoration(
-                      hintText: '输入任务内容',
-                      hintStyle: TextStyle(
-                        color: Color(0xFF98A2B3),
-                        fontSize: 14,
-                      ),
-                      isDense: true,
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 13,
-                      ),
-                    ),
-                  );
-            return Container(
-              key: const ValueKey('conversation-text-capsule'),
-              decoration: BoxDecoration(
-                color: ConversationTokens.textSurface,
-                border: Border.all(color: ConversationTokens.textBorder),
-                borderRadius: BorderRadius.circular(24),
+  Widget build(
+    BuildContext context,
+  ) => ValueListenableBuilder<TextEditingValue>(
+    valueListenable: widget.controller,
+    builder: (context, value, _) => LayoutBuilder(
+      builder: (context, bounds) {
+        final painter =
+            TextPainter(
+              text: TextSpan(
+                text: value.text.isEmpty ? ' ' : value.text,
+                style: AndroidBundledFont.apply(
+                  const TextStyle(fontSize: 15, height: 21 / 15),
+                ),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: Stack(
-                children: [
-                  // Keep EditableText in the same slot across line/IME changes.
-                  Padding(
-                    padding: expandedControls
-                        ? const EdgeInsets.fromLTRB(16, 0, 44, 48)
-                        : EdgeInsets.only(
-                            left: 44,
-                            right: widget.compact && multiline && !summary
-                                ? 136
-                                : 92,
-                          ),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: widget.compact
-                            ? MediaQuery.textScalerOf(context).scale(21) + 26
-                            : double.infinity,
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+            )..layout(
+              maxWidth: (bounds.maxWidth - 152).clamp(1.0, double.infinity),
+            );
+        final multiline = painter.computeLineMetrics().length > 1;
+        painter.dispose();
+        final summary = _collapsed && value.text.isNotEmpty;
+        final expandedControls = multiline && !summary && !widget.compact;
+        final canSend = widget.enabled && value.text.trim().isNotEmpty;
+        final input = summary
+            ? InkWell(
+                key: const ValueKey('conversation-input-summary'),
+                onTap: () {
+                  setState(() => _collapsed = false);
+                  _focus.requestFocus();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 13,
+                  ),
+                  child: Text(
+                    value.text.replaceAll(RegExp(r'\s*\n\s*'), ' '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15),
+                  ),
+                ),
+              )
+            : TextField(
+                key: const ValueKey('conversation-input'),
+                controller: widget.controller,
+                focusNode: _focus,
+                minLines: 1,
+                maxLines: 5,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                onChanged: widget.onChanged,
+                style: const TextStyle(
+                  fontSize: 15,
+                  height: 21 / 15,
+                  color: ConversationTokens.ink,
+                ),
+                decoration: const InputDecoration(
+                  hintText: '输入任务内容',
+                  hintStyle: TextStyle(color: Color(0xFF98A2B3), fontSize: 14),
+                  isDense: true,
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 13,
+                  ),
+                ),
+              );
+        return Container(
+          key: const ValueKey('conversation-text-capsule'),
+          decoration: BoxDecoration(
+            color: ConversationTokens.textSurface,
+            border: Border.all(color: ConversationTokens.textBorder),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Stack(
+            children: [
+              // Keep EditableText in the same slot across line/IME changes.
+              Padding(
+                padding: expandedControls
+                    ? const EdgeInsets.fromLTRB(16, 0, 44, 48)
+                    : EdgeInsets.only(
+                        left: 44,
+                        right:
+                            (widget.showModeControl ? 92.0 : 48.0) +
+                            (widget.compact && multiline && !summary ? 44 : 0),
                       ),
-                      child: input,
-                    ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: widget.compact
+                        ? MediaQuery.textScalerOf(context).scale(21) + 26
+                        : double.infinity,
                   ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: Row(
-                      children: [
-                        _button(
-                          tooltip: '添加图片',
-                          onPressed: widget.onAttachments,
-                          icon: Icon(
-                            Icons.add_rounded,
-                            size: 20,
-                            color: widget.onAttachments != null
-                                ? ConversationTokens.ink
-                                : ConversationTokens.inactiveLabel,
-                          ),
-                        ),
-                        const Spacer(),
-                        if (widget.compact && multiline && !summary)
-                          _button(
-                            key: const ValueKey('task-input-expand'),
-                            tooltip: '展开输入框',
-                            onPressed: _expand,
-                            icon: const NativeTaskInputCornerIcon(),
-                          ),
-                        _button(
-                          key: const ValueKey('toggle-voice'),
-                          tooltip: '切换到语音输入',
-                          onPressed: widget.onVoice,
-                          icon: const Icon(
-                            Icons.keyboard_voice_rounded,
-                            size: 20,
-                            color: ConversationTokens.ink,
-                          ),
-                        ),
-                        _send(canSend),
-                      ],
+                  child: input,
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Row(
+                  children: [
+                    _button(
+                      tooltip: '添加图片',
+                      onPressed: widget.onAttachments,
+                      icon: Icon(
+                        Icons.add_rounded,
+                        size: 20,
+                        color: widget.onAttachments != null
+                            ? ConversationTokens.ink
+                            : ConversationTokens.inactiveLabel,
+                      ),
                     ),
-                  ),
-                  if (expandedControls)
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: _button(
+                    const Spacer(),
+                    if (widget.compact && multiline && !summary)
+                      _button(
                         key: const ValueKey('task-input-expand'),
                         tooltip: '展开输入框',
                         onPressed: _expand,
                         icon: const NativeTaskInputCornerIcon(),
                       ),
-                    ),
-                ],
+                    if (widget.showModeControl)
+                      _button(
+                        key: const ValueKey('toggle-voice'),
+                        tooltip: '切换到语音输入',
+                        onPressed: widget.onVoice,
+                        icon: const Icon(
+                          Icons.keyboard_voice_rounded,
+                          size: 20,
+                          color: ConversationTokens.ink,
+                        ),
+                      ),
+                    _send(canSend),
+                  ],
+                ),
               ),
-            );
-          },
-        ),
-      );
+              if (expandedControls)
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: _button(
+                    key: const ValueKey('task-input-expand'),
+                    tooltip: '展开输入框',
+                    onPressed: _expand,
+                    icon: const NativeTaskInputCornerIcon(),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
 }

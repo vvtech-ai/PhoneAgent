@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
+
+import '../../../core/audio/pcm_output.dart';
 import '../../../core/diagnostics/diagnostic_event.dart';
 import '../../../core/diagnostics/media_diagnostics.dart';
 import '../../conversation/data/voice/voice_socket.dart';
@@ -164,9 +166,14 @@ class CallMonitorStream implements CallMonitorMedia, CallMonitorAudioReadiness {
             }
           }
         },
-        onError: (Object _, StackTrace __) {
+        onError: (Object error, StackTrace _) {
           if (generation == _generation) {
             _pending -= bytes.length;
+            if (error is PcmOutputFailure &&
+                error.code == 'output_route_changed') {
+              if (_pending <= _rate) _resumeReceiving();
+              return;
+            }
             _lost(
               retryable: false,
               reason: DiagnosticMediaReason.deviceFailure,

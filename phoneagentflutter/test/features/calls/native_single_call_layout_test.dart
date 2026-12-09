@@ -20,9 +20,8 @@ void main() {
         MaterialApp(
           theme: ThemeData(platform: platform),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: const TextScaler.linear(2)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
             child: child!,
           ),
           home: Scaffold(
@@ -79,6 +78,14 @@ void main() {
         find.text('合成联系人'),
         -150,
         scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.ancestor(
+          of: find.text('合成联系人'),
+          matching: find.byType(ShaderMask),
+        ),
+        findsNothing,
+        reason: 'The compact scrolling header must not fade with transcripts',
       );
       expect(tester.takeException(), isNull);
     });

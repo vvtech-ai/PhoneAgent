@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/native_page_header.dart';
+import '../../../../core/design/dou/dou_layout_scope.dart';
 import '../../../../core/design/native_action_style.dart';
 import '../../../../core/design/native_card_style.dart';
 import '../../../../core/design/native_page_background.dart';
@@ -11,17 +13,18 @@ class CommerceScaffold extends StatelessWidget {
     required this.onBack,
     required this.child,
     this.action,
+    this.douWideBodyWidth,
   });
   final String title;
   final VoidCallback onBack;
   final Widget child;
   final Widget? action;
+  final double? douWideBodyWidth;
   @override
   Widget build(BuildContext context) => Theme(
     data: Theme.of(context).copyWith(
-      colorScheme: Theme.of(
-        context,
-      ).colorScheme.copyWith(primary: const Color(0xFF0A84FF)),
+      colorScheme: Theme.of(context).colorScheme
+          .copyWith(primary: const Color(0xFF0A84FF)),
     ),
     child: NativePageBackground(
       child: Scaffold(
@@ -33,7 +36,22 @@ class CommerceScaffold extends StatelessWidget {
           backgroundColor: Colors.transparent,
           trailing: action,
         ),
-        body: SafeArea(child: child),
+        body: SafeArea(
+          child: Builder(
+            builder: (context) {
+              final maxWidth = douWideBodyWidth;
+              if (maxWidth == null || !DouLayoutScope.metricsOf(context).wide) {
+                return child;
+              }
+              return Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxWidth),
+                  child: child,
+                ),
+              );
+            },
+          ),
+        ),
       ),
     ),
   );

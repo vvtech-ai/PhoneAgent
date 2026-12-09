@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../core/network/account_session.dart';
 import '../features/auth/presentation/controller/auth_providers.dart';
 import '../features/calls/domain/confirmation_billing.dart';
@@ -8,7 +9,7 @@ import 'app_providers.dart';
 import 'business_providers.dart';
 import 'legacy_preferences_providers.dart';
 import 'points_providers.dart';
-import 'task_call_model_providers.dart';
+import 'call_pricing_providers.dart';
 
 final confirmationBillingStoreProvider =
     Provider.autoDispose<ConfirmationBillingStore>((ref) {
@@ -42,18 +43,21 @@ final confirmationBillingProvider = FutureProvider.autoDispose
       // Retain sources; changes to current balance/model cannot rewrite old cards.
       ref.watch(pointsWalletControllerProvider.notifier);
       ref.watch(callModelControllerProvider.notifier);
-      final taskModel = ref.watch(
-        taskCallModelSourceProvider(request.sessionId),
-      );
+      final readPrice = ref.watch(callPriceReaderProvider(request.sessionId));
       return store.resolve(
         request,
-        ConfirmationBillingSnapshot(
-          modelTitle: taskModel
-              .resolve(ref.read(callModelControllerProvider).catalog)
-              ?.name,
-          availableBalance: ref
+        const ConfirmationBillingSnapshot(),
+        capture: () async {
+          final balance = ref
               .read(pointsWalletControllerProvider)
-              .admissionBalance,
-        ),
+              .admissionBalance;
+          final model = await readPrice();
+          return ConfirmationBillingSnapshot(
+            modelId: model.id,
+            modelTitle: model.name,
+            availableBalance: balance,
+            price: model.price,
+          );
+        },
       );
     });

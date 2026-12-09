@@ -1,4 +1,5 @@
 import 'support/pump_ui_transitions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:phone_agent/app/phone_agent_app.dart';
 import 'package:phone_agent/features/auth/presentation/controller/auth_providers.dart';
 import 'package:phone_agent/features/tasks/domain/task_records.dart';
 import 'package:phone_agent/features/settings/presentation/widgets/native_original_audio_controls.dart';
+
 import '../tool/previews/auth_scenario.dart';
 import '../tool/previews/migration_workbench.dart';
 import '../tool/previews/workbench_catalog.dart';
@@ -37,7 +39,7 @@ void main() {
         await tap(
           find.byType(BackButton).evaluate().isNotEmpty
               ? find.byType(BackButton)
-              : find.byTooltip('返回'),
+              : find.bySemanticsLabel('返回'),
         );
       }
 
@@ -46,9 +48,9 @@ void main() {
         tester.element(find.byType(PhoneAgentApp)),
       );
       final auth = container.read(sessionStoreProvider) as AuthScenario;
-      final models =
-          container.read(callModelRepositoryProvider)
-              as FakeCallModelRepository;
+      final models = container.read(
+        callModelRepositoryProvider,
+      ) as FakeCallModelRepository;
       final agent = container.read(agentGatewayProvider) as OfflineAgent;
       expect(container.read(appConfigProvider).apiBaseUri, isNull);
       expect(auth.sends, 0);
@@ -154,8 +156,9 @@ void main() {
       );
       expect(identical(fresh, container), isFalse);
       expect(
-        (fresh.read(callModelRepositoryProvider) as FakeCallModelRepository)
-            .provider,
+        (fresh.read(
+          callModelRepositoryProvider,
+        ) as FakeCallModelRepository).provider,
         'QWEN_OMNI_PLUS',
       );
       await tapKey('workbench-home');

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -252,6 +253,8 @@ class _Native extends Fake implements AudioPlayer {
   final Object? prepareError, eventError;
   final controller = StreamController<AudioEvent>.broadcast();
   int disposals = 0;
+  @override
+  Stream<Duration> get onPositionChanged => const Stream.empty();
   @override
   Stream<AudioEvent> get eventStream => controller.stream;
   @override

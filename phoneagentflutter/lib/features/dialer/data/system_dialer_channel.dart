@@ -1,15 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+
 import '../domain/system_dialer.dart';
 
 class SystemDialerChannel implements SystemDialer {
   const SystemDialerChannel({
-    MethodChannel channel = const MethodChannel(
-      'com.vvtech.phone_agent/system_dialer',
-    ),
-    bool? supported,
-  }) : _channel = channel,
-       _supported = supported;
+    this._channel = const MethodChannel('com.vvtech.phone_agent/system_dialer'),
+    this._supported,
+  });
   final MethodChannel _channel;
   final bool? _supported;
   @override

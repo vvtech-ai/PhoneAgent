@@ -1,4 +1,7 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
+
 import '../controller/clone_enrollment_controller.dart';
 import 'native_clone_controls.dart';
 
@@ -12,9 +15,12 @@ class CloneCandidateStep extends StatelessWidget {
     required this.onRerecord,
     this.ready = true,
     this.canRerecord = true,
+    this.professionalEnabled = false,
+    this.recordingSaved = false,
   });
   final CloneEnrollmentState state;
-  final bool ready, canRerecord;
+  final bool ready, canRerecord, professionalEnabled;
+  final bool recordingSaved;
   final ValueChanged<bool> onSave;
   final VoidCallback onPreview, onConfirm, onRerecord;
   @override
@@ -39,7 +45,9 @@ class CloneCandidateStep extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              ready ? '声音克隆已完成' : '正在生成克隆音色',
+              ready
+                  ? (professionalEnabled ? '你的快速克隆声音已完成' : '声音克隆已完成')
+                  : '正在生成克隆音色',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
@@ -53,8 +61,10 @@ class CloneCandidateStep extends StatelessWidget {
                 key: const Key('clone-save-recording'),
                 result: true,
                 checked: state.saveRecording,
-                onChanged: state.busy ? null : onSave,
-                label: '保存本次认证的录音，用于下一次声音克隆时不再重新认证。如果已有保存过的录音，将被替换',
+                onChanged: state.busy || recordingSaved ? null : onSave,
+                label: professionalEnabled
+                    ? '我同意保存本次认证录音，用于本人声音核验及后续声音训练。'
+                    : '保存本次认证的录音，用于下一次声音克隆时不再重新认证。如果已有保存过的录音，将被替换',
               ),
               const SizedBox(height: 12),
             ],
@@ -114,9 +124,8 @@ class CloneCandidateStep extends StatelessWidget {
                             : CustomPaint(
                                 size: Size.square(
                                   (state.playing ? 7 : 9) *
-                                      MediaQuery.textScalerOf(
-                                        context,
-                                      ).scale(state.playing ? 12 : 15) /
+                                      MediaQuery.textScalerOf(context)
+                                          .scale(state.playing ? 12 : 15) /
                                       (state.playing ? 12 : 15),
                                 ),
                                 painter: _PreviewGlyph(
@@ -133,12 +142,18 @@ class CloneCandidateStep extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            ClonePrimaryAction(
-              result: true,
-              label: state.busy ? '确认中…' : '设为默认声音',
-              loading: state.busy,
-              onPressed: !ready || state.busy ? null : onConfirm,
-            ),
+            if (professionalEnabled)
+              TextButton(
+                onPressed: !ready || state.busy ? null : onConfirm,
+                child: Text(state.busy ? '确认中…' : '设为默认声音'),
+              )
+            else
+              ClonePrimaryAction(
+                result: true,
+                label: state.busy ? '确认中…' : '设为默认声音',
+                loading: state.busy,
+                onPressed: !ready || state.busy ? null : onConfirm,
+              ),
             TextButton(
               onPressed: state.busy || !canRerecord ? null : onRerecord,
               style: TextButton.styleFrom(
@@ -146,9 +161,8 @@ class CloneCandidateStep extends StatelessWidget {
                 foregroundColor: const Color(0xFF1488F5),
                 disabledForegroundColor: const Color(0x801488F5),
                 padding: EdgeInsets.zero,
-                textStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
+                textStyle: AndroidBundledFont.apply(
+                  const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
                 ),
               ),
               child: const Text('重新录制'),

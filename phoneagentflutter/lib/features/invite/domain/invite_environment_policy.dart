@@ -1,4 +1,4 @@
-import '../../../../core/config/app_config.dart';
+import '../../../core/config/app_config.dart';
 import 'invite_link_policy.dart';
 
 /// App entry addresses are platform contracts, independent of API gateway paths.
@@ -7,12 +7,12 @@ InviteLinkPolicy invitePolicyFor(AppConfig config, {required bool android}) {
   final base = config.apiBaseUri;
   final prod = environment == AppEnvironment.prod;
   final apiHosts = switch (environment) {
-    AppEnvironment.dev => {'chakenai-dev.vvtech.tech', 'agent.vvtech.tech'},
-    AppEnvironment.test => {'chakenai-test.vvtech.tech', 'agent.vvtech.tech'},
+    AppEnvironment.dev => {'chakenai-dev.example.invalid', 'agent.example.invalid'},
+    AppEnvironment.test => {'chakenai-test.example.invalid', 'agent.example.invalid'},
     AppEnvironment.prod => {
-      'chaken.ai',
-      'www.chaken.ai',
-      'phoneagent.chaken.net.cn',
+      'invite.example.invalid',
+      'web.example.invalid',
+      'phoneagent-service.example.invalid',
     },
     _ => <String>{},
   };
@@ -25,9 +25,9 @@ InviteLinkPolicy invitePolicyFor(AppConfig config, {required bool android}) {
   if (android) {
     return InviteLinkPolicy(
       host: switch (environment) {
-        AppEnvironment.dev => 'chakenai-dev.vvtech.tech',
-        AppEnvironment.test => 'chakenai-test.vvtech.tech',
-        _ => 'chaken.ai',
+        AppEnvironment.dev => 'chakenai-dev.example.invalid',
+        AppEnvironment.test => 'chakenai-test.example.invalid',
+        _ => 'invite.example.invalid',
       },
       path: '/aiassistant-api/invite/',
       scheme: switch (environment) {
@@ -39,17 +39,17 @@ InviteLinkPolicy invitePolicyFor(AppConfig config, {required bool android}) {
   }
   return InviteLinkPolicy(
     host: switch (environment) {
-      AppEnvironment.dev => 'chakenai-dev.vvtech.tech',
-      AppEnvironment.test => 'chakenai-test.vvtech.tech',
-      _ => 'www.chaken.ai',
+      AppEnvironment.dev => 'chakenai-dev.example.invalid',
+      AppEnvironment.test => 'chakenai-test.example.invalid',
+      _ => 'web.example.invalid',
     },
     compatibleWebHosts: prod
-        ? const {'chaken.ai'}
-        : const {'agent.vvtech.tech'},
+        ? const {'invite.example.invalid'}
+        : const {'agent.example.invalid'},
     path: '/aiassistant-api/invite/',
     scheme: prod ? 'phoneagent' : 'phoneagent-test',
     universalHost: prod
-        ? 'ioslink.chaken.ai'
-        : 'phoneagent-ioslink.vvtech.tech',
+        ? 'ioslink.example.invalid'
+        : 'phoneagent-ioslink.example.invalid',
   );
 }

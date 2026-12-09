@@ -2,8 +2,12 @@ import Flutter
 import UIKit
 import CryptoKit
 
-final class RecordingExportChannel: NSObject, FlutterPlugin, UIDocumentPickerDelegate {
-  private weak var host: UIViewController?
+final class RecordingExportChannel: NSObject, FlutterPlugin, UIDocumentPickerDelegate, FlutterSceneLifeCycleDelegate {
+  private weak var initialHost: UIViewController?
+  private var registrar: FlutterPluginRegistrar?
+  private var host: UIViewController? {
+    NativeScenePresenter.resolve(registrar, fallback: initialHost)
+  }
   private let queue = DispatchQueue(label: "phone_agent.history_export")
   private var pending: Operation?
   private enum ExportError: Error { case unavailable }
@@ -23,9 +27,12 @@ final class RecordingExportChannel: NSObject, FlutterPlugin, UIDocumentPickerDel
   }
   static func register(with registrar: FlutterPluginRegistrar, host: UIViewController?) {
     let instance = RecordingExportChannel()
-    instance.host = host
+    instance.initialHost = host
+    instance.registrar = registrar
     let channel = FlutterMethodChannel(name: "phone_agent/history_recordings", binaryMessenger: registrar.messenger())
     registrar.addMethodCallDelegate(instance, channel: channel)
+    registrar.addSceneDelegate(instance)
+    registrar.publish(instance)
   }
   private func root() throws -> URL {
     let cache = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask,
@@ -42,14 +49,24 @@ final class RecordingExportChannel: NSObject, FlutterPlugin, UIDocumentPickerDel
     case "cancel":
       if let args = call.arguments as? [String: Any], let operation = pending,
          args["id"] as? String == operation.id {
-        operation.cancel()
-        operation.picker?.dismiss(animated: true)
-        finish(operation, false)
+        cancelPending()
       }
       result(nil)
     case "save": save(call, result)
     default: result(FlutterMethodNotImplemented)
     }
+  }
+  func sceneDidDisconnect(_ scene: UIScene) { cancelPending() }
+  func detachFromEngine(for registrar: FlutterPluginRegistrar) {
+    self.registrar = nil
+    initialHost = nil
+    cancelPending()
+  }
+  private func cancelPending() {
+    guard let operation = pending else { return }
+    operation.cancel()
+    operation.picker?.dismiss(animated: true)
+    finish(operation, false)
   }
   private func save(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
     guard pending == nil, let args = call.arguments as? [String: Any],

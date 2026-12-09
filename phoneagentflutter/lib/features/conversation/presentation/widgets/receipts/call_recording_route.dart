@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../../core/design/native_notice.dart';
 import '../../controller/conversation_recordings_controller.dart';
 import '../../controller/call_recording_save_controller.dart';
@@ -45,7 +46,7 @@ class _CallRecordingRouteState extends State<CallRecordingRoute> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted &&
               identical(entry, _entry) &&
-              TickerMode.of(context) &&
+              TickerMode.valuesOf(context).enabled &&
               ModalRoute.of(context)?.isCurrent == true) {
             showNativeNotice(context, value.message);
           }

@@ -1,4 +1,6 @@
 import '../../../../core/design/native_page_background.dart';
+import '../../../../core/design/dou/dou_page_layout.dart';
+import '../../../../core/design/dou/dou_action_surface.dart';
 import '../../../../core/design/native_action_style.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/design/auth_tokens.dart';
@@ -33,15 +35,14 @@ class InviteWelcomeContent extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
                 child: Column(
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        onPressed: onBack,
-                        child: const Text(
-                          '‹ 返回',
-                          style: TextStyle(color: _blue, fontSize: 13),
-                        ),
-                      ),
+                    DouPageActions(
+                      actions: [DouRailBackButton(onPressed: onBack)],
+                      builder: (moved) => moved
+                          ? const SizedBox.shrink()
+                          : Align(
+                              alignment: Alignment.centerLeft,
+                              child: _back(),
+                            ),
                     ),
                     SizedBox(
                       height: (constraints.maxHeight * .10).clamp(24.0, 88.0),
@@ -50,11 +51,11 @@ class InviteWelcomeContent extends StatelessWidget {
                       image: AssetImage(AuthTokens.logo),
                       width: 90,
                       height: 88,
-                      semanticLabel: 'Phone Agent',
+                      semanticLabel: 'PhoneAgent',
                     ),
                     const SizedBox(height: 16),
                     _label(
-                      'Phone Agent',
+                      'PhoneAgent',
                       26,
                       const Color(0xFF191E36),
                       weight: FontWeight.w800,
@@ -119,7 +120,7 @@ class InviteWelcomeContent extends StatelessWidget {
                               : retry
                               ? onRetry
                               : onContinue,
-                          child: Text(retry ? '重新加载' : '立即体验 Phone Agent'),
+                          child: Text(retry ? '重新加载' : '立即体验 PhoneAgent'),
                         ),
                       ),
                     ),
@@ -131,6 +132,11 @@ class InviteWelcomeContent extends StatelessWidget {
         ),
       ),
     ),
+  );
+
+  Widget _back() => TextButton(
+    onPressed: onBack,
+    child: const Text('‹ 返回', style: TextStyle(color: _blue, fontSize: 13)),
   );
 
   Widget _label(

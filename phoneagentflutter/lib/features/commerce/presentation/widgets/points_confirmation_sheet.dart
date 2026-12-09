@@ -1,4 +1,6 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
 import '../../domain/commerce_catalog.dart';
 import 'commerce_display_format.dart';
 import 'commerce_widgets.dart';
@@ -79,17 +81,19 @@ class _PointsConfirmationSheetState extends State<PointsConfirmationSheet> {
                     style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
                   ),
                 ),
-                IconButton(
-                  style: IconButton.styleFrom(
-                    fixedSize: const Size(44, 44),
-                    backgroundColor: const Color(0xFFF2F3F5),
-                    shape: const CircleBorder(),
+                NativeTooltipSemantics(
+                  child: IconButton(
+                    style: IconButton.styleFrom(
+                      fixedSize: const Size(44, 44),
+                      backgroundColor: const Color(0xFFF2F3F5),
+                      shape: const CircleBorder(),
+                    ),
+                    onPressed: _submitting
+                        ? null
+                        : () => Navigator.pop(context, false),
+                    icon: const Icon(Icons.close),
+                    tooltip: '关闭支付弹窗',
                   ),
-                  onPressed: _submitting
-                      ? null
-                      : () => Navigator.pop(context, false),
-                  icon: const Icon(Icons.close),
-                  tooltip: '关闭支付弹窗',
                 ),
               ],
             ),

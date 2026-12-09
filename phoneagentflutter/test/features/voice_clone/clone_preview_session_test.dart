@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,6 +71,8 @@ void main() {
 class _Player extends Fake implements AudioPlayer {
   final events = StreamController<AudioEvent>.broadcast();
   var plays = 0;
+  @override
+  Stream<Duration> get onPositionChanged => const Stream.empty();
   @override
   Stream<AudioEvent> get eventStream => events.stream;
   @override

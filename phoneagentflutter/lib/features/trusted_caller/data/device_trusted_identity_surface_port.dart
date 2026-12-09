@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+
 import '../domain/trusted_identity_surface_port.dart';
 import '../domain/trusted_incoming_identity.dart';
 import 'trusted_identity_presentation_payload.dart';
@@ -8,12 +10,9 @@ import 'trusted_identity_presentation_payload.dart';
 class DeviceTrustedIdentitySurfacePort implements TrustedIdentitySurfacePort {
   DeviceTrustedIdentitySurfacePort({
     required this.environment,
-    MethodChannel channel = const MethodChannel(
-      'phone_agent/trusted_identity_surface',
-    ),
+    this._channel = const MethodChannel('phone_agent/trusted_identity_surface'),
     bool? enabled,
-  }) : _channel = channel,
-       _enabled =
+  }) : _enabled =
            enabled ?? (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
     if (_enabled) _channel.setMethodCallHandler(_receive);
   }

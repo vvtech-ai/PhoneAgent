@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,9 +40,12 @@ void main() {
               );
               final action = find.bySemanticsLabel('编辑身份');
               final node = tester.getSemantics(action);
-              expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
-              expect(node.hasFlag(SemanticsFlag.isImage), isFalse);
-              expect(node.hasFlag(SemanticsFlag.isEnabled), enabled);
+              expect(node.flagsCollection.isButton, isTrue);
+              expect(node.flagsCollection.isImage, isFalse);
+              expect(
+                node.flagsCollection.isEnabled == Tristate.isTrue,
+                enabled,
+              );
               expect(
                 node.getSemanticsData().hasAction(SemanticsAction.tap),
                 enabled,
@@ -118,8 +123,8 @@ void main() {
                 kind == 'identity' ? '编辑身份' : '返回',
               );
               final node = tester.getSemantics(action);
-              expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
-              expect(node.hasFlag(SemanticsFlag.isImage), isFalse);
+              expect(node.flagsCollection.isButton, isTrue);
+              expect(node.flagsCollection.isImage, isFalse);
               expect(
                 node.getSemanticsData().hasAction(SemanticsAction.tap),
                 isTrue,

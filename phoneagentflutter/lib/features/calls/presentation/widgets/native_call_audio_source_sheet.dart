@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/native_radio_registry.dart';
 import '../controller/call_presentation.dart';
 import 'call_icons.dart';
 
@@ -135,8 +137,10 @@ class NativeCallAudioSourceSheet extends StatelessWidget {
                   ),
                   Radio<CallAudioSource>(
                     value: source,
-                    groupValue: monitor.source,
-                    onChanged: (_) => onSelect(source),
+                    groupRegistry: NativeRadioRegistry<CallAudioSource>(
+                      groupValue: monitor.source,
+                      onChanged: (_) => onSelect(source),
+                    ),
                     fillColor: WidgetStateProperty.resolveWith(
                       (states) => states.contains(WidgetState.selected)
                           ? const Color(0xFF4C8DFF)

@@ -1,4 +1,4 @@
-import '../../../../core/diagnostics/diagnostic_archive_files.dart';
+import '../../../core/diagnostics/diagnostic_archive_files.dart';
 
 /// Android Debug only. The encrypted archive remains authoritative; a scoped
 /// readable mirror lets an authorized ADB shell inspect sanitized diagnostics.

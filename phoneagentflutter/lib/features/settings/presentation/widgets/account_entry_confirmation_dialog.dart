@@ -72,7 +72,7 @@ class _AccountEntryConfirmationState extends State<_AccountEntryConfirmation> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 322),
         child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
           padding: const EdgeInsets.fromLTRB(22, 28, 22, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,

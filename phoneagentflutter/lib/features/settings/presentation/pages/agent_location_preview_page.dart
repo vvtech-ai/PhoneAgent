@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/agent_location_providers.dart';
 import '../../../../app/business_providers.dart';
 import '../../../conversation/domain/context/agent_location.dart';
@@ -38,7 +39,11 @@ class _AgentLocationPreviewPageState extends State<AgentLocationPreviewPage> {
                 RadioListTile<String>(
                   title: Text(mode),
                   value: mode,
+                  // RadioListTile exposes no registry input. Keep the existing
+                  // per-tile focus/semantics in this developer-only preview.
+                  // ignore: deprecated_member_use
                   groupValue: source.mode,
+                  // ignore: deprecated_member_use
                   onChanged: (value) => setState(() => source.mode = value!),
                 ),
               FilledButton(

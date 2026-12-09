@@ -1,12 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phone_agent/app/feedback_providers.dart';
+import 'package:phone_agent/app/task_rating_providers.dart';
+import 'package:phone_agent/core/design/dou/dou_layout_scope.dart';
 import 'package:phone_agent/features/conversation/domain/conversation_messages.dart';
 import 'package:phone_agent/features/conversation/domain/receipts/batch_receipt.dart';
 import 'package:phone_agent/features/conversation/domain/receipts/call_receipt.dart';
+import 'package:phone_agent/features/conversation/presentation/widgets/conversation_message_dock.dart';
 import 'package:phone_agent/features/feedback/domain/call_evaluation.dart';
 import 'package:phone_agent/features/feedback/domain/receipt_feedback_target.dart';
 import 'package:phone_agent/features/feedback/presentation/controller/call_evaluation_controller.dart';
+import 'package:phone_agent/features/feedback/presentation/pages/call_evaluation_route.dart';
 import 'package:phone_agent/features/feedback/presentation/widgets/call_evaluation_card.dart';
+
+import '../../support/rating_fakes.dart';
+
+class _EvaluationRepository implements CallEvaluationRepository {
+  @override
+  Future<CallEvaluation> load(FeedbackTarget target) async =>
+      CallEvaluation(target: target, modelName: '合成模型');
+
+  @override
+  Future<CallEvaluation> rate(FeedbackTarget target, CallRating rating) async =>
+      CallEvaluation(target: target, modelName: '合成模型', rating: rating);
+}
 
 void main() {
   ConversationMessage message({CallReceipt? call, BatchReceipt? batch}) =>
@@ -75,6 +93,65 @@ void main() {
       );
     },
   );
+
+  for (final (platform, dou) in [
+    (TargetPlatform.android, false),
+    (TargetPlatform.iOS, false),
+    (TargetPlatform.iOS, true),
+  ]) {
+    testWidgets('$platform DOU=$dou uses the original evaluation card width', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = dou
+          ? const Size(960, 675)
+          : const Size(390, 820);
+      addTearDown(tester.view.reset);
+      final receiptMessage = message(
+        batch: BatchReceipt.fromJson({
+          'status': 'PENDING',
+          'batchId': 'batch',
+        }, fallbackId: 'local'),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            callEvaluationRepositoryProvider.overrideWithValue(
+              _EvaluationRepository(),
+            ),
+            taskRatingRepositoryProvider.overrideWithValue(
+              FakeRatingRepository(),
+            ),
+            taskRatingDraftStoreProvider.overrideWithValue(
+              FakeRatingDraftStore(),
+            ),
+            taskRatingClientVersionProvider.overrideWith(
+              (ref) async => '1.0.57',
+            ),
+          ],
+          child: MaterialApp(
+            theme: ThemeData(platform: platform),
+            home: DouLayoutScope(
+              data: DouLayoutData(enabled: dou),
+              child: Scaffold(
+                body: ConversationMessageDock(
+                  message: receiptMessage,
+                  splitParts: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [CallEvaluationRoute.forReceipt(receiptMessage)!],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final card = find.byKey(const ValueKey('call-evaluation-surface'));
+      expect(tester.getSize(card).width, dou ? 240 : 198);
+    });
+  }
   testWidgets(
     'hidden until model known; buttons submit GOOD/BAD, no invented reward',
     (tester) async {

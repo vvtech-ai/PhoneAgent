@@ -1,5 +1,7 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/business_providers.dart';
 import '../../../../app/memory_providers.dart';
 import '../../../../core/design/native_notice.dart';
@@ -69,6 +71,7 @@ class _MemorySettingsPageState extends ConsumerState<MemorySettingsPage> {
         if (didPop) Future.microtask(controller.clearFailure);
       },
       child: MemoryFrame(
+        extendToBottom: true,
         title: widget.list ? '记忆内容' : '记忆',
         busy: state.busy,
         error: state.error,
@@ -77,25 +80,27 @@ class _MemorySettingsPageState extends ConsumerState<MemorySettingsPage> {
             ? () => _apply(null)
             : null,
         action: widget.list
-            ? PopupMenuButton<String>(
-                tooltip: '更多操作',
-                enabled: !state.busy && snapshot != null,
-                icon: const Icon(Icons.more_horiz, color: MemoryColors.text),
-                onSelected: (_) => _clear(),
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                    value: 'clear',
-                    enabled: snapshot?.entries.isNotEmpty ?? false,
-                    child: Text(
-                      '删除全部记忆',
-                      style: TextStyle(
-                        color: snapshot?.entries.isNotEmpty == true
-                            ? MemoryColors.red
-                            : MemoryColors.secondary,
+            ? NativeTooltipSemantics(
+                child: PopupMenuButton<String>(
+                  tooltip: '更多操作',
+                  enabled: !state.busy && snapshot != null,
+                  icon: const Icon(Icons.more_horiz, color: MemoryColors.text),
+                  onSelected: (_) => _clear(),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'clear',
+                      enabled: snapshot?.entries.isNotEmpty ?? false,
+                      child: Text(
+                        '删除全部记忆',
+                        style: TextStyle(
+                          color: snapshot?.entries.isNotEmpty == true
+                              ? MemoryColors.red
+                              : MemoryColors.secondary,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               )
             : null,
         body: state.busy && snapshot == null

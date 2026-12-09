@@ -1,4 +1,5 @@
 import '../test/support/pump_ui_transitions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,8 +40,8 @@ Future<void> verifyDeveloperStage(
 
   Future<void> key(String id) => tap(find.byKey(ValueKey(id)));
   Future<void> back() async {
-    if (find.byTooltip('返回').evaluate().isNotEmpty) {
-      await tester.tap(find.byTooltip('返回'));
+    if (find.bySemanticsLabel('返回').evaluate().isNotEmpty) {
+      await tester.tap(find.bySemanticsLabel('返回'));
     } else {
       await tester.pageBack();
     }
@@ -81,9 +82,9 @@ Future<void> verifyDeveloperStage(
   expect(find.text('尚未配置固定外呼号码'), findsOneWidget);
   await capture('33-developer-home');
 
-  final repository =
-      container.read(outboundNumberRepositoryProvider)
-          as PreviewOutboundNumberRepository;
+  final repository = container.read(
+    outboundNumberRepositoryProvider,
+  ) as PreviewOutboundNumberRepository;
   await tap(find.text('固定外呼号码'));
   await input('+12025550101');
   repository.failWrite = true;

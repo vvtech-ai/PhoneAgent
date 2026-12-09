@@ -2,15 +2,16 @@ Pod::Spec.new do |s|
   s.name = 'PhoneAgentTrustedCaller'
   s.version = '1.0.0'
   s.summary = 'Environment-scoped KXSDK dependencies for PhoneAgent.'
-  s.homepage = 'https://gitlab.vvtech.tech/worldcall/phoneagentflutter'
+  s.homepage = 'https://example.invalid/phoneagentflutter'
   s.license = { :type => 'Proprietary' }
-  s.author = { 'VVTech' => 'https://gitlab.vvtech.tech/worldcall/phoneagentflutter' }
-  s.source = { :git => 'https://gitlab.vvtech.tech/worldcall/phoneagentflutter' }
+  s.author = { 'VVTech' => 'https://example.invalid/phoneagentflutter' }
+  s.source = { :git => 'https://example.invalid/phoneagentflutter' }
   s.platform = :ios, '16.1'
   s.static_framework = true
   s.source_files = 'Classes/**/*.{h,m}', 'Generated/*.{h,m}'
   s.public_header_files = 'Classes/TrustedCallerSDKAvailability.h', 'Classes/TrustedCallerPlugin.h'
   s.private_header_files = 'Classes/TrustedCallerConfiguration.h',
+    'Classes/TrustedCallerApplicationNotifications.h',
     'Classes/TrustedCallerAuthorizationEvidence.h', 'Classes/TrustedCallerSdkClient.h',
     'Classes/TrustedCallerSurfaceOwner.h', 'Classes/TrustedCallerSurfaceRequest.h',
     'Classes/TrustedIdentityOverlaySurface.h', 'Classes/TrustedCallerSettingsSurface.h', 'Classes/TrustedCallerNativeIntroduction.h', 'Classes/TrustedCallerPushBindingState.h', 'Classes/TrustedCallerPushBindingDriver.h',
@@ -19,7 +20,7 @@ Pod::Spec.new do |s|
     'Classes/TrustedCallerNotificationRouting.h', 'Classes/TrustedCallerNotificationRelay.h',
     'Classes/TrustedCallerCallAssociation.h', 'Classes/TrustedCallerSystemCallObserver.h',
     'Classes/TrustedCallerIdentityLink.h', 'Generated/*.h'
-  s.preserve_paths = 'Vendor/**/*', 'SDK_MANIFEST.json'
+  s.preserve_paths = 'Vendor/**/*'
   s.resources = 'Resources/*'
   s.frameworks = 'Foundation', 'UIKit', 'Security', 'CoreTelephony',
     'SystemConfiguration', 'Network', 'UserNotifications', 'Contacts', 'ContactsUI', 'CallKit'
@@ -39,15 +40,6 @@ Pod::Spec.new do |s|
     'PHONEAGENT_TRUSTED_SDK_TEST_dev' => '1',
     'PHONEAGENT_TRUSTED_SDK_TEST_test' => '1',
     'PHONEAGENT_TRUSTED_SDK_TEST_prod' => '0'
-  }
-  s.script_phase = {
-    :name => 'Prepare platform trusted caller credentials',
-    :execution_position => :before_compile,
-    :show_env_vars_in_log => false,
-    :script => 'set -e
-set +x
-/usr/bin/env python3 -B "${PODS_TARGET_SRCROOT}/../../tool/prepare_trusted_caller_credentials.py" --ios-build
-'
   }
   s.pod_target_xcconfig = environment_settings.merge({
     'DEFINES_MODULE' => 'YES',

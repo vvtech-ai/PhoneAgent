@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phone_agent/app/apple_cancellation_outbox_provider.dart';
+import 'package:phone_agent/app/apple_transaction_providers.dart';
 import 'package:phone_agent/app/commerce_providers.dart';
 import 'package:phone_agent/features/commerce/domain/commerce_catalog.dart';
 import 'package:phone_agent/features/commerce/domain/commerce_order.dart';
@@ -10,6 +12,12 @@ List<Override> commercePreviewOverrides({CommerceRepository? repository}) => [
     repository ?? const _PreviewCommerce(),
   ),
   paymentLauncherProvider.overrideWithValue(const _NoPayment()),
+  // Synthetic navigation must not read real financial journals or subscribe to
+  // StoreKit recovery. Keep the ordinary controllers on the MOCK ports above.
+  appleCancellationOutboxProvider.overrideWithValue(null),
+  applePaymentAttemptStoreProvider.overrideWithValue(null),
+  iosPaymentRuntimeProvider.overrideWithValue(null),
+  appleTransactionCoordinatorProvider.overrideWithValue(null),
 ];
 
 /// Explicit MOCK-only read ports. No payable products or success fabrication.

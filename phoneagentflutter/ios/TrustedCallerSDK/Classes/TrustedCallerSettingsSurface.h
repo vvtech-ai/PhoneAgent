@@ -5,7 +5,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 @interface TrustedCallerSettingsSurface : NSObject
+@property (nonatomic, copy, nullable) void (^geometryDidChange)(UIWindow *window);
++ (BOOL)isSettingsPresentation:(UIViewController *)controller;
 - (instancetype)initWithHost:(nullable UIViewController *)host;
+- (void)updateHost:(nullable UIViewController *)host;
 - (void)configureIdentityOverlayWithMessenger:(NSObject<FlutterBinaryMessenger> *)messenger;
 - (void)updateAccount:(nullable NSDictionary *)account;
 - (void)prepare:(TrustedCallerSurfaceOwner *)owner linked:(BOOL)linked reply:(TrustedCallerSurfaceReply)reply;

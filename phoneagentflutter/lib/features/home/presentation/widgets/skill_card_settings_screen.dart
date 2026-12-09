@@ -1,4 +1,10 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_layout_scope.dart';
+import '../../../../core/design/dou/dou_page_layout.dart';
+
 import '../../../../core/design/native_page_header.dart';
 import '../../domain/home_config.dart';
 import '../../domain/home_card_preferences.dart';
@@ -26,14 +32,18 @@ class SkillCardSettingsScreen extends StatelessWidget {
   final void Function(String, bool) onVisible;
   final void Function(int, int) onReorder;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF7F8FB),
-    body: SafeArea(
+  Widget build(BuildContext context) {
+    final dou = DouLayoutScope.dataOf(context).enabled;
+    final content = SafeArea(
       child: Stack(
         children: [
           Column(
             children: [
-              NativePageHeader(title: 'Skill 卡片', onBack: onBack),
+              NativePageHeader(
+                title: 'Skill 卡片',
+                onBack: onBack,
+                trailing: dou ? _headerRestore() : null,
+              ),
               const Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
@@ -64,7 +74,7 @@ class SkillCardSettingsScreen extends StatelessWidget {
                 ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 76),
+                  padding: EdgeInsets.fromLTRB(20, 0, 20, dou ? 16 : 76),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(18),
                     child: ColoredBox(
@@ -79,6 +89,9 @@ class SkillCardSettingsScreen extends StatelessWidget {
                           color: Colors.white,
                           child: child,
                         ),
+                        // Keep the original insertion index and no-op drop
+                        // callback; onReorderItem also changes dispatch rules.
+                        // ignore: deprecated_member_use
                         onReorder: onReorder,
                         itemBuilder: (context, index) => SkillCardSettingRow(
                           key: ValueKey(cards[index].id),
@@ -99,30 +112,55 @@ class SkillCardSettingsScreen extends StatelessWidget {
               ),
             ],
           ),
-          Positioned(
-            left: 20,
-            right: 20,
-            bottom: 12,
-            child: TextButton(
-              key: const Key('skill-restore'),
-              style: TextButton.styleFrom(
-                backgroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+          if (!dou)
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: 12,
+              child: TextButton(
+                key: const Key('skill-restore'),
+                style: TextButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
-              ),
-              onPressed: ready ? onRestore : null,
-              child: const Text(
-                '恢复默认',
-                style: TextStyle(
-                  color: Color(0xFF1473FF),
-                  fontWeight: FontWeight.w600,
+                onPressed: ready ? onRestore : null,
+                child: const Text(
+                  '恢复默认',
+                  style: TextStyle(
+                    color: Color(0xFF1473FF),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
+    );
+    return Scaffold(
+      backgroundColor: const Color(0xFFF7F8FB),
+      body: dou ? DouPageLayout(child: content) : content,
+    );
+  }
+
+  Widget _headerRestore() => TextButton(
+    key: const Key('skill-restore'),
+    onPressed: ready ? onRestore : null,
+    style: TextButton.styleFrom(
+      foregroundColor: const Color(0xFF1473FF),
+      disabledForegroundColor: const Color(0xFFABB2BF),
+      minimumSize: const Size(64, 40),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      textStyle: AndroidBundledFont.apply(
+        const TextStyle(
+          fontSize: 13,
+          height: 18 / 13,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     ),
+    child: const Text('恢复默认'),
   );
 }

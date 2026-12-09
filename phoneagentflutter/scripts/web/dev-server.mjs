@@ -4,12 +4,14 @@ import { pathToFileURL } from 'node:url';
 
 // Local-only, fixed upstream. No URL parameter or public proxy mode.
 export function createDevServer({
-  api = new URL('https://agent.vvtech.tech'),
+  api = process.env.PHONEAGENT_WEB_API_URL
+    ? new URL(process.env.PHONEAGENT_WEB_API_URL)
+    : null,
   app = new URL('http://127.0.0.1:8090'),
   translationCatalog = {
-    DEFAULT: new URL('https://translate-us-webrtc.vvtech.tech'),
-    US: new URL('https://translate-test-us-webrtc.vvtech.tech'),
-    JP: new URL('https://translate-test-jp-webrtc.vvtech.tech'),
+    DEFAULT: configuredUrl('PHONEAGENT_WEB_TRANSLATION_DEFAULT_URL'),
+    US: configuredUrl('PHONEAGENT_WEB_TRANSLATION_US_URL'),
+    JP: configuredUrl('PHONEAGENT_WEB_TRANSLATION_JP_URL'),
   },
 } = {}) {
   return http.createServer((req, res) => {
@@ -34,9 +36,12 @@ export function createDevServer({
       res.writeHead(405).end('Read-only translation catalog');
       return;
     }
-    const target = isCatalog
-      ? new URL('/api/app-translation-calls/languages', translationCatalog[catalogMatch[1]])
-      : new URL(path, isApi ? api : app);
+    const upstreamBase = isCatalog ? translationCatalog[catalogMatch[1]] : isApi ? api : app;
+    if (!upstreamBase) {
+      res.writeHead(503).end('Development upstream not configured');
+      return;
+    }
+    const target = new URL(isCatalog ? '/api/app-translation-calls/languages' : path, upstreamBase);
     if (isApi && !target.pathname.startsWith('/aiassistant-api/')) {
       res.writeHead(400).end('Invalid API path');
       return;
@@ -78,8 +83,12 @@ export function createDevServer({
   });
 }
 
+function configuredUrl(key) {
+  return process.env[key] ? new URL(process.env[key]) : null;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   createDevServer().listen(8080, '127.0.0.1', () => {
-    console.log('PhoneAgent Web: http://localhost:8080 (test API; loopback only)');
+    console.log('PhoneAgent Web: http://localhost:8080 (loopback only)');
   });
 }

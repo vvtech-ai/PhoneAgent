@@ -6,6 +6,14 @@ import 'task_records.dart';
 class TaskRecordPresentation {
   static String title(TaskRecord row) {
     if (row.kind == TaskRecordKind.translation) return row.title;
+    final diyName = row.diySkillName.trim();
+    if (row.kind == TaskRecordKind.conversation && diyName.isNotEmpty) {
+      final task = row.title.trim();
+      if (task == diyName || _diyTitlePlaceholders.contains(task)) {
+        return diyName;
+      }
+      return '$diyName · $task';
+    }
     final scene = _scene(row);
     final parts = row.title
         .trim()
@@ -42,6 +50,16 @@ class TaskRecordPresentation {
     final prefix = row.sceneTitle.isNotEmpty ? row.sceneTitle : scene;
     return '$prefix · $target';
   }
+
+  static const _diyTitlePlaceholders = {
+    '',
+    'AI 通话',
+    'AI通话',
+    '任务',
+    '进行中的对话',
+    '上传了文件',
+    '上传了图片',
+  };
 
   static String _scene(TaskRecord row) {
     final scene = row.scene.toUpperCase(),

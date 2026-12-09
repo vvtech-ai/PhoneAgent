@@ -1,5 +1,9 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
+
 import '../../../../core/design/native_action_style.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../domain/task_rating_draft_store.dart';
 import '../controller/task_rating_controller.dart';
 
@@ -47,13 +51,15 @@ class TaskRatingSheet extends StatelessWidget {
                   label: '关闭评分',
                   onTap: state.saving ? null : onClose,
                   excludeSemantics: true,
-                  child: IconButton(
-                    tooltip: '关闭评分',
-                    onPressed: state.saving ? null : onClose,
-                    icon: const Icon(
-                      Icons.close,
-                      size: 20,
-                      color: Color(0xFF475467),
+                  child: NativeTooltipSemantics(
+                    child: IconButton(
+                      tooltip: '关闭评分',
+                      onPressed: state.saving ? null : onClose,
+                      icon: const Icon(
+                        Icons.close,
+                        size: 20,
+                        color: Color(0xFF475467),
+                      ),
                     ),
                   ),
                 ),

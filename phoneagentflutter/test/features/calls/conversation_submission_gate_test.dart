@@ -1,6 +1,10 @@
+import 'package:phone_agent/features/call_models/domain/call_model_price.dart';
+
 import 'dart:async';
+
 import '../../support/confirm_rendered_call.dart';
 import '../../support/confirmation_reply_stub.dart';
+
 import 'package:phone_agent/features/conversation/domain/confirmation/call_confirmation_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/calls/data/preview_call_flow.dart';
@@ -19,6 +23,12 @@ class _BalanceFlow extends PreviewCallFlow {
     notices: this,
     readBalance: () => 0,
     readModel: () => '合成模型',
+    readPrice: () async => const CallModelPrice(
+      firstMinutePoints: 100,
+      firstPeriodDurationMs: 60000,
+      blockDurationSeconds: 6,
+      blockPoints: 10,
+    ),
     refreshBalance: () {
       refreshes++;
       if (refreshes == 1) return Future.value(0);

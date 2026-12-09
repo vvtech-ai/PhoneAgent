@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import '../../../../core/design/native_action_style.dart';
 import '../../../../core/design/native_business_dialog.dart';
 import 'package:flutter/material.dart';
@@ -224,7 +225,7 @@ class _ContactDetailRoute extends ConsumerWidget {
     if (!ref.read(contactsControllerProvider).editing) return;
     final key = ref.read(contactsControllerProvider).selected?.key;
     final container = ProviderScope.containerOf(context);
-    final accepted = await showModalBottomSheet<bool>(
+    final accepted = await showDouModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: const Color(0xF5FFFFFF),

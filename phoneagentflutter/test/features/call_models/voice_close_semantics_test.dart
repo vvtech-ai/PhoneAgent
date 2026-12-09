@@ -1,8 +1,10 @@
 import '../../support/pump_ui_transitions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/call_models/presentation/pages/call_voices_page.dart';
+
 import '../../../tool/previews/shell_preview.dart';
 
 void main() {
@@ -43,7 +45,7 @@ void main() {
           final close = find.byKey(const ValueKey('backFromVoiceIdentity'));
           final old = tester.widget<IconButton>(close).onPressed!;
           final node = tester.getSemantics(find.bySemanticsLabel('关闭音色选择'));
-          expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
+          expect(node.flagsCollection.isButton, isTrue);
           expect(
             node.getSemanticsData().hasAction(SemanticsAction.tap),
             isTrue,

@@ -1,8 +1,12 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import '../../../../core/design/native_notice.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/business_providers.dart';
 import '../../../../app/contact_providers.dart';
+import '../../../../app/diy_skill_providers.dart';
 import '../widgets/contact_skills_sheet.dart';
 import '../../../home/domain/home_config.dart';
 import '../../domain/contact_records.dart';
@@ -30,9 +34,8 @@ Future<void> showContactDial(
     return;
   }
   final route = ModalRoute.of(context);
-  final controller = ProviderScope.containerOf(
-    context,
-  ).read(contactSystemDialControllerProvider.notifier);
+  final controller = ProviderScope.containerOf(context)
+      .read(contactSystemDialControllerProvider.notifier);
   final message = await controller.open(
     contact.systemDialPhone.trim().isEmpty
         ? contact.phone
@@ -59,7 +62,7 @@ Future<void> showContactSkills(
   bool current() =>
       origin?.isCurrent == true &&
       (preview || container.read(loginEpochProvider) == epoch);
-  final skill = await showModalBottomSheet<HomeCard>(
+  final skill = await showDouModalBottomSheet<HomeCard>(
     context: context,
     isScrollControlled: true,
     backgroundColor: const Color(0xFFFBFCFF),
@@ -94,16 +97,38 @@ Future<void> showContactSkills(
     );
     return;
   }
+  ({String sessionId, String opening})? diy;
+  if (skill.diyVersion != null) {
+    try {
+      diy = await container
+          .read(diySkillRepositoryProvider)
+          .prepare(
+            skill,
+            entry: 'CONTACT',
+            contactName: contact.name,
+            contactPhone: contact.phone,
+          );
+    } catch (_) {
+      if (context.mounted && current()) {
+        container.invalidate(diySkillsProvider);
+        showNativeNotice(context, '无法启动 DIY Skill，请刷新后重试');
+      }
+      return;
+    }
+    if (!context.mounted || !current()) return;
+  }
   final entry = ConversationEntry(
-    sessionId: newConversationId(),
+    sessionId: diy?.sessionId ?? newConversationId(),
     title: skill.title,
-    skillId: skill.skillId,
-    opening: contactSkillOpening(
-      skill.skillId!,
-      contact.name,
-      skill.opening,
-      template: skill.selectedContactOpening,
-    ),
+    skillId: diy == null ? skill.skillId : null,
+    opening:
+        diy?.opening ??
+        contactSkillOpening(
+          skill.skillId!,
+          contact.name,
+          skill.opening,
+          template: skill.selectedContactOpening,
+        ),
     selectedContact: SelectedContactContext(
       name: contact.name,
       phone: contact.phone,
@@ -142,9 +167,13 @@ class _SkillsSheetState extends ConsumerState<_SkillsSheet> {
   @override
   Widget build(BuildContext context) {
     final skills = ref.watch(contactSkillsControllerProvider);
+    final diy = widget.preview ? null : ref.watch(currentDiySkillsProvider);
     return ContactSkillsSheet(
       contactName: widget.contact.name,
-      cards: skills.cards,
+      cards: [
+        ...skills.cards,
+        if (diy != null) ...diy.map((skill) => skill.card),
+      ],
       loading: skills.loading,
       error: skills.error,
       onRetry: () {

@@ -60,7 +60,8 @@ class ContactTabEntryCoordinator {
         await _settings(token);
         return;
       }
-      final accepted = await confirm(ContactPermissionDialogKind.consent);
+      final accepted =
+          isIOS || await confirm(ContactPermissionDialogKind.consent);
       if (!_valid(token)) return;
       if (!accepted) {
         notice('需要通讯录权限才能使用此功能');

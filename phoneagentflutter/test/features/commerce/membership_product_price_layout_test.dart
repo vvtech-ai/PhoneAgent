@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/commerce/presentation/widgets/membership_offer.dart';
 import 'package:phone_agent/features/commerce/presentation/widgets/membership_period_card.dart';
+
 import 'demo_visual_fixture.dart';
 
 void main() {
-  for (final width in [375.0, 390.0, 430.0]) {
+  for (final width in [320.0, 375.0, 390.0, 430.0]) {
     for (final scale in [1.0, 2.0]) {
-      testWidgets('逐商品原价与折扣完整布局 $width $scale', (tester) async {
+      testWidgets('总价、月均价、原价与折扣完整布局 $width $scale', (tester) async {
         tester.view.physicalSize = Size(width, 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
@@ -45,10 +46,13 @@ void main() {
         expect(find.text('7.9折'), findsOneWidget);
         for (final text in [
           '¥39',
+          '39元/月',
           '¥59',
           '6.6折',
           '¥99',
+          '33元/月',
           '¥369',
+          '31元/月',
           '¥117',
           '8.5折',
           '¥468',
@@ -72,6 +76,17 @@ void main() {
             isTrue,
             reason: '$text右下应在对应价格卡内',
           );
+        }
+        for (final (total, average, original) in [
+          ('¥39', '39元/月', '¥59'),
+          ('¥99', '33元/月', '¥117'),
+          ('¥369', '31元/月', '¥468'),
+        ]) {
+          final totalRect = tester.getRect(find.text(total));
+          final averageRect = tester.getRect(find.text(average));
+          final originalRect = tester.getRect(find.text(original));
+          expect(totalRect.bottom, lessThanOrEqualTo(averageRect.top));
+          expect(averageRect.bottom, lessThanOrEqualTo(originalRect.top));
         }
         expect(find.text('¥39').evaluate().length, 1);
       });

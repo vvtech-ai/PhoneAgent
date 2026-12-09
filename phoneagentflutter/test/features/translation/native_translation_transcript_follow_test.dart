@@ -81,7 +81,7 @@ void main() {
       );
     }
   }
-  testWidgets('remote bubble is translucent and latest has no trailing gap', (
+  testWidgets('remote bubble keeps its colors and original compact placement', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -111,6 +111,8 @@ void main() {
     expect(
       tester.getRect(bubble).bottom,
       tester.getRect(find.byType(ListView)).bottom,
+      reason:
+          'Standalone compact threads do not add an experimental edge inset',
     );
   });
 }

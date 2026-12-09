@@ -1,7 +1,11 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/business_providers.dart';
 import '../../../../app/memory_providers.dart';
+import '../../../../core/design/native_header_save_button.dart';
 import '../../../../core/design/native_notice.dart';
 import '../../domain/account_memory.dart';
 import '../../domain/memory_skill_selection.dart';
@@ -49,7 +53,7 @@ class _MemoryEditorPageState extends ConsumerState<MemoryEditorPage> {
         .where((skill) => skill.enabled)
         .map((skill) => skill.id)
         .toSet();
-    final selection = await showModalBottomSheet<MemorySkillSelection>(
+    final selection = await showDouModalBottomSheet<MemorySkillSelection>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -146,38 +150,9 @@ class _MemoryEditorPageState extends ConsumerState<MemoryEditorPage> {
         onRetry: (state.retryable || state.refreshable) && invalid == null
             ? () => _apply(action, retry: true)
             : null,
-        action: Align(
-          alignment: Alignment.centerRight,
-          child: SizedBox(
-            height: 38,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: MemoryColors.blue,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: const Color(0xFFE7EAF0),
-                disabledForegroundColor: const Color(0xFFABB2BF),
-                minimumSize: const Size(64, 38),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical:
-                      ((38 - MediaQuery.textScalerOf(context).scale(14)) / 2)
-                          .clamp(0.0, 8.0),
-                ),
-                shape: const StadiumBorder(),
-              ),
-              onPressed: valid ? () => _apply(action) : null,
-              child: Text(
-                state.busy ? '保存中' : '保存',
-                maxLines: 1,
-                softWrap: false,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  height: 1,
-                ),
-              ),
-            ),
-          ),
+        action: NativeHeaderSaveButton(
+          onPressed: valid ? () => _apply(action) : null,
+          label: state.busy ? '保存中' : '保存',
         ),
         body: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

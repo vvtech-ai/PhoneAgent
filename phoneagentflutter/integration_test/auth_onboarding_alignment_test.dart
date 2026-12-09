@@ -99,8 +99,8 @@ void main() {
       ),
     );
     await capture('03-welcome-expired');
-    await tester.ensureVisible(find.text('立即体验 Phone Agent'));
-    await tester.tap(find.text('立即体验 Phone Agent'));
+    await tester.ensureVisible(find.text('立即体验 PhoneAgent'));
+    await tester.tap(find.text('立即体验 PhoneAgent'));
     await tester.pumpUntilUiSettled();
     expect(find.text('返回登录'), findsOneWidget);
     expect(pending.state.code, 'ABCD');

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import '../../../../core/diagnostics/device_environment.dart';
+import '../../../core/diagnostics/device_environment.dart';
 
 /// Reuses the existing public metadata read; no credentials or C1 signing state.
 class DeviceEnvironmentChannel {

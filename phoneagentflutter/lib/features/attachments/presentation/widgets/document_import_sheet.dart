@@ -1,5 +1,9 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
+
 import '../../../../core/design/native_action_style.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/attachment_tokens.dart';
 import '../../domain/document_import.dart';
 import '../controller/document_import_controller.dart';
@@ -87,10 +91,12 @@ class _DocumentImportSheetState extends State<DocumentImportSheet> {
                     label: '关闭文档导入',
                     onTap: _close,
                     excludeSemantics: true,
-                    child: IconButton(
-                      tooltip: '关闭文档导入',
-                      onPressed: _close,
-                      icon: const Icon(Icons.close),
+                    child: NativeTooltipSemantics(
+                      child: IconButton(
+                        tooltip: '关闭文档导入',
+                        onPressed: _close,
+                        icon: const Icon(Icons.close),
+                      ),
                     ),
                   ),
                 ),

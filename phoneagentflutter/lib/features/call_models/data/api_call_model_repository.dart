@@ -1,6 +1,7 @@
 import '../../../core/network/account_api.dart';
 import '../../../core/network/account_session.dart';
 import '../domain/call_models.dart';
+import '../domain/call_model_price.dart';
 
 class ApiCallModelRepository implements CallModelRepository {
   ApiCallModelRepository(this._api);
@@ -94,6 +95,15 @@ class ApiCallModelRepository implements CallModelRepository {
         id: id,
         provider: text(model, 'provider'),
         cloneModelId: text(model, 'cloneModelId'),
+        supportsProfessionalVoiceClone:
+            model['supportsProfessionalVoiceClone'] == true,
+        supportsQuickVoiceClone: model['supportsQuickVoiceClone'] != false,
+        supportsContactSpeakingHabits:
+            model['supportsContactSpeakingHabits'] == true,
+        quickCloneProvidesCertifiedRecording:
+            model['supportsQuickCloneCertifiedRecording'] == true,
+        professionalCloneProvidesCertifiedRecording:
+            model['supportsProfessionalCloneCertifiedRecording'] == true,
         supportsVoiceClone: model['supportsVoiceClone'] is bool
             ? model['supportsVoiceClone'] as bool
             : null,
@@ -109,6 +119,7 @@ class ApiCallModelRepository implements CallModelRepository {
         multiplier: multiplier is num && multiplier.isFinite && multiplier > 0
             ? multiplier.toDouble()
             : null,
+        price: CallModelPrice.fromApi(model),
       );
     }).toList();
     if (models.map((m) => m.id).toSet().length != models.length) {

@@ -3,15 +3,15 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/diagnostics/native_crash_importer.dart';
+import '../../../core/diagnostics/native_crash_importer.dart';
 
 String nativeCrashScope(String storageScope) =>
     sha256.convert(utf8.encode(storageScope)).toString();
 
 class DeviceNativeCrashPort implements NativeCrashPort {
   const DeviceNativeCrashPort({
-    MethodChannel channel = const MethodChannel('phone_agent/native_crash'),
-  }) : _channel = channel;
+    this._channel = const MethodChannel('phone_agent/native_crash'),
+  });
   final MethodChannel _channel;
 
   @override

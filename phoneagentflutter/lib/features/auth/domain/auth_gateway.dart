@@ -7,6 +7,10 @@ abstract interface class AuthGateway {
   Future<LoginOutcome> login(LoginSubmission submission);
 }
 
+abstract interface class OptionalInviteAuthGateway {
+  Future<bool> validateInvite(String code, {required bool fromReferral});
+}
+
 class CodeDelivery {
   const CodeDelivery(
     this.phone,
@@ -28,12 +32,14 @@ class LoginSubmission {
     this.loginChallenge,
     this.registrationRequestId,
     this.invitationSource,
+    this.optionalInvite = false,
   });
   final String phone;
   final String code;
   final String? activationCode;
   final String? loginChallenge;
   final String? registrationRequestId, invitationSource;
+  final bool optionalInvite;
 }
 
 class LoginOutcome {

@@ -1,4 +1,7 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/shell_tokens.dart';
 import '../../domain/points_presentation.dart';
 import '../controller/points_wallet_controller.dart';
@@ -88,9 +91,8 @@ class PointsWalletBalanceCard extends StatelessWidget {
                   foregroundColor: const Color(0xFF5F636B),
                   padding: const EdgeInsets.all(8),
                   minimumSize: const Size(48, 48),
-                  textStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  textStyle: AndroidBundledFont.apply(
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                 ),
                 child: const Text('积分流水  ›'),

@@ -1,4 +1,9 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_page_layout.dart';
+import '../../../../core/design/dou/dou_action_surface.dart';
+
 import '../controller/translation_history_controller.dart';
 import '../widgets/translation_history_load_state.dart';
 
@@ -15,7 +20,20 @@ class TranslationHistoryPage extends StatelessWidget {
   final Widget? recording;
   static const background = Color(0xFFF4F7FB);
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => DouPageLayout(
+    child: DouPageActions(
+      actions: [
+        DouRailBackButton(
+          buttonKey: const ValueKey('close-translation'),
+          label: '关闭翻译记录',
+          onPressed: () => _close(context),
+        ),
+      ],
+      builder: (moved) => _content(context, hideClose: moved),
+    ),
+  );
+
+  Widget _content(BuildContext context, {required bool hideClose}) {
     final content = state.content;
     if (content == null) {
       return ColoredBox(
@@ -23,7 +41,9 @@ class TranslationHistoryPage extends StatelessWidget {
         child: TranslationHistoryLoadState(
           loading: state.loading,
           failed: state.failed,
-          closeButton: _closeButton(context),
+          closeButton: hideClose
+              ? const SizedBox.shrink()
+              : _closeButton(context),
           onRetry: onRetry,
         ),
       );
@@ -40,6 +60,7 @@ class TranslationHistoryPage extends StatelessWidget {
         : null;
     return LayoutBuilder(
       builder: (context, constraints) {
+        final bottomInset = MediaQuery.paddingOf(context).bottom;
         final scrollRecording =
             constraints.maxHeight < 700 &&
             MediaQuery.textScalerOf(context).scale(14) > 21;
@@ -94,7 +115,7 @@ class TranslationHistoryPage extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            _closeButton(context),
+                            if (!hideClose) _closeButton(context),
                           ],
                         ),
                         const SizedBox(height: 12),
@@ -139,8 +160,8 @@ class TranslationHistoryPage extends StatelessWidget {
                       padding: EdgeInsets.only(
                         top: 18,
                         bottom: recordingSection != null && !scrollRecording
-                            ? 148
-                            : 28,
+                            ? 148 + bottomInset
+                            : 28 + bottomInset,
                       ),
                       children: [
                         if (content.rows.isEmpty)
@@ -181,7 +202,7 @@ class TranslationHistoryPage extends StatelessWidget {
                       IgnorePointer(
                         child: Container(
                           key: const ValueKey('translation-recording-scrim'),
-                          height: 144,
+                          height: 144 + bottomInset,
                           decoration: const BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
@@ -197,7 +218,7 @@ class TranslationHistoryPage extends StatelessWidget {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(top: 8),
+                        padding: EdgeInsets.only(top: 8, bottom: bottomInset),
                         child: recordingSection,
                       ),
                     ],
@@ -275,19 +296,21 @@ class TranslationHistoryPage extends StatelessWidget {
     label: '关闭翻译记录',
     onTap: () => _close(context),
     excludeSemantics: true,
-    child: IconButton(
-      key: const ValueKey('close-translation'),
-      tooltip: '关闭翻译记录',
-      onPressed: () => _close(context),
-      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-      icon: const Text(
-        '×',
-        style: TextStyle(
-          fontSize: 32,
-          letterSpacing: 0,
-          height: 34 / 32,
-          fontWeight: FontWeight.w300,
-          color: Color(0xFF111111),
+    child: NativeTooltipSemantics(
+      child: IconButton(
+        key: const ValueKey('close-translation'),
+        tooltip: '关闭翻译记录',
+        onPressed: () => _close(context),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        icon: const Text(
+          '×',
+          style: TextStyle(
+            fontSize: 32,
+            letterSpacing: 0,
+            height: 34 / 32,
+            fontWeight: FontWeight.w300,
+            color: Color(0xFF111111),
+          ),
         ),
       ),
     ),

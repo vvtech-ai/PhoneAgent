@@ -1,9 +1,10 @@
 import 'dart:typed_data';
-import '../../../../core/audio/audio_playback_focus.dart';
-import '../../../../core/audio/audio_resource_coordinator.dart';
+
+import '../../../core/audio/audio_playback_focus.dart';
+import '../../../core/audio/audio_resource_coordinator.dart';
 import '../domain/clone_preview_player.dart';
 
-class FocusedClonePreviewPlayer implements ClonePreviewPlayer {
+class FocusedClonePreviewPlayer implements SeekableClonePreviewPlayer {
   FocusedClonePreviewPlayer(
     this.delegate,
     this.focus, {
@@ -14,6 +15,22 @@ class FocusedClonePreviewPlayer implements ClonePreviewPlayer {
   final AudioPlaybackFocus focus;
   final String owner;
   final bool Function() isCurrent;
+  @override
+  Stream<Duration> get positions => delegate is SeekableClonePreviewPlayer
+      ? (delegate as SeekableClonePreviewPlayer).positions.where((_) {
+          final lease = _lease;
+          return !_closed && isCurrent() && lease != null && focus.owns(lease);
+        })
+      : const Stream.empty();
+  @override
+  Future<void> seek(Duration position) async {
+    final lease = _lease;
+    if (_closed || !isCurrent() || lease == null || !focus.owns(lease)) return;
+    if (delegate is SeekableClonePreviewPlayer) {
+      await (delegate as SeekableClonePreviewPlayer).seek(position);
+    }
+  }
+
   AudioLease? _lease;
   bool _closed = false;
   int _intent = 0;

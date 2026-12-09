@@ -1,4 +1,7 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../domain/batch_confirmation.dart';
 
 class BatchConfirmationContacts extends StatefulWidget {
@@ -128,10 +131,12 @@ class _BatchConfirmationContactsState extends State<BatchConfirmationContacts> {
               minimumSize: const Size(0, 48),
               padding: const EdgeInsets.symmetric(vertical: 11),
               foregroundColor: const Color(0xFF086CBD),
-              textStyle: const TextStyle(
-                fontSize: 12,
-                height: 16 / 12,
-                fontWeight: FontWeight.w700,
+              textStyle: AndroidBundledFont.apply(
+                const TextStyle(
+                  fontSize: 12,
+                  height: 16 / 12,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             onPressed: () => setState(() => expanded = !expanded),

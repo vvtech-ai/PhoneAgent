@@ -1,11 +1,15 @@
+import '../../support/retained_tooltip_finder.dart';
+
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/translation/presentation/widgets/native_translation_model_option.dart';
 import 'package:phone_agent/features/translation/presentation/widgets/native_translation_model_panel.dart';
+
 import 'support/domestic_model_sheet_fixture.dart';
 
 void main() {
@@ -96,9 +100,8 @@ void main() {
               final dir = Directory(
                 '.local/ui-reference/model-sheet-native-parity',
               )..createSync(recursive: true);
-              File(
-                '${dir.path}/${platform.name}-${scale.toInt()}x.png',
-              ).writeAsBytesSync(bytes!.buffer.asUint8List());
+              File('${dir.path}/${platform.name}-${scale.toInt()}x.png')
+                  .writeAsBytesSync(bytes!.buffer.asUint8List());
               pixels.dispose();
             });
           }
@@ -106,7 +109,7 @@ void main() {
           await tester.tap(find.text('Gemini Live'));
           await tester.pumpAndSettle();
           expect(find.text('选择实时翻译模型'), findsOneWidget);
-          await tester.tap(find.byTooltip('关闭'));
+          await tester.tap(findRetainedTooltip('关闭'));
           await tester.pumpAndSettle();
           expect(find.text('选择实时翻译模型'), findsNothing);
           await openSheet(tester);

@@ -1,17 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+
 import '../domain/dial_recent_call.dart';
 import '../domain/dial_recent_source.dart';
 
 /// Never asks for permission. iOS/Web must not attempt a system call-log read.
 class DeviceCallLogChannel implements DialRecentCallSource {
   const DeviceCallLogChannel({
-    MethodChannel channel = const MethodChannel(
-      'com.vvtech.phone_agent/call_log',
-    ),
-    bool? supported,
-  }) : _channel = channel,
-       _supported = supported;
+    this._channel = const MethodChannel('com.vvtech.phone_agent/call_log'),
+    this._supported,
+  });
   final MethodChannel _channel;
   final bool? _supported;
 

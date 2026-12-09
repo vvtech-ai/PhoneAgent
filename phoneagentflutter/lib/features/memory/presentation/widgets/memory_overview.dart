@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/safe_bottom_list_view.dart';
 import '../../domain/account_memory.dart';
 import '../../domain/memory_skill_selection.dart';
 import 'memory_frame.dart';
@@ -21,7 +23,7 @@ class MemoryOverview extends StatelessWidget {
   final VoidCallback onList, onAdd;
   final ValueChanged<MemoryEntry> onEdit;
   @override
-  Widget build(BuildContext context) => ListView(
+  Widget build(BuildContext context) => SafeBottomListView(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     children: list
         ? [

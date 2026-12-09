@@ -9,6 +9,7 @@ class DialPermissionController extends StateNotifier<DialPermissionState> {
     required this.refreshRegion,
     required this.refreshRecent,
     this.androidNativeParity = false,
+    this.iosDirectRequest = false,
     bool Function()? simulatedLocation,
   }) : simulatedLocation = simulatedLocation ?? _noSimulation,
        _owner = memory.generation,
@@ -16,6 +17,7 @@ class DialPermissionController extends StateNotifier<DialPermissionState> {
   static bool _noSimulation() => false;
   final bool Function() simulatedLocation;
   final bool androidNativeParity;
+  final bool iosDirectRequest;
   final DialPermissionPort port;
   final DialPermissionMemory memory;
   final void Function(bool) setTranslation;
@@ -67,6 +69,10 @@ class DialPermissionController extends StateNotifier<DialPermissionState> {
           DialPermissionStage.ready,
           message: '当前环境无法检查位置权限，请在手机上验证',
         );
+      } else if (iosDirectRequest && grant == DialPermissionGrant.denied) {
+        // iOS maps only notDetermined to denied; blocked remains settings-only.
+        memory.locationShown = true;
+        await _requestLocation();
       } else if ((!androidNativeParity &&
               grant == DialPermissionGrant.blocked) ||
           !initial ||
@@ -100,6 +106,10 @@ class DialPermissionController extends StateNotifier<DialPermissionState> {
       return;
     }
     if (state.stage != DialPermissionStage.request) return;
+    await _requestLocation();
+  }
+
+  Future<void> _requestLocation() async {
     memory.locationRequested = true;
     state = const DialPermissionState(DialPermissionStage.requesting);
     try {

@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/design/attachment_tokens.dart';
@@ -16,7 +17,7 @@ Future<void> openConversationAttachments(
     return;
   }
   FocusScope.of(context).unfocus();
-  final choice = await showModalBottomSheet<AttachmentChoice>(
+  final choice = await showDouModalBottomSheet<AttachmentChoice>(
     context: context,
     isScrollControlled: true,
     constraints: const BoxConstraints(maxWidth: 430),

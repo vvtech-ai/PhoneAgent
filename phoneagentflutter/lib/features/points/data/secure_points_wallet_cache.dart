@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../core/storage/app_local_storage.dart';
 import '../domain/points_wallet_cache.dart';
 import 'points_wallet_cache_codec.dart';
@@ -11,14 +13,13 @@ class SecurePointsWalletCache implements PointsWalletCache {
     required String apiBase,
     required String accountId,
     required this.isCurrent,
-    FlutterSecureStorage storage = const AppLocalStorage(
+    this._storage = const AppLocalStorage(
       aOptions: AndroidOptions(encryptedSharedPreferences: true),
       iOptions: IOSOptions(
         accessibility: KeychainAccessibility.unlocked_this_device,
       ),
     ),
-  }) : _storage = storage,
-       _scope = _scopeFor(environment, apiBase, accountId);
+  }) : _scope = _scopeFor(environment, apiBase, accountId);
   final FlutterSecureStorage _storage;
   final String _scope;
   final bool Function() isCurrent;

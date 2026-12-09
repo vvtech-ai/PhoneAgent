@@ -1,4 +1,5 @@
 import 'support/pump_ui_transitions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import 'package:phone_agent/core/network/account_session.dart';
 import 'package:phone_agent/features/app_logs/data/zip_log_repository.dart';
 import 'package:phone_agent/features/auth/domain/auth_session.dart';
 import 'package:phone_agent/features/auth/presentation/controller/auth_providers.dart';
+
 import '../tool/previews/auth_scenario.dart';
 import '../tool/previews/migration_workbench.dart';
 import '../tool/previews/shell_log_report_preview.dart';
@@ -54,7 +56,7 @@ void main() {
       await tap('tab-3');
       await tap('settings-about');
       expect(find.byKey(const Key('about-logs')), findsNothing);
-      await tester.tap(find.byTooltip('返回'));
+      await tester.tap(find.bySemanticsLabel('返回'));
       await tester.pumpUntilUiSettled();
       await tap('settings-feedback');
       expect(find.text('问题描述'), findsOneWidget);

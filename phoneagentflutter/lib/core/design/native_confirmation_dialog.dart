@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'native_business_dialog.dart';
 
 /// Boolean-result adapter; lifecycle remains owned by the initiating route.
@@ -13,9 +14,10 @@ class NativeConfirmationDialog extends StatelessWidget {
     this.allowBack = true,
     this.confirmKey,
     this.dismissKey,
+    this.stackActionsOnWrap = false,
   });
   final String title, message, confirmLabel, dismissLabel;
-  final bool danger, allowBack;
+  final bool danger, allowBack, stackActionsOnWrap;
   final Key? confirmKey, dismissKey;
   @override
   Widget build(BuildContext context) => NativeBusinessDialog(
@@ -27,6 +29,7 @@ class NativeConfirmationDialog extends StatelessWidget {
     allowBack: allowBack,
     confirmKey: confirmKey,
     dismissKey: dismissKey,
+    stackActionsOnWrap: stackActionsOnWrap,
     kind: NativeDialogKind.confirmation,
     onConfirm: () => Navigator.pop(context, true),
     onDismiss: () => Navigator.pop(context, false),

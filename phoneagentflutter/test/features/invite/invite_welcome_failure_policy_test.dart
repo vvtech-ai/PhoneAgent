@@ -58,7 +58,7 @@ void main() {
         );
         expect(find.text(value.$2), findsOneWidget);
         expect(find.text('注册即得'), findsNothing);
-        final action = ios && value.$3 ? '立即体验 Phone Agent' : '重新加载';
+        final action = ios && value.$3 ? '立即体验 PhoneAgent' : '重新加载';
         await tester.ensureVisible(find.text(action));
         await tester.tap(find.text(action));
         expect(continued, ios && value.$3 ? 1 : 0);

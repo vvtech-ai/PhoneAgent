@@ -1,5 +1,5 @@
-import '../../../../core/network/account_api.dart';
-import '../../../../core/network/account_session.dart';
+import '../../../core/network/account_api.dart';
+import '../../../core/network/account_session.dart';
 import '../domain/outbound_number.dart';
 
 class ApiOutboundNumberRepository implements OutboundNumberRepository {

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/design/dou/dou_page_layout.dart';
+import '../../../../core/design/dou/dou_layout_scope.dart';
 import '../../../identity/presentation/widgets/identity_widgets.dart';
 import '../controller/initialization_controller.dart';
 import '../widgets/initialization_fields.dart';
@@ -22,56 +24,80 @@ class InitializationPage extends StatelessWidget {
   final VoidCallback onBack, onSkip, onNext, onRetry;
   final ValueChanged<String> onName, onGender, onPhone, onModel;
   final Widget? previewHeader;
+  Widget get _header => InitializationHeader(
+    showBack: state.step > 1,
+    showSkip: state.step == 1 && state.ready,
+    busy: state.busy,
+    onBack: onBack,
+    onSkip: onSkip,
+  );
+
+  Widget get _next => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
+    child: SizedBox(
+      width: double.infinity,
+      child: IdentityAction(
+        label: state.saving
+            ? '保存中…'
+            : state.step < 2
+            ? '下一步'
+            : '完成',
+        onTap:
+            state.busy || (state.step == 1 && state.draft.name.trim().isEmpty)
+            ? null
+            : onNext,
+      ),
+    ),
+  );
+
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Column(
-      children: [
-        if (previewHeader != null) previewHeader!,
-        InitializationHeader(
-          showBack: state.step > 1,
-          showSkip: state.step == 1 && state.ready,
-          busy: state.busy,
-          onBack: onBack,
-          onSkip: onSkip,
-        ),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) => SingleChildScrollView(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Center(
-                  child: Padding(
+  Widget build(BuildContext context) => DouPageLayout(
+    child: SafeArea(
+      child: DouLayoutScope.dataOf(context).enabled
+          ? SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
+              child: Column(
+                children: [
+                  if (previewHeader != null) previewHeader!,
+                  _header,
+                  Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 20,
                     ),
                     child: _body(context),
                   ),
+                  if (state.ready) _next,
+                ],
+              ),
+            )
+          : Column(
+              children: [
+                if (previewHeader != null) previewHeader!,
+                _header,
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 20,
+                            ),
+                            child: _body(context),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                if (state.ready) _next,
+              ],
             ),
-          ),
-        ),
-        if (state.ready)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
-            child: SizedBox(
-              width: double.infinity,
-              child: IdentityAction(
-                label: state.saving
-                    ? '保存中…'
-                    : state.step < 2
-                    ? '下一步'
-                    : '完成',
-                onTap:
-                    state.busy ||
-                        (state.step == 1 && state.draft.name.trim().isEmpty)
-                    ? null
-                    : onNext,
-              ),
-            ),
-          ),
-      ],
     ),
   );
   Widget _body(BuildContext context) {

@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:async';
+
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import '../../../../core/storage/app_local_storage.dart';
+
+import '../../../core/storage/app_local_storage.dart';
 import '../domain/app_update.dart';
 import '../domain/startup_update.dart';
 
@@ -10,11 +12,11 @@ import '../domain/startup_update.dart';
 class SecureStartupUpdateStore implements StartupUpdateStore {
   const SecureStartupUpdateStore(
     this.scope, {
-    FlutterSecureStorage storage = const AppLocalStorage(
+    this._storage = const AppLocalStorage(
       preference: true,
       aOptions: AndroidOptions(encryptedSharedPreferences: true),
     ),
-  }) : _storage = storage;
+  });
   final String scope;
   final FlutterSecureStorage _storage;
   static final _tails = <String, Future<void>>{};

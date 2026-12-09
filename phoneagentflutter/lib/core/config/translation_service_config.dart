@@ -1,6 +1,6 @@
 import 'app_config.dart';
 
-/// Fixed v65 deployment defaults, not the account API host.
+/// Endpoints supplied by the application's build configuration.
 class TranslationServiceConfig {
   const TranslationServiceConfig(this.endpoints);
   factory TranslationServiceConfig.forEnvironment(
@@ -9,13 +9,9 @@ class TranslationServiceConfig {
     String? usUrl,
     String? jpUrl,
   }) => TranslationServiceConfig({
-    'DEFAULT':
-        defaultUrl ??
-        (environment == AppEnvironment.prod
-            ? 'https://translate-test-us-webrtc.vvtech.tech'
-            : 'https://translate-us-webrtc.vvtech.tech'),
-    'US': usUrl ?? 'https://translate-test-us-webrtc.vvtech.tech',
-    'JP': jpUrl ?? 'https://translate-test-jp-webrtc.vvtech.tech',
+    'DEFAULT': defaultUrl ?? '',
+    'US': usUrl ?? '',
+    'JP': jpUrl ?? '',
   });
   final Map<String, String> endpoints;
 

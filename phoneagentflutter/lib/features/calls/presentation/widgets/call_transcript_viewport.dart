@@ -6,9 +6,11 @@ class CallTranscriptViewport extends StatefulWidget {
     super.key,
     required this.revision,
     required this.children,
+    this.contentPadding,
   });
   final String revision;
   final List<Widget> children;
+  final EdgeInsets? contentPadding;
   @override
   State<CallTranscriptViewport> createState() => _CallTranscriptViewportState();
 }
@@ -25,7 +27,11 @@ class _CallTranscriptViewportState extends State<CallTranscriptViewport> {
   @override
   void didUpdateWidget(CallTranscriptViewport oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.revision != widget.revision) _follow();
+    final paddingChangedAtEnd =
+        oldWidget.contentPadding != widget.contentPadding &&
+        _scroll.hasClients &&
+        _scroll.position.extentAfter < .5;
+    if (oldWidget.revision != widget.revision || paddingChangedAtEnd) _follow();
   }
 
   void _follow() {
@@ -64,7 +70,7 @@ class _CallTranscriptViewportState extends State<CallTranscriptViewport> {
         },
         child: ListView(
           controller: _scroll,
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: widget.contentPadding ?? const EdgeInsets.only(bottom: 10),
           children: widget.children,
         ),
       );

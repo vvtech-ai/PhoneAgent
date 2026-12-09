@@ -64,7 +64,7 @@ void main() {
         await show();
         for (final label in ['纯原声播放声音大小', '混声时原声比例']) {
           expect(find.bySemanticsLabel(label), findsOneWidget);
-          expect(node(label).hasFlag(SemanticsFlag.isSlider), true);
+          expect(node(label).flagsCollection.isSlider, true);
           expect(
             node(label).getSemanticsData().hasAction(SemanticsAction.decrease),
             true,

@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/task_rating_providers.dart';
@@ -81,7 +82,7 @@ class _TaskRatingRouteState extends ConsumerState<TaskRatingRoute> {
     final container = ProviderScope.containerOf(context);
     final target = widget.target;
     var sheetFinished = false;
-    await showModalBottomSheet<void>(
+    await showDouModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       isDismissible: true,

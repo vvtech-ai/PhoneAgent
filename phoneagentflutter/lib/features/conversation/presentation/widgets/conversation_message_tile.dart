@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'conversation_message_dock.dart';
 import '../../../calls/presentation/widgets/call_outcome_scope.dart';
 import 'native_conversation_text_bubble.dart';
 import '../../../attachments/presentation/widgets/native_document_card.dart';
@@ -26,6 +28,7 @@ class ConversationMessageTile extends StatelessWidget {
     this.onAcceptChoice,
     this.artifactOwner,
     this.streaming = false,
+    this.isDiyTask = false,
   });
   final ConversationMessage message;
   final bool optionsEnabled;
@@ -34,9 +37,22 @@ class ConversationMessageTile extends StatelessWidget {
   final Widget Function(String callId, bool compact)? recordingBuilder;
   final Object? artifactOwner;
   final bool streaming;
+  final bool isDiyTask;
 
   @override
   Widget build(BuildContext context) {
+    final child = _content(context);
+    final split =
+        message.receipt != null ||
+        message.batchReceipt != null ||
+        (message.id.startsWith('local:apology:') &&
+            message.options.isNotEmpty &&
+            message.optionsTitleVisible &&
+            message.text.trim().isNotEmpty);
+    return split ? child : ConversationMessagePart(part: 'main', child: child);
+  }
+
+  Widget _content(BuildContext context) {
     if (message.thinking case final thinking?) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
@@ -155,6 +171,7 @@ class ConversationMessageTile extends StatelessWidget {
       return BatchReceiptCard(
         receipt: receipt,
         recordingBuilder: recordingBuilder,
+        showShortItemStatus: isDiyTask,
       );
     }
     final user = message.role == MessageRole.user;
@@ -179,8 +196,15 @@ class ConversationMessageTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            NativeConversationTextBubble(text: message.text, fillWidth: true),
-            options,
+            ConversationMessagePart(
+              part: 'prompt',
+              width: 260,
+              child: NativeConversationTextBubble(
+                text: message.text,
+                fillWidth: true,
+              ),
+            ),
+            ConversationMessagePart(part: 'options', child: options),
           ],
         );
       }

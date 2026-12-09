@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -15,6 +16,7 @@ import 'package:phone_agent/features/conversation/data/recovery/preview_task_err
 import 'package:phone_agent/features/conversation/domain/tools/conversation_permission.dart';
 import 'package:phone_agent/features/conversation/presentation/pages/conversation_route.dart';
 import 'package:phone_agent/features/settings/domain/network_availability.dart';
+
 import '../../support/conversation_fakes.dart';
 import '../../support/initialized_identity.dart';
 import '../../support/pump_ui_transitions.dart';
@@ -87,7 +89,8 @@ Future<void> app(WidgetTester tester, EntryPermissions permissions) async {
 
 Future<void> tapTask(WidgetTester tester) async {
   final target = find.byKey(const ValueKey('skill-restaurant_booking'));
-  await Scrollable.ensureVisible(tester.element(target));
+  // Fixed translucent chrome covers the viewport edge; reveal the clear center.
+  await Scrollable.ensureVisible(tester.element(target), alignment: .5);
   await tester.pumpUntilUiSettled();
   await tester.tap(target);
   await tester.pump();

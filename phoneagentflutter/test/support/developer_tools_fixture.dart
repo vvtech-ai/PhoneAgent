@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phone_agent/core/design/dou/dou_layout_scope.dart';
 import 'package:phone_agent/app/outbound_number_providers.dart';
 import 'package:phone_agent/app/settings_providers.dart';
 import 'package:phone_agent/app/translation_directory_providers.dart';
@@ -25,9 +26,12 @@ openDeveloperTools(
   WidgetTester tester, {
   bool unlocked = true,
   TargetPlatform? platform,
+  Size size = const Size(430, 1800),
+  DouLayoutData? layout,
+  double textScale = 1,
   List<Override> overrides = const [],
 }) async {
-  tester.view.physicalSize = const Size(430, 1800);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -56,6 +60,17 @@ openDeveloperTools(
       container: container,
       child: MaterialApp(
         theme: ThemeData(platform: platform),
+        builder: layout == null
+            ? null
+            : (context, child) => DouLayoutScope(
+                data: layout,
+                child: MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(textScaler: TextScaler.linear(textScale)),
+                  child: child!,
+                ),
+              ),
         home: const DeveloperToolsRoute(),
       ),
     ),

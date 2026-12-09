@@ -1,5 +1,6 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/calls/presentation/controller/call_presentation.dart';
 import 'package:phone_agent/features/calls/presentation/widgets/native_call_audio_source_sheet.dart';
@@ -18,9 +19,8 @@ void main() {
           MaterialApp(
             theme: ThemeData(platform: platform),
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: const TextScaler.linear(2)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2)),
               child: child!,
             ),
             home: Scaffold(
@@ -39,8 +39,8 @@ void main() {
         await tester.ensureVisible(row);
         await tester.pumpAndSettle();
         final semantics = tester.getSemantics(find.bySemanticsLabel('扬声器'));
-        expect(semantics.hasFlag(SemanticsFlag.isSelected), isTrue);
-        expect(semantics.hasFlag(SemanticsFlag.isButton), isTrue);
+        expect(semantics.flagsCollection.isSelected == Tristate.isTrue, isTrue);
+        expect(semantics.flagsCollection.isButton, isTrue);
         await tester.tap(row);
         expect(chosen, CallAudioSource.speaker);
         expect(tester.takeException(), isNull);

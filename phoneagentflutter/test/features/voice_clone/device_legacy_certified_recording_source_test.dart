@@ -72,7 +72,7 @@ void main() {
       ),
       AppConfig.parse(
         environment: 'prod',
-        apiBaseUrl: 'https://agent.vvtech.tech/aiassistant-api/',
+        apiBaseUrl: 'https://agent.example.invalid/aiassistant-api/',
       ),
       AppConfig.parse(
         environment: 'prod',

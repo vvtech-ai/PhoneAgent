@@ -1,9 +1,13 @@
+import 'dart:ui' show Tristate;
+
 import '../../support/pump_ui_transitions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/translation_history/presentation/controller/recording_audio_controller.dart';
 import 'package:phone_agent/features/translation_history/presentation/widgets/recording_audio_card.dart';
+
 import '../../../tool/previews/shell_preview.dart';
 
 List<SemanticsNode> _visibleNodes(WidgetTester tester) {
@@ -24,14 +28,12 @@ List<SemanticsNode> _visibleNodes(WidgetTester tester) {
 
 void _button(WidgetTester tester, String label, bool enabled) {
   final node = _visibleNodes(tester).singleWhere(
-    (n) =>
-        n.label == label &&
-        n.getSemanticsData().hasFlag(SemanticsFlag.isButton),
+    (n) => n.label == label && n.getSemanticsData().flagsCollection.isButton,
   );
   final data = node.getSemanticsData();
-  expect(data.hasFlag(SemanticsFlag.isButton), isTrue);
-  expect(data.hasFlag(SemanticsFlag.hasEnabledState), isTrue);
-  expect(data.hasFlag(SemanticsFlag.isEnabled), enabled);
+  expect(data.flagsCollection.isButton, isTrue);
+  expect(data.flagsCollection.isEnabled != Tristate.none, isTrue);
+  expect(data.flagsCollection.isEnabled == Tristate.isTrue, enabled);
   expect(data.hasAction(SemanticsAction.tap), enabled);
 }
 

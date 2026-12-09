@@ -1,6 +1,9 @@
-param([string]$Flutter = 'E:/dev/flutter/bin/flutter.bat')
+param([string]$Flutter)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+. (Join-Path $PSScriptRoot '../flutter-sdk.ps1')
+$Flutter = Get-PhoneAgentFlutter $Flutter
+Assert-PhoneAgentFlutterVersion $Flutter (Get-Location).Path
 $dart = Join-Path (Split-Path $Flutter) 'dart.bat'
 & node --test scripts/web/dev-server.test.mjs
 if ($LASTEXITCODE -ne 0) { throw 'Development proxy tests failed' }

@@ -1,4 +1,6 @@
+import 'dart:ui' show Tristate;
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +37,7 @@ void main() {
       );
       Future<void> action(Finder finder) async {
         final node = tester.getSemantics(finder);
-        expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
+        expect(node.flagsCollection.isButton, isTrue);
         tester.binding.performSemanticsAction(
           ui.SemanticsActionEvent(
             viewId: tester.view.viewId,
@@ -51,7 +53,8 @@ void main() {
       await show(true, false);
       expect(find.text('推荐'), findsNothing);
       expect(
-        tester.getSemantics(model).hasFlag(SemanticsFlag.isSelected),
+        tester.getSemantics(model).flagsCollection.isSelected ==
+            Tristate.isTrue,
         isTrue,
       );
       expect(
@@ -69,7 +72,7 @@ void main() {
       await show(true, true);
       for (final finder in [model, voice]) {
         final node = tester.getSemantics(finder);
-        expect(node.hasFlag(SemanticsFlag.isEnabled), isFalse);
+        expect(node.flagsCollection.isEnabled == Tristate.isTrue, isFalse);
         expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
       }
       handle.dispose();

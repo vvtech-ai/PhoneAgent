@@ -2,14 +2,17 @@ import '../../../core/diagnostics/clone_diagnostics.dart';
 import '../../../core/diagnostics/diagnostic_event.dart';
 import 'clone_preview_diagnostics.dart';
 import 'clone_preview_audio_session.dart';
+
 import 'dart:async';
 import 'dart:typed_data';
+
 import 'package:audioplayers/audioplayers.dart';
+
 import '../domain/clone_preview_player.dart';
 import 'clone_preview_source.dart'
     if (dart.library.io) 'clone_preview_source_io.dart';
 
-class PluginClonePreviewPlayer implements ClonePreviewPlayer {
+class PluginClonePreviewPlayer implements SeekableClonePreviewPlayer {
   PluginClonePreviewPlayer({
     AudioPlayer Function()? create,
     CloneDiagnostics? diagnostics,
@@ -22,6 +25,15 @@ class PluginClonePreviewPlayer implements ClonePreviewPlayer {
   final ClonePreviewDiagnostics _diagnostics;
   _Playback? _active;
   bool _closed = false;
+  final _positions = StreamController<Duration>.broadcast(sync: true);
+  @override
+  Stream<Duration> get positions => _positions.stream;
+  @override
+  Future<void> seek(Duration position) async {
+    if (_closed) return;
+    final active = _active;
+    if (active != null) await active.seek(position);
+  }
 
   @override
   Future<void> play(Uint8List wav) async {
@@ -32,7 +44,10 @@ class PluginClonePreviewPlayer implements ClonePreviewPlayer {
       throw StateError('Preview unavailable');
     }
     _diagnostics.input(wav);
-    final run = _Playback(_create, _diagnostics, _prepareSession);
+    late final _Playback run;
+    run = _Playback(_create, _diagnostics, _prepareSession, (position) {
+      if (!_closed && identical(_active, run)) _positions.add(position);
+    });
     _active = run;
     try {
       await run.start(wav);
@@ -52,11 +67,18 @@ class PluginClonePreviewPlayer implements ClonePreviewPlayer {
   Future<void> close() async {
     _closed = true;
     await stop();
+    await _positions.close();
   }
 }
 
 class _Playback {
-  _Playback(this.create, this.diagnostics, this.prepareSession);
+  _Playback(
+    this.create,
+    this.diagnostics,
+    this.prepareSession,
+    this.onPosition,
+  );
+  final void Function(Duration) onPosition;
   final Future<void> Function() prepareSession;
   final ClonePreviewDiagnostics diagnostics;
   final AudioPlayer Function() create;
@@ -68,11 +90,15 @@ class _Playback {
     AudioPlayer? player;
     ClonePreviewSource? source;
     StreamSubscription<AudioEvent>? events;
+    StreamSubscription<Duration>? positions;
     try {
       await diagnostics.run(ClonePreviewStage.prepare, prepareSession);
       if (_stopped) return;
       AudioLogger.logLevel = AudioLogLevel.none;
       player = _player = create();
+      positions = player.onPositionChanged.listen((position) {
+        if (!_stopped) onPosition(position);
+      });
       events = player.eventStream.listen(
         (event) {
           if (event.eventType == AudioEventType.complete &&
@@ -98,9 +124,7 @@ class _Playback {
         () => activePlayer.play(
           preparedSource.source,
           ctx: AudioContext(
-            iOS: AudioContextIOS(
-              category: AVAudioSessionCategory.playback,
-            ),
+            iOS: AudioContextIOS(category: AVAudioSessionCategory.playback),
           ),
         ),
       );
@@ -120,6 +144,7 @@ class _Playback {
       } finally {
         try {
           await events?.cancel();
+          await positions?.cancel();
         } finally {
           try {
             await diagnostics.run(ClonePreviewStage.sourceCleanup, () async {
@@ -131,6 +156,11 @@ class _Playback {
         }
       }
     }
+  }
+
+  Future<void> seek(Duration position) async {
+    if (_stopped || _player == null) return;
+    await _player!.seek(position);
   }
 
   Future<void> stop() async {

@@ -1,3 +1,4 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -121,25 +122,27 @@ class HomeHero extends StatelessWidget {
               const SizedBox(width: 6),
               SizedBox.square(
                 dimension: 36,
-                child: IconButton(
-                  key: const Key('home-welfare'),
-                  tooltip: '福利',
-                  onPressed: onWelfare,
-                  padding: const EdgeInsets.all(7),
-                  constraints: const BoxConstraints.tightFor(
-                    width: 36,
-                    height: 36,
-                  ),
-                  style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFFF4F5F7),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                child: NativeTooltipSemantics(
+                  child: IconButton(
+                    key: const Key('home-welfare'),
+                    tooltip: '福利',
+                    onPressed: onWelfare,
+                    padding: const EdgeInsets.all(7),
+                    constraints: const BoxConstraints.tightFor(
+                      width: 36,
+                      height: 36,
                     ),
-                  ),
-                  icon: SvgPicture.asset(
-                    'assets/images/shell/home_welfare_gift.svg',
-                    width: 22,
-                    height: 22,
+                    style: IconButton.styleFrom(
+                      backgroundColor: const Color(0xFFF4F5F7),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    icon: SvgPicture.asset(
+                      'assets/images/shell/home_welfare_gift.svg',
+                      width: 22,
+                      height: 22,
+                    ),
                   ),
                 ),
               ),

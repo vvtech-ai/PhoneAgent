@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
-import '../../../../core/diagnostics/diagnostic_archive_files.dart';
+import '../../../core/diagnostics/diagnostic_archive_files.dart';
 
 /// App-private root is supplied by the platform factory, not a user path.
 /// No plaintext credentials or free-form diagnostics belong in this namespace.

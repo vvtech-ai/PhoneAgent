@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
+
 import '../../../../core/audio/audio_playback_focus.dart';
 import '../../../../core/audio/focused_pcm_output.dart';
 import '../../../../core/audio/pcm_output.dart';
@@ -27,12 +29,12 @@ class ConversationTtsStream
     required AudioPlaybackFocus focus,
     required this.isCurrent,
     required this.onChanged,
-    Future<String>? speaker,
+    this._speaker,
     this.readSpeaker,
     this.diagnostics,
     Stream<NetworkAvailability>? networkEvents,
     bool observeAppLifecycle = false,
-  }) : _speaker = speaker {
+  }) {
     _playback = PcmPlaybackQueue(
       output: FocusedPcmOutput(
         output,

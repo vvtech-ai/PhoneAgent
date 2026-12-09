@@ -1,4 +1,6 @@
+import '../test/support/retained_tooltip_finder.dart';
 import '../test/support/pump_ui_transitions.dart';
+
 import 'package:phone_agent/features/call_models/presentation/widgets/native_voice_selection_row.dart';
 import 'package:flutter/material.dart';
 import 'package:phone_agent/features/voice_clone/presentation/widgets/native_clone_controls.dart';
@@ -8,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/app/clone_flow_providers.dart';
 import 'package:phone_agent/app/phone_agent_app.dart';
 import 'package:phone_agent/features/feedback/presentation/widgets/task_rating_sheet.dart';
+
 import '../tool/previews/shell_clone_ports.dart';
 import '../tool/previews/shell_contacts_preview.dart';
 import '../tool/previews/shell_receipt_preview.dart';
@@ -65,7 +68,7 @@ Future<void> verifyExtendedStagePages(
   Future<void> back() => tap(
     find.byType(BackButton).evaluate().isNotEmpty
         ? find.byType(BackButton)
-        : find.byTooltip('返回'),
+        : find.bySemanticsLabel('返回'),
   );
 
   await key('tab-1');
@@ -75,7 +78,7 @@ Future<void> verifyExtendedStagePages(
   await text('保存');
   expect(find.text('阶段合成备注'), findsOneWidget);
   await capture('12-contact-remark');
-  await tap(find.byTooltip('返回联系人'));
+  await tap(find.bySemanticsLabel('返回联系人'));
   await tap(find.bySemanticsLabel('演示联系人，2025550102'));
   expect(find.text('暂无备注'), findsOneWidget);
   await text('拨打电话');
@@ -84,12 +87,12 @@ Future<void> verifyExtendedStagePages(
     '2025550102',
   ]);
   await capture('13-contact-dial');
-  await tap(find.byTooltip('返回联系人'));
+  await tap(find.bySemanticsLabel('返回联系人'));
 
   await key('tab-2');
   await key('conversation:${ShellReceiptSeeds.singleSession}');
-  expect(find.byTooltip('播放录音'), findsOneWidget);
-  await tap(find.byTooltip('好评'));
+  expect(findRetainedTooltip('播放录音'), findsOneWidget);
+  await tap(findRetainedTooltip('好评'));
   await capture('14-single-receipt');
   await text('去评分');
   for (final dimension in ['understanding', 'call', 'clone', 'completion']) {
@@ -121,7 +124,7 @@ Future<void> verifyExtendedStagePages(
   expect(find.text('查看评分'), findsOneWidget);
   expect(find.text('提交评价'), findsNothing);
   await capture('16-rating-readonly');
-  await tap(find.byTooltip('关闭评分'));
+  await tap(find.bySemanticsLabel('关闭评分'));
   await key('close-conversation');
   await key('conversation:${ShellReceiptSeeds.batchSession}');
   expect(find.text('去评分'), findsNothing);

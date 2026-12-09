@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../domain/call_models.dart';
 import '../../domain/call_model_quality.dart';
 import 'call_model_latency_pill.dart';
@@ -14,6 +15,8 @@ class NativeModelCard extends StatelessWidget {
     this.onVoices,
     this.quick = false,
     this.reading,
+    this.qualityLoading = false,
+    this.qualityRowIndex = 0,
     this.voiceSummary,
     this.membershipHint,
   });
@@ -26,6 +29,8 @@ class NativeModelCard extends StatelessWidget {
       model.status.isNotEmpty &&
       !(model.status == '当前会员权益不支持该模型' && membershipHint?.isNotEmpty == true);
   final CallModelReading? reading;
+  final bool qualityLoading;
+  final int qualityRowIndex;
   final bool selected, busy, quick;
   final VoidCallback onSelect;
   final VoidCallback? onVoices;
@@ -62,9 +67,11 @@ class NativeModelCard extends StatelessWidget {
               '×${model.multiplier!.toStringAsFixed(1)}',
             if (model.recommended) '推荐',
             if (quick)
-              reading == null ||
-                      reading!.latencyMs == null &&
-                          !reading!.confirmedUnavailable
+              qualityLoading
+                  ? CallModelLatencyPill.loadingLabel
+                  : reading == null ||
+                        reading!.latencyMs == null &&
+                            !reading!.confirmedUnavailable
                   ? '模型延迟暂无数据'
                   : reading!.confirmedUnavailable
                   ? '模型不可用'
@@ -123,7 +130,12 @@ class NativeModelCard extends StatelessWidget {
                                     color: Color(0xFF98A2B3),
                                   ),
                                 ),
-                              if (quick) CallModelLatencyPill(sample: reading),
+                              if (quick)
+                                CallModelLatencyPill(
+                                  sample: reading,
+                                  loading: qualityLoading,
+                                  rowIndex: qualityRowIndex,
+                                ),
                               if (model.recommended)
                                 Container(
                                   padding: const EdgeInsets.symmetric(

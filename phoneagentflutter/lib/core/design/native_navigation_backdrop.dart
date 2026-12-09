@@ -15,6 +15,12 @@ class NativeNavigationBackdrop extends StatelessWidget {
   final double contentInset;
   final bool visible;
 
+  /// Keeps the viewport full height while its scrollable content clears an edge.
+  static Widget withScrollEndInset({
+    required double inset,
+    required Widget child,
+  }) => _NavigationContentInset(value: inset, viewportInset: 0, child: child);
+
   static double contentInsetOf(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<_NavigationContentInset>()

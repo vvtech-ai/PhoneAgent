@@ -110,17 +110,25 @@ class DiagnosticArchive {
 
   Future<DiagnosticArchiveSnapshot> snapshot({
     int? maxBytes,
+    Set<DiagnosticOperation> excludeOperations = const {},
   }) => files.transaction(() async {
     if (maxBytes != null && maxBytes <= 0) throw ArgumentError.value(maxBytes);
     final index = await _prune(await _load());
     final result = <DiagnosticEvent>[];
+    final excludedNames = excludeOperations.map((event) => event.name).toSet();
     var bytes = 0;
     var watermark = index.acknowledged;
+    var contiguous = true;
     for (final chunk in index.chunks) {
       final raw = await _readChunk(chunk);
       for (final line in const LineSplitter().convert(raw)) {
         final row = jsonDecode(line) as Map<String, dynamic>;
-        if ((row['sequence'] as int) > index.acknowledged) {
+        final sequence = row['sequence'] as int;
+        if (sequence > index.acknowledged) {
+          if (excludedNames.contains(row['operation'])) {
+            contiguous = false;
+            continue;
+          }
           final event = DiagnosticEvent.fromJson(row);
           final size = utf8.encode(jsonEncode(event.toJson())).length + 1;
           if (maxBytes != null && bytes + size > maxBytes) {
@@ -136,12 +144,16 @@ class DiagnosticArchive {
           }
           result.add(event);
           bytes += size;
-          watermark = row['sequence'] as int;
+          if (contiguous) watermark = sequence;
         }
       }
     }
     await _collect(index);
-    return DiagnosticArchiveSnapshot(index.sequence, List.unmodifiable(result));
+    // The prefix acknowledgement cannot remove a filtered event.
+    return DiagnosticArchiveSnapshot(
+      contiguous ? index.sequence : watermark,
+      List.unmodifiable(result),
+    );
   });
 
   Future<void> acknowledge(int watermark) => files.transaction(() async {

@@ -1,8 +1,12 @@
 import '../../../core/design/native_action_style.dart';
+
 import 'package:flutter/material.dart';
-import '../../../../core/design/native_business_dialog.dart';
-import '../../../../core/design/native_page_background.dart';
-import '../../../../core/design/native_page_header.dart';
+
+import '../../../core/design/native_business_dialog.dart';
+import '../../../core/design/native_page_background.dart';
+import '../../../core/design/native_page_header.dart';
+import '../../../core/design/native_detail_header.dart';
+import '../../../core/design/dou/dou_layout_scope.dart';
 import 'feedback_form.dart';
 import 'feedback_state.dart';
 
@@ -68,34 +72,59 @@ class _FeedbackPageState extends State<FeedbackPage> {
       backgroundColor: Colors.white,
       body: NativePageBackground(
         child: SafeArea(
-          child: Column(
-            children: [
-              NativePageHeader(
+          bottom: false,
+          child: LayoutBuilder(
+            builder: (context, bounds) {
+              final dou = DouLayoutScope.dataOf(context).enabled;
+              final header = NativePageHeader(
                 title: '问题反馈',
                 onBack: widget.state.busy
                     ? null
                     : () => Navigator.maybePop(context),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(10, 6, 10, 24),
-                  children: [
-                    if (widget.state.success)
-                      _success(context)
-                    else
-                      FeedbackForm(
-                        state: widget.state,
-                        onDescription: widget.onDescription,
-                        onContact: widget.onContact,
-                        onLogs: widget.onLogs,
-                        onAdd: widget.onAdd,
-                        onRemove: widget.onRemove,
-                        onSubmit: widget.onSubmit,
-                      ),
-                  ],
-                ),
-              ),
-            ],
+              );
+              final form = widget.state.success
+                  ? _success(context)
+                  : FeedbackForm(
+                      state: widget.state,
+                      onDescription: widget.onDescription,
+                      onContact: widget.onContact,
+                      onLogs: widget.onLogs,
+                      onAdd: widget.onAdd,
+                      onRemove: widget.onRemove,
+                      onSubmit: widget.onSubmit,
+                    );
+              final formPadding = EdgeInsets.fromLTRB(
+                10,
+                6,
+                10,
+                24 + MediaQuery.paddingOf(context).bottom,
+              );
+              final scrollHeader =
+                  dou &&
+                  bounds.maxHeight <
+                      NativeDetailHeader.heightFor(
+                            MediaQuery.textScalerOf(context),
+                          ) +
+                          96;
+              return Column(
+                children: [
+                  scrollHeader ? const SizedBox.shrink() : header,
+                  Expanded(
+                    child: dou
+                        ? SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                scrollHeader ? header : const SizedBox.shrink(),
+                                Padding(padding: formPadding, child: form),
+                              ],
+                            ),
+                          )
+                        : ListView(padding: formPadding, children: [form]),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

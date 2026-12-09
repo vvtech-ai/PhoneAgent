@@ -58,6 +58,34 @@ void main() {
       );
     },
   );
+  test(
+    'first shown DIY card without a saved position precedes ordinary cards',
+    () {
+      final fresh = HomeCard(
+        id: 'diy-skill-new',
+        title: '新技能',
+        subtitle: '',
+        status: HomeCardStatus.enabled,
+        action: HomeAction.skill,
+        diyVersion: 1,
+      );
+      final rows = [card('ordinary'), fresh];
+      const current = HomeCardPreferences(diyOrderInitialized: true);
+      final result = HomeCardPreferencePolicy.project(
+        rows,
+        current.copy(
+          order: HomeCardPreferencePolicy.diyPlacement(
+            rows,
+            current,
+            fresh.id,
+            true,
+          ),
+        ),
+      );
+      expect(result.first.id, fresh.id);
+    },
+  );
+
   test('home preference keys never cross accounts or endpoints', () {
     expect(
       SecureHomeCardPreferences(['dev', 'a', 'one']).key,

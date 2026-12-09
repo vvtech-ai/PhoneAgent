@@ -1,13 +1,12 @@
 import 'package:flutter/services.dart';
+
 import '../domain/contact_authorization.dart';
 import '../domain/contact_records.dart';
 
 class ContactAuthorizationChannel implements ContactAuthorizationPort {
   const ContactAuthorizationChannel({
-    MethodChannel channel = const MethodChannel(
-      'com.vvtech.phone_agent/contacts',
-    ),
-  }) : _channel = channel;
+    this._channel = const MethodChannel('com.vvtech.phone_agent/contacts'),
+  });
   final MethodChannel _channel;
 
   @override

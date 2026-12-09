@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/core/config/app_config.dart';
@@ -11,11 +12,18 @@ const _model = 'QWEN_OMNI_PLUS';
 Map<String, dynamic> item({
   String status = 'READY',
   String asset = 'synthetic',
+  Object? settingsAvailable,
   Map<String, dynamic>? candidate,
 }) => {
   'modelId': _model,
   'available': true,
-  'current': {'modelId': _model, 'status': status, 'providerAssetId': asset},
+  'current': {
+    'modelId': _model,
+    'status': status,
+    'providerAssetId': asset,
+    if (settingsAvailable != null)
+      'professionalSettingsAvailable': settingsAvailable,
+  },
   'candidate': candidate,
 };
 
@@ -84,6 +92,7 @@ void main() {
       };
       final value = await repository.load('QWEN_OMNI_FLASH');
       expect(value.currentReady, isTrue);
+      expect(value.canConfigureProfessionalVoice, isFalse);
       expect(value.candidateReady, isTrue);
       expect(value.modelId, _model);
       expect(
@@ -93,6 +102,26 @@ void main() {
       expect(
         adapter.requests.single.headers['Authorization'],
         'Bearer synthetic',
+      );
+    },
+  );
+  test(
+    'settings eligibility follows only an explicit current asset flag',
+    () async {
+      for (final flag in [true, false, 'true', null]) {
+        adapter.body = {
+          'models': [item(settingsAvailable: flag)],
+        };
+        final snapshot = await repository.load(_model);
+        expect(snapshot.currentAssetId, 'synthetic');
+        expect(snapshot.canConfigureProfessionalVoice, flag == true);
+      }
+      adapter.body = {
+        'models': [item(asset: '', settingsAvailable: true)],
+      };
+      expect(
+        (await repository.load(_model)).canConfigureProfessionalVoice,
+        isFalse,
       );
     },
   );

@@ -1,5 +1,5 @@
-import '../../../../core/network/account_api.dart';
-import '../../../../core/network/account_session.dart';
+import '../../../core/network/account_api.dart';
+import '../../../core/network/account_session.dart';
 import '../domain/translation_archive.dart';
 import '../domain/recording/domestic_recording_attachment.dart';
 import 'translation_archive_codec.dart';

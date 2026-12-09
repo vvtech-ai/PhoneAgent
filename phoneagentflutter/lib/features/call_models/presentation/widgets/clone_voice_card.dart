@@ -1,4 +1,6 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/shell_tokens.dart';
 import '../../../../core/design/native_confirmation_dialog.dart';
 import '../../domain/clone_voice.dart';
@@ -6,6 +8,7 @@ import '../../domain/call_models.dart';
 import '../controller/call_model_controller.dart';
 import 'native_voice_selection_row.dart';
 import 'clone_points_button.dart';
+import '../controller/drama_voice_entry_policy.dart';
 
 /// Clone state and actions share the native voice sheet's visual hierarchy.
 class CloneVoiceCard extends StatelessWidget {
@@ -17,13 +20,14 @@ class CloneVoiceCard extends StatelessWidget {
     this.onDelete,
     this.onCreate,
     this.onPreview,
+    this.onConfigure,
     this.previewLoading = false,
     this.previewPlaying = false,
   });
   final CallModelState state;
   final VoidCallback onSelect, onRefresh;
   final ValueChanged<String>? onDelete;
-  final VoidCallback? onCreate, onPreview;
+  final VoidCallback? onCreate, onPreview, onConfigure;
   final bool previewLoading, previewPlaying;
 
   void _create(BuildContext context) {
@@ -63,11 +67,7 @@ class CloneVoiceCard extends StatelessWidget {
                 normalizeProvider(state.cloneProvider)
         ? clone?.pricePoints
         : null;
-    final busy =
-        state.voiceLoading ||
-        state.cloneLoading ||
-        state.voiceSaving ||
-        state.saving;
+    final busy = state.voiceActionsBusy;
     final selected = state.voices?.selectionMode.toUpperCase() == 'CLONE';
     final selectable =
         !busy &&
@@ -124,15 +124,17 @@ class CloneVoiceCard extends StatelessWidget {
             if (onDelete != null &&
                 clone?.currentReady == true &&
                 clone?.candidateReady != true)
-              IconButton(
-                tooltip: '删除当前模型克隆音色',
-                onPressed: state.canDeleteClone
-                    ? () => _confirmDelete(context)
-                    : null,
-                icon: const Icon(
-                  Icons.delete_outline,
-                  size: 20,
-                  color: Color(0xFF667085),
+              NativeTooltipSemantics(
+                child: IconButton(
+                  tooltip: '删除当前模型克隆音色',
+                  onPressed: state.canDeleteClone
+                      ? () => _confirmDelete(context)
+                      : null,
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    size: 20,
+                    color: Color(0xFF667085),
+                  ),
                 ),
               ),
           ],
@@ -150,16 +152,17 @@ class CloneVoiceCard extends StatelessWidget {
                 selected && !clone.candidateReady && !state.cloneNeedsRefresh,
             enabled: selectable,
             onSelect: onSelect,
+            secondaryAction:canConfigureDramaClone(state) && onConfigure!=null
+              ? NativeTooltipSemantics(child:IconButton(key:const ValueKey('drama-clone-configure'),
+                tooltip:'配置克隆声音',onPressed:onConfigure,
+                icon:const Icon(Icons.tune,size:21,color:Color(0xFF0A84FF)))):null,
             showPreview: true,
             previewName: clone.candidateReady ? '新克隆音色' : '我的克隆音色',
             previewLoading: previewLoading,
             previewPlaying: previewPlaying,
             onPreview: onPreview,
           ),
-        if (!available &&
-            !busy &&
-            !state.cloneNeedsRefresh &&
-            state.cloneError.isEmpty)
+        if (state.showsCloneCreation == true)
           Padding(
             padding: const EdgeInsets.only(top: 12, bottom: 6),
             child: LayoutBuilder(

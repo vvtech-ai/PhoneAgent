@@ -1,4 +1,6 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
 import '../../domain/task_voice.dart';
 
 class TaskVoiceChoiceRow extends StatelessWidget {
@@ -68,17 +70,19 @@ class TaskVoiceChoiceRow extends StatelessWidget {
             SizedBox(
               width: 32,
               height: 32,
-              child: IconButton(
-                tooltip: previewing ? '停止试听' : '试听${voice.displayName}',
-                padding: EdgeInsets.zero,
-                onPressed: onPreview,
-                style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFFF2F7FF),
-                ),
-                icon: Icon(
-                  previewing ? Icons.stop : Icons.play_arrow,
-                  size: 18,
-                  color: const Color(0xFF0A84FF),
+              child: NativeTooltipSemantics(
+                child: IconButton(
+                  tooltip: previewing ? '停止试听' : '试听${voice.displayName}',
+                  padding: EdgeInsets.zero,
+                  onPressed: onPreview,
+                  style: IconButton.styleFrom(
+                    backgroundColor: const Color(0xFFF2F7FF),
+                  ),
+                  icon: Icon(
+                    previewing ? Icons.stop : Icons.play_arrow,
+                    size: 18,
+                    color: const Color(0xFF0A84FF),
+                  ),
                 ),
               ),
             ),

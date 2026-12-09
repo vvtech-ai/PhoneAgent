@@ -38,7 +38,7 @@ void main() {
             await tester.pumpAndSettle();
             final action = find.bySemanticsLabel('关闭克隆模型选择');
             final node = tester.getSemantics(action);
-            expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
+            expect(node.flagsCollection.isButton, isTrue);
             expect(
               node.getSemanticsData().hasAction(SemanticsAction.tap),
               isTrue,

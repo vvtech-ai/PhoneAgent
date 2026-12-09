@@ -1,6 +1,10 @@
+import 'support/retained_tooltip_finder.dart';
+
 import 'package:phone_agent/app/business_providers.dart';
 import 'package:phone_agent/features/call_models/presentation/pages/call_voices_page.dart';
+
 import 'support/pump_ui_transitions.dart';
+
 import 'package:phone_agent/features/settings/presentation/pages/settings_route.dart';
 import 'package:phone_agent/features/call_models/presentation/widgets/native_voice_selection_row.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +19,7 @@ import 'package:phone_agent/app/identity_providers.dart';
 import 'package:phone_agent/app/phone_agent_app.dart';
 import 'package:phone_agent/features/auth/presentation/controller/auth_providers.dart';
 import 'package:phone_agent/features/identity/domain/identity_profile.dart';
+
 import '../tool/previews/auth_scenario.dart';
 import '../tool/previews/migration_workbench.dart';
 import '../tool/previews/shell_clone_ports.dart';
@@ -74,7 +79,7 @@ void main() {
       expect(find.text('选择声音克隆模型'), findsOneWidget);
       expect(find.byType(IdentityRoute, skipOffstage: false), findsOneWidget);
       expect(find.text('我的身份'), findsOneWidget);
-      await tap(find.byTooltip('关闭'));
+      await tap(find.bySemanticsLabel('关闭克隆模型选择'));
       expect(find.text('我的身份'), findsOneWidget);
       expect(find.byKey(const ValueKey('settings-identity')), findsNothing);
       expect(loading, isNot(contains(true)));
@@ -88,11 +93,11 @@ void main() {
       await tap(
         find.descendant(
           of: find.byType(CloneFlowPage),
-          matching: find.byTooltip('返回'),
+          matching: find.bySemanticsLabel('返回'),
         ),
       );
       expect(find.text('我的身份'), findsOneWidget);
-      await tap(find.byTooltip('返回'));
+      await tap(find.bySemanticsLabel('返回'));
       expect(find.byKey(const ValueKey('settings-identity')), findsNothing);
       debugDefaultTargetPlatformOverride = null;
     });
@@ -179,12 +184,12 @@ void main() {
       await key('clone-create-QWEN_OMNI_PLUS');
       expect(find.text('重新认证并克隆音色？'), findsOneWidget);
       await tap(find.text('取消'));
-      await tap(find.byTooltip('关闭'));
+      await tap(find.bySemanticsLabel('关闭克隆模型选择'));
       expect(find.text('我的身份'), findsOneWidget);
       expect(ports.flows.length, 2);
       expect(auth.sends, 0);
 
-      await tap(find.byTooltip('返回'));
+      await tap(find.bySemanticsLabel('返回'));
       await key('settings-models');
       await key('voices-QWEN_OMNI_PLUS');
       expect(
@@ -195,10 +200,10 @@ void main() {
             .selected,
         isTrue,
       );
-      await tap(find.byTooltip('删除当前模型克隆音色'));
+      await tap(findRetainedTooltip('删除当前模型克隆音色'));
       await tap(find.text('取消'));
       expect(ports.catalog.cloneAssets.length, 2);
-      await tap(find.byTooltip('删除当前模型克隆音色'));
+      await tap(findRetainedTooltip('删除当前模型克隆音色'));
       await tap(find.text('确认删除'));
       expect(ports.catalog.cloneAssets, {'DOUBAO_SEEDUPLEX_3_0'});
       expect(ports.recording, isTrue);
@@ -238,7 +243,7 @@ void main() {
       await key('backFromVoiceIdentity');
       await key('backFromVoiceModel');
       await key('settings-identity');
-      await tap(find.byTooltip('编辑身份'));
+      await tap(find.bySemanticsLabel('编辑身份'));
       expect(
         tester
             .widget<TextField>(

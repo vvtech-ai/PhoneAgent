@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/native_navigation_backdrop.dart';
 import '../../../../core/design/native_page_header.dart';
 import '../../../../core/design/native_setting_controls.dart';
@@ -9,6 +10,7 @@ enum SettingsDestination {
   identity,
   homeCards,
   memory,
+  speechHabits,
   models,
   originalAudio,
   invite,
@@ -29,6 +31,7 @@ class SettingsPage extends StatelessWidget {
     this.identitySummary = '',
     this.loginPhone = '未登录',
     this.inviteEntry,
+    this.showSpeechHabits = false,
   });
   final ValueChanged<SettingsDestination> onOpen;
   final bool developer;
@@ -36,6 +39,7 @@ class SettingsPage extends StatelessWidget {
   final String identitySummary;
   final String loginPhone;
   final InviteEntryPresentation? inviteEntry;
+  final bool showSpeechHabits;
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,6 +66,8 @@ class SettingsPage extends StatelessWidget {
               '通话AI语音、任务AI语音',
               modelSummary,
             ),
+            if (showSpeechHabits)
+              _entry(SettingsDestination.speechHabits, '说话习惯', '从真实录音了解你的表达'),
             _entry(
               SettingsDestination.originalAudio,
               '实时翻译原音',
@@ -75,7 +81,7 @@ class SettingsPage extends StatelessWidget {
               '可信来电MCP服务',
               '验证来电者的身份签名和证书',
             ),
-            _entry(SettingsDestination.feedback, '问题反馈', '告诉我们遇到的问题或建议'),
+            _entry(SettingsDestination.feedback, '问题反馈', '告诉我们遇到的问题、建议或投诉举报'),
             _entry(SettingsDestination.about, '关于PhoneAgent', '产品信息与相关协议'),
             if (developer)
               _entry(
@@ -102,6 +108,7 @@ class SettingsPage extends StatelessWidget {
     key: Key('settings-${id.name}'),
     isAction: true,
     homeLayout: true,
+    douTransientHighlight: true,
     title: title,
     subtitle: subtitle,
     value: value.isEmpty ? '›' : '$value ›',

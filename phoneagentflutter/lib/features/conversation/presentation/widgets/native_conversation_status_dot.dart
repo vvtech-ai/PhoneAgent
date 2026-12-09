@@ -51,7 +51,7 @@ class _StatusDotState extends State<NativeConversationStatusDot>
     final next =
         !widget.completed &&
         !MediaQuery.disableAnimationsOf(context) &&
-        TickerMode.of(context) &&
+        TickerMode.valuesOf(context).enabled &&
         (_lifecycle == null || _lifecycle == AppLifecycleState.resumed);
     if (next == _active) return;
     _active = next;

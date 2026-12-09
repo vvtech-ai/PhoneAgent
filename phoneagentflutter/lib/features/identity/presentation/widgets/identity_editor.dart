@@ -1,5 +1,8 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../../../core/design/shell_tokens.dart';
 import '../../domain/identity_profile.dart';
 import 'identity_widgets.dart';
@@ -106,9 +109,11 @@ class IdentityEditor extends StatelessWidget {
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                textStyle: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
+                                textStyle: AndroidBundledFont.apply(
+                                  const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                               child: Text(gender, textAlign: TextAlign.center),

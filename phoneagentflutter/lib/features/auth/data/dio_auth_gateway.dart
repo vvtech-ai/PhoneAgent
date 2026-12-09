@@ -2,6 +2,7 @@ import '../../account_cancellation/domain/account_cancellation.dart';
 import '../../account_cancellation/data/api_cancellation_gateway.dart';
 import '../../invite/domain/invite.dart';
 import '../../invite/data/api_invite_repository.dart' show inviteErrorCodes;
+
 import 'package:dio/dio.dart';
 
 import '../../../core/config/app_config.dart';
@@ -16,15 +17,15 @@ import 'auth_request_diagnostics.dart';
 import 'auth_network_status.dart'
     if (dart.library.io) 'auth_network_status_io.dart';
 
-class DioAuthGateway implements AuthGateway, CancellationAuthGateway {
+class DioAuthGateway
+    implements AuthGateway, CancellationAuthGateway, OptionalInviteAuthGateway {
   DioAuthGateway(
     AppConfig config, {
     Dio? client,
-    DiagnosticSink? Function()? diagnostics,
+    this._diagnostics,
     this.signing,
     Future<bool> Function()? isOffline,
   }) : _client = client ?? Dio(),
-       _diagnostics = diagnostics,
        _isOffline = isOffline ?? isAuthNetworkOffline,
        _baseUri = config.isConfigured
            ? config.sdkApiBaseUri ?? config.apiBaseUri
@@ -95,19 +96,40 @@ class DioAuthGateway implements AuthGateway, CancellationAuthGateway {
     LoginSubmission submission,
     AuthRequestDiagnostics request,
   ) async {
-    final data = await _post('login', {
-      'phone': submission.phone,
-      if (submission.registrationRequestId != null)
-        'registrationRequestId': submission.registrationRequestId,
-      if (submission.invitationSource != null)
-        'invitationSource': submission.invitationSource,
-      'code': submission.code,
-      if (submission.activationCode?.trim().isNotEmpty ?? false)
-        'activationCode': submission.activationCode!.trim(),
-      if (submission.loginChallenge?.trim().isNotEmpty ?? false)
-        'loginChallenge': submission.loginChallenge!.trim(),
-    }, request);
+    final data = await _post(
+      submission.optionalInvite ? 'login-optional-invite' : 'login',
+      {
+        'phone': submission.phone,
+        if (submission.registrationRequestId != null)
+          'registrationRequestId': submission.registrationRequestId,
+        if (submission.invitationSource != null)
+          'invitationSource': submission.invitationSource,
+        'code': submission.code,
+        if (submission.activationCode?.trim().isNotEmpty ?? false)
+          'activationCode': submission.activationCode!.trim(),
+        if (submission.loginChallenge?.trim().isNotEmpty ?? false)
+          'loginChallenge': submission.loginChallenge!.trim(),
+      },
+      request,
+    );
     return _decodeLogin(data, submission.phone);
+  }
+
+  @override
+  Future<bool> validateInvite(String code, {required bool fromReferral}) async {
+    final request = AuthRequestDiagnostics(
+      DiagnosticOperation.authLogin,
+      _diagnostics,
+    );
+    final data = await _post('invite/validate', {
+      'code': code,
+      if (fromReferral) 'invitationSource': 'REFERRAL',
+    }, request);
+    return switch (data['source']) {
+      'REFERRAL' => true,
+      'INTERNAL' || 'PARTNER' => false,
+      _ => throw AuthFailure.invalidResponse,
+    };
   }
 
   LoginOutcome _decodeLogin(Map<String, dynamic> data, String expectedPhone) {
@@ -293,9 +315,8 @@ class DioAuthGateway implements AuthGateway, CancellationAuthGateway {
       throw AuthFailure.invalidResponse;
     }
     if (root['code'] is String &&
-        !RegExp(
-          r'^(000000|[A-Z]{2}[0-9]{4})$',
-        ).hasMatch(root['code'] as String)) {
+        !RegExp(r'^(000000|[A-Z]{2}[0-9]{4})$')
+            .hasMatch(root['code'] as String)) {
       throw AuthFailure.invalidResponse;
     }
     if (root['code'] != 0 && root['code'] != '000000') {

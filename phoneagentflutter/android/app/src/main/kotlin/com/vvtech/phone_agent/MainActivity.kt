@@ -2,6 +2,7 @@ package com.vvtech.phone_agent
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 import com.vvtech.phone_agent.ota.UpdateInstallChannel
 import android.content.Intent
 import com.vvtech.phone_agent.diagnostics.NativeCrashApplication
@@ -45,6 +46,8 @@ class MainActivity : FlutterActivity() {
     private var legacyConfirmationBilling: LegacyConfirmationBillingChannel? = null
 
     private var invite: InviteChannel? = null
+    private var startupPrivacy: MethodChannel? = null
+    private var businessEngine: FlutterEngine? = null
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -53,13 +56,50 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        legalDocuments?.close()
+        legalDocuments = LegalDocumentChannel(this, messenger)
+        invite?.close()
+        invite = InviteChannel(this, messenger)
+        startupPrivacy?.setMethodCallHandler(null)
+        startupPrivacy = MethodChannel(messenger, StartupPrivacy.CHANNEL).apply {
+            setMethodCallHandler { call, reply ->
+                try {
+                    when (call.method) {
+                        "accepted" -> {
+                            val accepted = StartupPrivacy.accepted(this@MainActivity)
+                            if (accepted) startBusiness(flutterEngine)
+                            reply.success(accepted)
+                        }
+                        "accept" -> {
+                            if (!StartupPrivacy.accepted(this@MainActivity)) StartupPrivacy.accept(this@MainActivity)
+                            startBusiness(flutterEngine)
+                            reply.success(null)
+                        }
+                        "decline" -> {
+                            finishAndRemoveTask()
+                            reply.success(null)
+                        }
+                        else -> reply.notImplemented()
+                    }
+                } catch (_: Exception) {
+                    reply.error("STARTUP_UNAVAILABLE", "Unable to continue app startup", null)
+                }
+            }
+        }
+        if (StartupPrivacy.businessStarted) configureBusinessEngine(flutterEngine)
+    }
+
+    private fun startBusiness(flutterEngine: FlutterEngine) {
+        (application as NativeCrashApplication).startBusiness()
+        configureBusinessEngine(flutterEngine)
+    }
+
+    private fun configureBusinessEngine(flutterEngine: FlutterEngine) {
+        if (businessEngine === flutterEngine) return
         commercePayment?.close()
         commercePayment = CommercePaymentChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         super.configureFlutterEngine(flutterEngine)
-        legalDocuments?.close()
-        legalDocuments = LegalDocumentChannel(this, flutterEngine.dartExecutor.binaryMessenger)
-        invite?.close()
-        invite = InviteChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         nativeCrash?.close()
         nativeCrash = NativeCrashChannel(application as NativeCrashApplication, flutterEngine.dartExecutor.binaryMessenger)
         legacySession?.close()
@@ -126,6 +166,7 @@ class MainActivity : FlutterActivity() {
         taskFiles = TaskFileChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         taskVoicePreferences?.close()
         taskVoicePreferences = TaskVoicePreferenceChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        businessEngine = flutterEngine
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -146,6 +187,9 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        startupPrivacy?.setMethodCallHandler(null)
+        startupPrivacy = null
+        businessEngine = null
         commercePayment?.close()
         commercePayment = null
         translationCallAudio?.close()

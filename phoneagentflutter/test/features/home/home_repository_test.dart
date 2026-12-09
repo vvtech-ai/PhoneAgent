@@ -93,7 +93,7 @@ class _Adapter implements HttpClientAdapter {
 void main() {
   test('published cloud asset does not cause homepage fallback', () async {
     const cloud =
-        'https://cdn.chaken.net.cn/home-config/assets/2026/09/a-1.png';
+        'https://cdn-service.example.invalid/home-config/assets/2026/09/a-1.png';
     final data = fixture();
     data['home']['cards'][0]['backgroundImage']['url'] = cloud;
     final adapter = _Adapter()..data = data;
@@ -129,7 +129,7 @@ void main() {
     expect((await repository.load()).version, 'v1');
     expect(
       adapter.requests.single.uri.path,
-      '/aiassistant-sdk-api/api/home-config/published',
+      '/aiassistant-sdk-api/api/home-config/published-v2',
     );
     expect(
       adapter.requests.single.headers['X-Sign'],
@@ -150,6 +150,50 @@ void main() {
     expect(config.cards.single.opening, '配置中的正式开场');
     expect(config.cards.single.canEnter('1.0.0'), true);
   });
+  test(
+    'published DIY entry uses its own action, title, and fixed reference',
+    () {
+      final data = fixture();
+      data['home']['cards'].add({
+        'id': 'cms-diy',
+        'title': 'DIY Skill',
+        'subtitle': '创建你的专属任务',
+        'status': 'enabled',
+        'sortOrder': 2,
+        'entryAction': {
+          'type': 'openDiySkillLibrary',
+          'skillId': 'diy_skill_library',
+        },
+      });
+      final card = mapper.parse(data).cards.last;
+      expect(card.action, HomeAction.diySkillLibrary);
+      expect(card.title, 'DIY Skill');
+      expect(card.canEnter('1.0.0'), isTrue);
+      data['home']['cards'][1]['entryAction']['skillId'] =
+          'private-generated-skill';
+      expect(() => mapper.parse(data), throwsFormatException);
+    },
+  );
+
+  test('v1 cache does not supply an ETag for the v2 endpoint', () async {
+    final adapter = _Adapter();
+    final old = jsonEncode({'data': fixture(), 'etag': 'legacy-etag'});
+    final store = _Store()..data['published'] = old;
+    final repository = DioHomeRepository(
+      AppConfig.parse(environment: 'dev', apiBaseUrl: 'https://example.test/'),
+      store,
+      client: Dio()..httpClientAdapter = adapter,
+    );
+    addTearDown(repository.close);
+    expect((await repository.load()).version, 'v1');
+    await repository.refreshPublished();
+    expect(adapter.requests.single.headers['If-None-Match'], isNull);
+    expect(store.data['published'], old);
+    adapter.status = 304;
+    await repository.refreshPublished();
+    expect(adapter.requests.last.headers['If-None-Match'], 'synthetic-etag');
+  });
+
   test('unknown status hidden, minimum version exact contract enforced', () {
     final data = fixture();
     final card = data['home']['cards'][0] as Map;
@@ -206,7 +250,7 @@ void main() {
       await repository.refreshPublished();
       expect(repository.loadFailed, true);
       expect(
-        jsonDecode(store.data['published']!)['data']['configVersion'],
+        jsonDecode(store.data['published-v2']!)['data']['configVersion'],
         'v1',
       );
     },

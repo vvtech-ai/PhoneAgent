@@ -1,3 +1,4 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import 'package:phone_agent/features/trusted_caller/data/device_trusted_identity
 import 'package:phone_agent/features/trusted_caller/presentation/pages/trusted_identity_overlay_app.dart';
 
 import 'support/pump_ui_transitions.dart';
+import 'support/retained_tooltip_finder.dart';
 
 void main() {
   for (final overlay in [false, true]) {
@@ -47,25 +49,31 @@ void main() {
                     title: '测试页面',
                     onBack: () => navigator.pop(),
                   ),
-                  IconButton(
-                    tooltip: '关闭测试控件',
-                    onPressed: () => presses++,
-                    icon: const Icon(Icons.close),
-                  ),
-                  Tooltip(
-                    message: '测试操作提示',
-                    child: TextButton(
+                  NativeTooltipSemantics(
+                    child: IconButton(
+                      tooltip: '关闭测试控件',
                       onPressed: () => presses++,
-                      child: const Text('测试操作'),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ),
+                  NativeTooltipSemantics(
+                    child: Tooltip(
+                      message: '测试操作提示',
+                      child: TextButton(
+                        onPressed: () => presses++,
+                        child: const Text('测试操作'),
+                      ),
                     ),
                   ),
                   TextButton(
                     onPressed: () => showModalBottomSheet<void>(
                       context: context,
-                      builder: (context) => IconButton(
-                        tooltip: '关闭测试弹层',
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close),
+                      builder: (context) => NativeTooltipSemantics(
+                        child: IconButton(
+                          tooltip: '关闭测试弹层',
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close),
+                        ),
                       ),
                     ),
                     child: const Text('打开弹层'),
@@ -77,7 +85,7 @@ void main() {
         );
         await tester.pumpUntilUiSettled();
         Future<void> expectHidden(String message) async {
-          final tooltip = find.byTooltip(message);
+          final tooltip = findRetainedTooltip(message);
           expect(tooltip, findsOneWidget);
           final gesture = await tester.startGesture(tester.getCenter(tooltip));
           await tester.pump(const Duration(seconds: 1));
@@ -103,10 +111,10 @@ void main() {
         await tester.tap(find.text('打开弹层'));
         await tester.pumpUntilUiSettled();
         await expectHidden('关闭测试弹层');
-        await tester.tap(find.byTooltip('关闭测试弹层'));
+        await tester.tap(findRetainedTooltip('关闭测试弹层'));
         await tester.pumpUntilUiSettled();
-        expect(find.byTooltip('关闭测试弹层'), findsNothing);
-        await tester.tap(find.byTooltip('返回'));
+        expect(findRetainedTooltip('关闭测试弹层'), findsNothing);
+        await tester.tap(findRetainedTooltip('返回'));
         await tester.pumpUntilUiSettled();
         expect(find.text('测试页面'), findsNothing);
         expect(tester.takeException(), isNull);

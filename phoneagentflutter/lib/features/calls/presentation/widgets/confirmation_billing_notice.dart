@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../domain/confirmation_billing.dart';
 
 class ConfirmationBillingNotice extends StatelessWidget {
@@ -18,8 +19,14 @@ class ConfirmationBillingNotice extends StatelessWidget {
         Wrap(
           spacing: 6,
           children: [
-            _BillingSegment(label: '接通后首分钟', points: snapshot.firstMinute),
-            _BillingSegment(label: '之后每 6 秒', points: snapshot.sixSeconds),
+            _BillingSegment(
+              label: snapshot.firstPeriodLabel,
+              points: snapshot.firstMinute,
+            ),
+            _BillingSegment(
+              label: snapshot.blockLabel,
+              points: snapshot.sixSeconds,
+            ),
           ],
         ),
         Padding(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/confirmation_billing_providers.dart';
 import '../../domain/confirmation_billing.dart';
 import '../../../conversation/domain/call_confirmation.dart';
@@ -22,11 +23,13 @@ class ConfirmationBillingRoute extends ConsumerWidget {
     billing: ref
         .watch(confirmationBillingProvider(request))
         .when(
-          data: (snapshot) => ConfirmationBillingNotice(
-            key: ValueKey(request.identity),
-            snapshot: snapshot,
-            recipients: confirmation.recipientCount,
-          ),
+          data: (snapshot) => !snapshot.hasSnapshot
+              ? const SizedBox.shrink()
+              : ConfirmationBillingNotice(
+                  key: ValueKey(request.identity),
+                  snapshot: snapshot,
+                  recipients: confirmation.recipientCount,
+                ),
           loading: () =>
               const Text('正在读取计费说明…', style: TextStyle(fontSize: 10)),
           error: (_, __) => TextButton(

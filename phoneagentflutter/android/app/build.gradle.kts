@@ -7,12 +7,14 @@ plugins {
 
 val inviteEnvironment = System.getenv("PHONEAGENT_ANDROID_ENV") ?: "dev"
 require(inviteEnvironment in setOf("dev", "test", "pro")) { "Invalid invitation build environment" }
-val debugInviteHost = if (inviteEnvironment == "test") "chakenai-test.vvtech.tech" else "chakenai-dev.vvtech.tech"
-val debugInviteScheme = if (inviteEnvironment == "test") "phoneagent-test" else "phoneagent-dev"
+val publicApplicationId = providers.gradleProperty("phoneagent.applicationId").orElse("org.example.phoneagent").get()
+val inviteHost = providers.gradleProperty("phoneagent.inviteHost").orElse("invite.example.invalid").get()
+val inviteScheme = providers.gradleProperty("phoneagent.inviteScheme").orElse("phoneagent-demo").get()
 
 android {
     namespace = "com.vvtech.aiassistant"
-    compileSdk = flutter.compileSdkVersion
+    // Preserve the approved Android API baseline across Flutter SDK upgrades.
+    compileSdk = 35
     ndkVersion = "27.0.12077973"
 
     compileOptions {
@@ -33,13 +35,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.vvtech.aiassistant"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        manifestPlaceholders["inviteHost"] = "chaken.ai"
-        manifestPlaceholders["inviteScheme"] = "phoneagent"
+        applicationId = publicApplicationId
+        manifestPlaceholders["appDisplayName"] = "PhoneAgent"
+        manifestPlaceholders["inviteHost"] = inviteHost
+        manifestPlaceholders["inviteScheme"] = inviteScheme
         minSdk = 26
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
@@ -59,15 +60,12 @@ android {
 androidComponents {
     onVariants(selector().all()) { variant ->
         if (variant.buildType == "debug" || variant.buildType == "profile") {
-            variant.applicationId.set("com.vvtech.aiassistant.dev")
-            variant.manifestPlaceholders.put("inviteHost", debugInviteHost)
-            variant.manifestPlaceholders.put("inviteScheme", debugInviteScheme)
+            variant.applicationId.set("$publicApplicationId.demo")
         }
     }
 }
 
 apply(from = rootProject.file("trusted-caller.gradle"))
-apply(from = rootProject.file("test-environment.gradle"))
 
 flutter {
     source = "../.."
@@ -90,14 +88,14 @@ dependencies {
     annotationProcessor("com.github.bumptech.glide:compiler:4.15.0")
 }
 
-gradle.taskGraph.whenReady {
-    if (inviteEnvironment == "pro" && allTasks.any {
-            it.project == project && (it.name.contains("Debug") || it.name.contains("Profile"))
-        }) {
-        throw GradleException("Production trusted configuration requires a production release identity.")
-    }
-    if (System.getenv("PHONEAGENT_ANDROID_ENV") != "test" &&
-        allTasks.any { it.project == project && it.name.contains("Release") }) {
-        throw GradleException("Foundation is debug-only: production signing and OTA migration are not verified.")
+val checkLicensedSdks = tasks.register("checkLicensedSdks") {
+    doLast {
+        val missing = listOf("identity", "trusted_caller").filter {
+            fileTree("libs/$it") { include("*.aar") }.isEmpty
+        }
+        if (missing.isNotEmpty() || !file("libs/trusted_caller/runtime/sdk.jar").isFile) {
+            throw GradleException("请按 README 提供获授权的实人认证和可信来电 SDK。")
+        }
     }
 }
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(checkLicensedSdks) }

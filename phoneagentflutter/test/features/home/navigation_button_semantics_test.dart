@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,9 +24,8 @@ void main() {
           MaterialApp(
             theme: ThemeData(platform: platform),
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(compact ? 2 : 1)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(compact ? 2 : 1)),
               child: child!,
             ),
             home: Scaffold(
@@ -72,10 +73,13 @@ void main() {
             final data = nodes()
                 .singleWhere((n) => n.label == labels[item])
                 .getSemanticsData();
-            expect(data.hasFlag(SemanticsFlag.isButton), isTrue);
-            expect(data.hasFlag(SemanticsFlag.isImage), isFalse);
-            expect(data.hasFlag(SemanticsFlag.isEnabled), isTrue);
-            expect(data.hasFlag(SemanticsFlag.isSelected), item == selected);
+            expect(data.flagsCollection.isButton, isTrue);
+            expect(data.flagsCollection.isImage, isFalse);
+            expect(data.flagsCollection.isEnabled == Tristate.isTrue, isTrue);
+            expect(
+              data.flagsCollection.isSelected == Tristate.isTrue,
+              item == selected,
+            );
             expect(data.hasAction(SemanticsAction.tap), isTrue);
             final rect = tester.getRect(find.byKey(ValueKey('tab-$item')));
             expect(rect.width, greaterThanOrEqualTo(48));
@@ -89,7 +93,7 @@ void main() {
         final dial = nodes()
             .singleWhere((n) => n.label == '打开拨号盘')
             .getSemanticsData();
-        expect(dial.hasFlag(SemanticsFlag.isButton), isTrue);
+        expect(dial.flagsCollection.isButton, isTrue);
         expect(dial.hasAction(SemanticsAction.tap), isTrue);
         expect(
           tester.getSize(find.byKey(const ValueKey('assistantFab'))),

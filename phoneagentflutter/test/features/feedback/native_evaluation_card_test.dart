@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,9 +50,9 @@ void main() {
           );
       await show();
       final good = find.bySemanticsLabel('好评');
-      expect(tester.getSemantics(good).hasFlag(SemanticsFlag.isButton), isTrue);
+      expect(tester.getSemantics(good).flagsCollection.isButton, isTrue);
       expect(
-        tester.getSemantics(good).hasFlag(SemanticsFlag.isSelected),
+        tester.getSemantics(good).flagsCollection.isSelected == Tristate.isTrue,
         isTrue,
       );
       expect(tester.getSize(find.byTooltip('好评')), const Size(48, 48));
@@ -62,7 +64,7 @@ void main() {
       expect(taps, 1);
       await show(saving: true);
       expect(
-        tester.getSemantics(good).hasFlag(SemanticsFlag.isEnabled),
+        tester.getSemantics(good).flagsCollection.isEnabled == Tristate.isTrue,
         isFalse,
       );
       expect(
@@ -79,7 +81,7 @@ void main() {
       expect(error.style!.fontSize, 10);
       expect(error.style!.color, const Color(0xFFD92D20));
       expect(
-        tester.getSemantics(good).hasFlag(SemanticsFlag.isSelected),
+        tester.getSemantics(good).flagsCollection.isSelected == Tristate.isTrue,
         isTrue,
       );
       expect(tester.takeException(), isNull);

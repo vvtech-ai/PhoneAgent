@@ -1,3 +1,5 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,6 +8,7 @@ import '../../../../core/design/native_notice.dart';
 import '../../domain/legal_document_port.dart';
 import '../controller/auth_controller.dart';
 import '../widgets/auth_widgets.dart';
+import '../widgets/auth_invite_dialog.dart';
 import '../widgets/login_agreement.dart';
 
 class AuthActions {
@@ -17,17 +20,33 @@ class AuthActions {
     required this.submit,
     required this.back,
     this.openDocument,
+    this.openFeedback,
   });
   final ValueChanged<String> phone, code, invite;
   final VoidCallback sendCode, submit, back;
   final ValueChanged<LegalDocument>? openDocument;
+  final Future<void> Function()? openFeedback;
 }
 
 /// Pure presentation: text editing/focus are local; requests and decisions are not.
 class AuthPage extends StatefulWidget {
-  const AuthPage({required this.state, required this.actions, super.key});
+  const AuthPage({
+    required this.state,
+    required this.actions,
+    this.inviteEntryId = 0,
+    this.inviteCandidate = '',
+    this.promptInvite = false,
+    this.confirmInvite,
+    this.discardInviteCandidate,
+    super.key,
+  });
   final AuthState state;
   final AuthActions actions;
+  final int inviteEntryId;
+  final String inviteCandidate;
+  final bool promptInvite;
+  final Future<void> Function(String, bool, int)? confirmInvite;
+  final Future<void> Function(int)? discardInviteCandidate;
   @override
   State<AuthPage> createState() => _AuthPageState();
 }
@@ -40,17 +59,22 @@ class _AuthPageState extends State<AuthPage> {
   bool _agreementAccepted = false;
   bool _agreementError = false;
   int _agreementFeedback = 0;
+  int? _shownInviteEntry;
+  bool _inviteDialogOpen = false;
+  bool _feedbackOpen = false;
 
   @override
   void initState() {
     super.initState();
     _sync();
+    _scheduleInvitePrompt();
   }
 
   @override
   void didUpdateWidget(AuthPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     _sync();
+    _scheduleInvitePrompt();
     if (oldWidget.state.busy != AuthBusy.sendingCode &&
         widget.state.busy == AuthBusy.sendingCode) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -63,6 +87,63 @@ class _AuthPageState extends State<AuthPage> {
         _codeFocus.requestFocus();
         SystemChannels.textInput.invokeMethod<void>('TextInput.show');
       });
+    }
+  }
+
+  void _scheduleInvitePrompt() {
+    if (!widget.promptInvite || _shownInviteEntry == widget.inviteEntryId) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          !widget.promptInvite ||
+          _inviteDialogOpen ||
+          _shownInviteEntry == widget.inviteEntryId ||
+          ModalRoute.of(context)?.isCurrent == false) {
+        return;
+      }
+      _shownInviteEntry = widget.inviteEntryId;
+      _openInvite(candidate: widget.inviteCandidate);
+    });
+  }
+
+  Future<void> _openInvite({String candidate = ''}) async {
+    final confirm = widget.confirmInvite;
+    if (confirm == null || widget.state.working || _inviteDialogOpen) return;
+    final entryId = widget.inviteEntryId;
+    final hasConfirmedCode = widget.state.invite.isNotEmpty;
+    final discard = widget.discardInviteCandidate;
+    _inviteDialogOpen = true;
+    FocusScope.of(context).unfocus();
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => AuthInviteDialog(
+          initialCode: candidate.isEmpty ? widget.state.invite : candidate,
+          onConfirm: (code) => confirm(code, code == candidate, entryId),
+          allowEmpty: hasConfirmedCode,
+        ),
+      );
+      if (candidate.isNotEmpty) await discard?.call(entryId);
+    } catch (_) {
+      if (mounted) showNativeNotice(context, '无法保存邀请状态，请重试');
+    } finally {
+      _inviteDialogOpen = false;
+      if (mounted) _scheduleInvitePrompt();
+    }
+  }
+
+  Future<void> _openFeedback() async {
+    final open = widget.actions.openFeedback;
+    if (open == null || _feedbackOpen || widget.state.working) return;
+    _feedbackOpen = true;
+    FocusScope.of(context).unfocus();
+    try {
+      await open();
+    } finally {
+      _feedbackOpen = false;
+      if (mounted) _scheduleInvitePrompt();
     }
   }
 
@@ -132,6 +213,26 @@ class _AuthPageState extends State<AuthPage> {
         }
       },
       child: AuthFrame(
+        bottom: state.invitation || widget.actions.openFeedback == null
+            ? null
+            : TextButton(
+                key: const ValueKey('loginFeedbackEntry'),
+                onPressed: state.working ? null : _openFeedback,
+                style: TextButton.styleFrom(
+                  foregroundColor: AuthTokens.secondary,
+                  minimumSize: const Size(48, 48),
+                  textStyle: AndroidBundledFont.apply(AuthTokens.codeAction),
+                ),
+                child: const Text('反馈'),
+              ),
+        topTrailing: widget.confirmInvite == null
+            ? null
+            : TextButton.icon(
+                key: const ValueKey('optionalInviteEntry'),
+                onPressed: state.working ? null : () => _openInvite(),
+                icon: const Icon(Icons.card_giftcard_outlined, size: 18),
+                label: const Text('邀请码'),
+              ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -295,7 +396,7 @@ class _AuthPageState extends State<AuthPage> {
     final button = TextButton(
       key: const ValueKey('loginGetCode'),
       style: TextButton.styleFrom(
-        textStyle: AuthTokens.codeAction,
+        textStyle: AndroidBundledFont.apply(AuthTokens.codeAction),
         minimumSize: const Size(100, 48),
         foregroundColor: AuthTokens.accent,
         disabledForegroundColor: AuthTokens.hint,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/safe_bottom_list_view.dart';
 import '../../../../core/design/native_page_background.dart';
 import '../../../../core/design/native_page_header.dart';
 import '../../../../core/design/native_gradient_action.dart';
@@ -83,11 +85,12 @@ class _OutboundNumberPageState extends State<OutboundNumberPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
+          bottom: false,
           child: Column(
             children: [
               NativePageHeader(title: '固定外呼号码', onBack: _back),
               Expanded(
-                child: ListView(
+                child: SafeBottomListView(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
                   children: [
                     if (widget.preview)

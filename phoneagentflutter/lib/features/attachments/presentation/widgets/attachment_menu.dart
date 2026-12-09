@@ -1,5 +1,7 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
 import '../../../../core/design/attachment_tokens.dart';
 
 enum AttachmentChoice { album, document }
@@ -41,13 +43,15 @@ class AttachmentMenu extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
               ),
-              IconButton(
-                tooltip: '关闭添加内容',
-                onPressed: onClose,
-                icon: SvgPicture.asset(
-                  'assets/images/shell/dial_close.svg',
-                  width: 20,
-                  height: 20,
+              NativeTooltipSemantics(
+                child: IconButton(
+                  tooltip: '关闭添加内容',
+                  onPressed: onClose,
+                  icon: SvgPicture.asset(
+                    'assets/images/shell/dial_close.svg',
+                    width: 20,
+                    height: 20,
+                  ),
                 ),
               ),
             ],

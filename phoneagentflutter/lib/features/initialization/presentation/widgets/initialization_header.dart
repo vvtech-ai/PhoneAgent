@@ -1,4 +1,7 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/native_page_header.dart';
 
 class InitializationHeader extends StatelessWidget {
@@ -27,11 +30,13 @@ class InitializationHeader extends StatelessWidget {
               minimumSize: const Size(48, 48),
               padding: EdgeInsets.zero,
               foregroundColor: const Color(0xFF667085),
-              textStyle: const TextStyle(
-                fontSize: 14,
-                height: 17 / 14,
-                letterSpacing: 0,
-                fontWeight: FontWeight.w500,
+              textStyle: AndroidBundledFont.apply(
+                const TextStyle(
+                  fontSize: 14,
+                  height: 17 / 14,
+                  letterSpacing: 0,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             child: const Text('跳过'),

@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +47,7 @@ void main() {
         SemanticsNode button(String label) {
           final matches = <SemanticsNode>[];
           void walk(SemanticsNode node) {
-            if (node.label == label && node.hasFlag(SemanticsFlag.isButton)) {
+            if (node.label == label && node.flagsCollection.isButton) {
               matches.add(node);
             }
             node.visitChildren((child) {
@@ -70,8 +72,11 @@ void main() {
         void check() {
           for (final label in ['不透露', '男', '女']) {
             final node = button(label);
-            expect(node.hasFlag(SemanticsFlag.isSelected), label == gender);
-            expect(node.hasFlag(SemanticsFlag.isEnabled), !busy);
+            expect(
+              node.flagsCollection.isSelected == Tristate.isTrue,
+              label == gender,
+            );
+            expect(node.flagsCollection.isEnabled == Tristate.isTrue, !busy);
             expect(
               node.getSemanticsData().hasAction(SemanticsAction.tap),
               !busy,

@@ -1,8 +1,12 @@
 import Flutter
 import UIKit
 
-final class TaskFileChannel: NSObject, FlutterPlugin, UIDocumentPickerDelegate, UIDocumentInteractionControllerDelegate {
-  private weak var host: UIViewController?
+final class TaskFileChannel: NSObject, FlutterPlugin, UIDocumentPickerDelegate, UIDocumentInteractionControllerDelegate, FlutterSceneLifeCycleDelegate {
+  private weak var initialHost: UIViewController?
+  private var registrar: FlutterPluginRegistrar?
+  private var host: UIViewController? {
+    NativeScenePresenter.resolve(registrar, fallback: initialHost)
+  }
   private let queue = DispatchQueue(label: "phone_agent.task_files")
   private var pending: Operation?
   private var saved = Set<URL>()
@@ -23,19 +27,19 @@ final class TaskFileChannel: NSObject, FlutterPlugin, UIDocumentPickerDelegate, 
   static func register(with registrar: FlutterPluginRegistrar) { register(with: registrar, host: nil) }
   static func register(with registrar: FlutterPluginRegistrar, host: UIViewController?) {
     let instance = TaskFileChannel()
-    instance.host = host
+    instance.initialHost = host
+    instance.registrar = registrar
     let channel = FlutterMethodChannel(name: "phone_agent/task_files", binaryMessenger: registrar.messenger())
     registrar.addMethodCallDelegate(instance, channel: channel)
+    registrar.addSceneDelegate(instance)
+    registrar.publish(instance)
   }
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
     case "save": save(call, result)
     case "cancel":
       if let args = call.arguments as? [String: Any], let operation = pending, args["id"] as? String == operation.id {
-        operation.cancel()
-        operation.picker?.dismiss(animated: true)
-        // The worker owns cleanup until it reaches the main queue.
-        if operation.folder != nil { finish(operation, nil) }
+        cancelPending()
       }
       result(nil)
     case "exists":
@@ -59,6 +63,23 @@ final class TaskFileChannel: NSObject, FlutterPlugin, UIDocumentPickerDelegate, 
       else { clearPreview(); fail(result) }
     default: result(FlutterMethodNotImplemented)
     }
+  }
+  func sceneDidDisconnect(_ scene: UIScene) {
+    cancelPending()
+    clearPreview()
+  }
+  func detachFromEngine(for registrar: FlutterPluginRegistrar) {
+    self.registrar = nil
+    initialHost = nil
+    cancelPending()
+    clearPreview()
+  }
+  private func cancelPending() {
+    guard let operation = pending else { return }
+    operation.cancel()
+    operation.picker?.dismiss(animated: true)
+    // The worker owns cleanup until it reaches the main queue.
+    if operation.folder != nil { finish(operation, nil) }
   }
   private func save(_ call: FlutterMethodCall, _ result: @escaping FlutterResult) {
     let docx = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"

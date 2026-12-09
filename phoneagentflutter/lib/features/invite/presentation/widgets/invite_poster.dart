@@ -1,14 +1,18 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr/qr.dart';
+
 import '../../domain/invite.dart';
 
 String inviteActivityDeadline(InviteActivity activity) {
   if (activity.longTerm) return '活动截止日期：长期有效';
-  final date = DateTime.tryParse(
-    activity.endAt,
-  )?.toUtc().add(const Duration(hours: 8));
+  final date = DateTime.tryParse(activity.endAt)
+      ?.toUtc()
+      .add(const Duration(hours: 8));
   if (date == null) {
     return activity.endAt.isEmpty ? '' : '活动截止日期：${activity.endAt}';
   }
@@ -78,6 +82,7 @@ class InvitePosterPainter extends CustomPainter {
           text: value,
           style: TextStyle(
             fontSize: font,
+            fontFamily: AndroidBundledFont.family,
             color: color,
             fontWeight: bold ? FontWeight.w800 : FontWeight.w400,
           ),
@@ -89,7 +94,7 @@ class InvitePosterPainter extends CustomPainter {
     }
 
     text(
-      'Phone Agent',
+      'PhoneAgent',
       78,
       48,
       color: Colors.white,

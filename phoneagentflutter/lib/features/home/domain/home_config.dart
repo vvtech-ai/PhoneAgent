@@ -1,6 +1,6 @@
 enum HomeCardStatus { enabled, comingSoon, disabled }
 
-enum HomeAction { skill, translation, genericTask, none }
+enum HomeAction { skill, translation, genericTask, diySkillLibrary, none }
 
 class HomeSlogan {
   const HomeSlogan(this.id, this.title, this.subtitle);
@@ -20,12 +20,14 @@ class HomeCard {
     this.minimumVersion,
     this.imageUrl,
     this.defaultVisible = true,
+    this.diyVersion,
   });
   final String id, title, subtitle, opening;
   final String? skillId, minimumVersion, imageUrl, selectedContactOpening;
   final HomeCardStatus status;
   final HomeAction action;
   final bool defaultVisible;
+  final int? diyVersion;
 
   bool supports(String version) {
     if (minimumVersion == null || minimumVersion!.isEmpty) return true;

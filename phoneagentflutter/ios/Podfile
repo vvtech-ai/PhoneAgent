@@ -20,9 +20,8 @@ end
 require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
 flutter_ios_podfile_setup
 
-# Ensure ignored generated sources exist before CocoaPods collects source files.
-unless system('python3', '-B', File.expand_path('../tool/prepare_trusted_caller_credentials.py', __dir__), '--ios-only')
-  raise 'Trusted caller root Properties preparation failed (values not logged).'
+if Dir.glob(File.join(__dir__, 'IdentityCaptureSDK/Vendor/*.framework')).empty?
+  raise '请按 README 提供获授权的 iOS 实人认证 SDK。'
 end
 
 target 'Runner' do

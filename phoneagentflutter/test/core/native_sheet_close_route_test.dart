@@ -70,8 +70,8 @@ void main() {
               await tester.pumpAndSettle();
               final action = find.byTooltip(label);
               final node = tester.getSemantics(action);
-              expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
-              expect(node.hasFlag(SemanticsFlag.isImage), isFalse);
+              expect(node.flagsCollection.isButton, isTrue);
+              expect(node.flagsCollection.isImage, isFalse);
               expect(
                 node.getSemanticsData().hasAction(SemanticsAction.tap),
                 isTrue,

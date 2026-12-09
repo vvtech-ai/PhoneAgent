@@ -1,7 +1,15 @@
+import '../../../call_models/presentation/pages/drama_voice_settings_route.dart';
+import '../../../../core/design/dou/dou_modal_region.dart';
 import '../../../call_models/presentation/widgets/call_model_selection_feedback.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/business_providers.dart';
+import '../../../../app/chat_clone_providers.dart';
+import '../../../voice_clone/data/api_professional_clone.dart';
+import '../../../../app/diy_skill_providers.dart';
+import '../../../diy_skill/presentation/diy_skill_library_page.dart';
 import '../../../../app/call_model_refresh_providers.dart';
 import '../../../../app/commerce_providers.dart';
 import '../../../../app/clone_readiness_provider.dart';
@@ -15,7 +23,7 @@ import '../controller/shell_welfare_navigation.dart';
 import '../../../trusted_caller/presentation/widgets/trusted_caller_home_guide_host.dart';
 import '../../../../app/translation_archive_providers.dart';
 import '../../../../core/design/native_page_background.dart';
-import '../../../../core/design/native_navigation_backdrop.dart';
+import '../../../../core/design/dou/dou_layout_scope.dart';
 import '../../../settings/presentation/pages/settings_route.dart';
 import '../../../call_models/domain/call_models.dart';
 import '../../../call_models/presentation/pages/call_models_page.dart';
@@ -32,6 +40,8 @@ import '../../../tasks/domain/task_records.dart';
 import '../../../tasks/presentation/pages/tasks_presentation_host.dart';
 import '../../../../app/task_pinned_preference_providers.dart';
 import '../widgets/floating_navigation.dart';
+import '../widgets/dou_shell_navigation.dart';
+import '../widgets/shell_page_layout.dart';
 import '../widgets/shell_model_sheet.dart';
 import '../../../dialer/presentation/pages/dialer_route.dart';
 import '../controller/shell_task_navigation.dart';
@@ -200,16 +210,29 @@ class _ShellRouteState extends ConsumerState<ShellRoute>
     );
   }
 
-  Future<void> _voices(CallModel model) async {
+  Future<void> _voices(
+    CallModel model, {
+    bool selectModel = true,
+    bool refreshBeforeOpen = false,
+  }) async {
     final generation = _entryGeneration;
+    final owner = ref.read(loginEpochProvider);
     final controller = ref.read(callModelControllerProvider.notifier);
-    if (!await _selectModel(model) ||
+    if ((selectModel && !await _selectModel(model)) ||
         !mounted ||
         generation != _entryGeneration) {
       return;
     }
-    controller.loadVoices(model.id);
-    await showModalBottomSheet<void>(
+    final loading = controller.loadVoices(model.id);
+    if (refreshBeforeOpen) {
+      await loading;
+      if (!mounted ||
+          generation != _entryGeneration ||
+          owner != ref.read(loginEpochProvider)) {
+        return;
+      }
+    }
+    await showDouModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -223,6 +246,12 @@ class _ShellRouteState extends ConsumerState<ShellRoute>
         child: Consumer(
           builder: (context, ref, _) {
             final state = ref.watch(callModelControllerProvider);
+            final supportsProfessional =
+                state.voiceModel?.id == model.id &&
+                state.voiceModel?.supportsProfessionalVoiceClone == true;
+            final training = supportsProfessional
+                ? ref.watch(currentProfessionalTrainingProvider(model.id)).valueOrNull
+                : null;
             return SystemVoicePreviewHost(
               modelId: model.id,
               builder: (preview, onPreview, stopPreview) => CallVoicesPage(
@@ -232,6 +261,13 @@ class _ShellRouteState extends ConsumerState<ShellRoute>
                 onBack: () => Navigator.pop(sheetContext),
                 onRetry: () => controller.loadVoices(model.id),
                 onSelect: controller.selectVoice,
+                onConfigureClone: () async {
+                  final owner=ref.read(loginEpochProvider);
+                  if(await stopPreview() && sheetContext.mounted &&
+                      owner==ref.read(loginEpochProvider) && generation==_entryGeneration) {
+                    await openDramaVoiceSettings(sheetContext,ref,model.id);
+                  }
+                },
                 onSelectClone: () async {
                   if (await stopPreview() && sheetContext.mounted) {
                     await controller.selectClone();
@@ -243,9 +279,35 @@ class _ShellRouteState extends ConsumerState<ShellRoute>
                     if (mounted) ref.invalidate(cloneCatalogProvider);
                   }
                 },
+                onProfessionalTraining: supportsProfessional &&
+                    training?.status != ProfessionalCloneStatus.ready
+                    ? () async {
+                        final owner = ref.read(loginEpochProvider);
+                        if (await stopPreview() && sheetContext.mounted &&
+                            owner == ref.read(loginEpochProvider) &&
+                            generation == _entryGeneration && mounted) {
+                          Navigator.pop(sheetContext);
+                          await openShellCloneFlow(
+                            this.context,
+                            this.ref,
+                            targetModelId: model.id,
+                            professionalOnly: true,
+                            onOpenVoices: (voiceModel) =>
+                                _voices(voiceModel, refreshBeforeOpen: true),
+                            isCurrent: () => mounted && generation == _entryGeneration,
+                          );
+                          if (mounted) {
+                            this.ref.invalidate(currentProfessionalTrainingProvider(model.id));
+                          }
+                        }
+                      }
+                    : null,
                 onCreateClone: () {
                   Navigator.pop(sheetContext);
-                  _createClone(null, model.capabilityProvider);
+                  _createClone(
+                    null,
+                    model.capabilityProvider,
+                  );
                 },
               ),
             );
@@ -255,7 +317,19 @@ class _ShellRouteState extends ConsumerState<ShellRoute>
     );
   }
 
-  Future<void> _entry(HomeCard card) => _taskNavigation.entry(card);
+  Future<void> _entry(HomeCard card) async {
+    if (card.action != HomeAction.diySkillLibrary) {
+      return _taskNavigation.entry(card);
+    }
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final epoch = ref.read(loginEpochProvider);
+    final selected = await Navigator.of(context).push<HomeCard>(
+      MaterialPageRoute(builder: (_) => DiySkillLibraryPage(ownerEpoch: epoch)),
+    );
+    if (selected != null && mounted && ref.read(loginEpochProvider) == epoch) {
+      await _taskNavigation.entry(selected, diyEntry: 'LIBRARY');
+    }
+  }
 
   Future<void> _identity() async {
     await Navigator.of(context).push<IdentityDestination>(
@@ -266,19 +340,34 @@ class _ShellRouteState extends ConsumerState<ShellRoute>
     if (mounted) _refreshModels();
   }
 
-  Future<void> _createClone([BuildContext? source, String? targetModelId]) =>
-      openShellCloneFlow(
-        source ?? context,
-        ref,
-        targetModelId: targetModelId,
-        isCurrent: () => mounted,
-      );
+  Future<void> _pickCloneModel() {
+    final generation = _entryGeneration;
+    return openShellCloneFlow(
+      context,
+      ref,
+      pickModelFirst: true,
+      onOpenVoices: (model) =>
+          _voices(model, selectModel: false, refreshBeforeOpen: true),
+      isCurrent: () =>
+          mounted && _panel == 'models' && generation == _entryGeneration,
+    );
+  }
+
+  Future<void> _createClone([
+    BuildContext? source,
+    String? targetModelId,
+  ]) => openShellCloneFlow(
+    source ?? context,
+    ref,
+    targetModelId: targetModelId,
+    onOpenVoices: (model) => _voices(model, refreshBeforeOpen: true),
+    isCurrent: () => mounted,
+  );
 
   Future<void> _wallet() async {
     ref.read(pointsWalletControllerProvider.notifier).refresh();
-    await Navigator.of(
-      context,
-    ).push<void>(MaterialPageRoute(builder: (_) => const MembershipRoute()));
+    await Navigator.of(context)
+        .push<void>(MaterialPageRoute(builder: (_) => const MembershipRoute()));
     if (mounted) {
       ref.read(pointsWalletControllerProvider.notifier).refresh();
       _refreshModels();
@@ -312,6 +401,7 @@ class _ShellRouteState extends ConsumerState<ShellRoute>
     final home = ref.watch(homeControllerProvider),
         models = ref.watch(callModelControllerProvider);
     final homePreferences = ref.watch(homeCardPreferenceProvider);
+    final diy = _tab == 0 ? ref.watch(currentDiySkillsProvider) : null;
     final installedVersion =
         ref.watch(homeInstalledVersionProvider).valueOrNull ?? '';
     final quality = _modelSheet ? ref.watch(callModelQualityProvider) : null;
@@ -345,7 +435,7 @@ class _ShellRouteState extends ConsumerState<ShellRoute>
             onRetry: controller.load,
             onSelect: _selectModel,
             onVoices: _voices,
-            onCreateClone: _createClone,
+            onCreateClone: _pickCloneModel,
             clonePricePoints: ref.watch(
               cloneEntryPriceProvider(models.catalog?.current?.id),
             ),
@@ -356,10 +446,10 @@ class _ShellRouteState extends ConsumerState<ShellRoute>
           )
         : _tab == 0
         ? HomePage(
-            visibleCards: HomeCardPreferencePolicy.project(
-              home.config.cards,
-              homePreferences.preferences,
-            ),
+            visibleCards: HomeCardPreferencePolicy.project([
+              ...home.config.cards,
+              if (diy != null) ...diy.map((skill) => skill.card),
+            ], homePreferences.preferences),
             installedVersion: installedVersion,
             state: home,
             modelName: models.catalog?.current?.name ?? '选择模型',
@@ -404,37 +494,37 @@ class _ShellRouteState extends ConsumerState<ShellRoute>
         child: Scaffold(
           backgroundColor: Colors.white,
           body: NativePageBackground(
-            child: SafeArea(
+            douLayout: false,
+            child: ShellPageSafeArea(
+              extendToBottom: !_modelSheet,
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: _behindModelSheet(
-                      NativeNavigationBackdrop(
-                        visible: _panel == null,
-                        contentInset: FloatingNavigation.contentInset(context),
-                        child: page,
-                      ),
+                    child: ShellPageLayout(
+                      page: _behindModelSheet(page),
+                      navigation: _panel == null
+                          ? _behindModelSheet(
+                              ContactTabEntryGate(
+                                selected: _tab,
+                                entryGeneration: _entryGeneration,
+                                enabled: _panel == null && !_modelSheet,
+                                onSelected: _selectTab,
+                                builder: (select) =>
+                                    DouLayoutScope.dataOf(context).enabled
+                                    ? DouShellNavigation(
+                                        selected: _tab,
+                                        onSelected: select,
+                                      )
+                                    : FloatingNavigation(
+                                        selected: _tab,
+                                        onSelected: select,
+                                        onDial: () => openDialer(context),
+                                      ),
+                              ),
+                            )
+                          : null,
                     ),
                   ),
-                  if (_panel == null)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: _behindModelSheet(
-                        ContactTabEntryGate(
-                          selected: _tab,
-                          entryGeneration: _entryGeneration,
-                          enabled: _panel == null && !_modelSheet,
-                          onSelected: _selectTab,
-                          builder: (select) => FloatingNavigation(
-                            selected: _tab,
-                            onSelected: select,
-                            onDial: () => openDialer(context),
-                          ),
-                        ),
-                      ),
-                    ),
                   if (_modelSheet) ...[
                     Positioned.fill(
                       child: GestureDetector(

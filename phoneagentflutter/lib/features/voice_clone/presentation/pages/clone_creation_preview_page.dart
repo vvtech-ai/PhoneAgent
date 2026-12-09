@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/shell_tokens.dart';
 import '../../data/preview_clone_creation_port.dart';
 import '../../domain/clone_creation.dart';
@@ -19,9 +20,9 @@ class _CloneCreationPreviewPageState extends State<CloneCreationPreviewPage> {
   Future<void> _open() async {
     if (_opening) return;
     setState(() => _opening = true);
-    final launch = await showCloneCreationSheet(context, _port);
+    final selection = await showCloneCreationSheet(context, _port);
     if (!mounted) return;
-    if (launch != null) {
+    if (selection case ClonePickerLaunch(:final launch)) {
       await Navigator.push<void>(
         context,
         MaterialPageRoute(

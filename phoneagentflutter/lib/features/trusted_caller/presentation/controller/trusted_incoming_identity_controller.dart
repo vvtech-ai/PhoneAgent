@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../domain/trusted_caller.dart';
 import '../../domain/trusted_incoming_identity.dart';
 
@@ -8,10 +10,9 @@ class TrustedIncomingIdentityController
   TrustedIncomingIdentityController({
     required this.owner,
     required Stream<TrustedIncomingIdentity?> events,
-    required bool Function(TrustedCallerOwner) isCurrent,
+    required this._isCurrent,
     this.onCleanupFailure,
-  }) : _isCurrent = isCurrent,
-       super(null) {
+  }) : super(null) {
     _subscription = events.listen(
       _received,
       onError: (_) => _received(null),

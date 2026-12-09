@@ -1,5 +1,9 @@
+import '../../support/retained_tooltip_finder.dart';
+
 import 'package:phone_agent/core/widgets/route_provider_scope.dart';
+
 import '../../support/translation_directory_fixture.dart';
+
 import 'package:phone_agent/app/translation_directory_providers.dart';
 import 'package:phone_agent/features/translation/data/api_translation_directory.dart';
 import 'package:phone_agent/features/translation/domain/translation_directory.dart';
@@ -9,7 +13,9 @@ import 'package:phone_agent/features/translation/presentation/pages/translation_
 import 'package:phone_agent/features/translation/presentation/pages/translation_settings_route.dart';
 import 'package:phone_agent/features/translation/presentation/widgets/domestic_translation_model_sheet.dart';
 import 'package:phone_agent/features/translation/presentation/widgets/native_translation_model_option.dart';
+
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,10 +48,12 @@ void main() {
   }
 
   Future<void> back(WidgetTester tester) async {
-    final native = find.byTooltip('返回');
+    final native = find.bySemanticsLabel('返回');
     await press(
       tester,
-      native.evaluate().isNotEmpty ? native.last : find.byTooltip('Back').last,
+      native.evaluate().isNotEmpty
+          ? native.last
+          : findRetainedTooltip('Back').last,
     );
   }
 
@@ -183,9 +191,8 @@ void main() {
         translationAccessProvider.overrideWithValue(
           const TranslationAccess(countryIso: 'US', forced: false),
         ),
-        translationModelQualityProvider(
-          'DEFAULT',
-        ).overrideWith((_) async => {}),
+        translationModelQualityProvider('DEFAULT')
+            .overrideWith((_) async => {}),
         translationDirectoryProvider.overrideWith((ref) => ref.watch(selected)),
       ],
     );

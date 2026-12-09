@@ -40,8 +40,9 @@ final class VoiceTranscript extends VoiceGatewayEvent {
 /// Server accepted one synthesis request. The generation is optional for v65
 /// servers and lets a session-scoped client reject stale completions.
 final class VoiceSynthesisStarted extends VoiceGatewayEvent {
-  const VoiceSynthesisStarted({this.generation});
+  const VoiceSynthesisStarted({this.generation, this.modelId, this.voiceCode});
   final int? generation;
+  final String? modelId, voiceCode;
 }
 
 /// Server synthesis ended, not proof that the device has played all samples.

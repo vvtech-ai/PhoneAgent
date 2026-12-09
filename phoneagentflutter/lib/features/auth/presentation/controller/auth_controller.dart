@@ -2,6 +2,7 @@ import '../../../account_cancellation/domain/account_cancellation.dart';
 import '../../../invite/domain/invite.dart';
 import '../../../invite/domain/invite_link_policy.dart';
 import '../../../invite/presentation/controller/pending_invite_controller.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,12 +68,12 @@ class AuthController extends StateNotifier<AuthState> {
     this._gateway, {
     DateTime Function()? now,
     this.pendingInvite,
-    Future<void> Function(LoginOutcome)? onAuthenticated,
+    this._onAuthenticated,
   }) : _now = now ?? DateTime.now,
-       _onAuthenticated = onAuthenticated,
        super(const AuthState());
 
   final AuthGateway _gateway;
+  bool get optionalInvite => _gateway is OptionalInviteAuthGateway;
   final PendingInviteController? pendingInvite;
   final DateTime Function() _now;
   final Future<void> Function(LoginOutcome)? _onAuthenticated;
@@ -129,6 +130,36 @@ class AuthController extends StateNotifier<AuthState> {
     if (!state.working && _inviteEdits == 0) {
       state = state.copyWith(invite: value);
     }
+  }
+
+  Future<void> confirmOptionalInvite(
+    String input, {
+    required bool fromReferral,
+    required int entryId,
+  }) async {
+    final gateway = _gateway;
+    final pending = pendingInvite;
+    if (gateway is! OptionalInviteAuthGateway || pending == null) {
+      throw AuthFailure.unavailable;
+    }
+    if (pending.state.retryRequired) {
+      throw const InviteFailure('REGISTRATION_RETRYABLE');
+    }
+    final code = input.trim();
+    if (code.isEmpty) {
+      if (pending.state.code.isEmpty) throw AuthFailure.invalidInvite;
+      if (!mounted || state.working || pending.state.entryId != entryId) {
+        throw const AuthMessageFailure('邀请入口已更新，请重试');
+      }
+      await pending.edit('');
+      return;
+    }
+    final referral = await (gateway as OptionalInviteAuthGateway)
+        .validateInvite(code, fromReferral: fromReferral);
+    if (!mounted || state.working || pending.state.entryId != entryId) {
+      throw const AuthMessageFailure('邀请入口已更新，请重试');
+    }
+    await pending.edit(code, referral: referral);
   }
 
   void backToLogin() {
@@ -197,6 +228,8 @@ class AuthController extends StateNotifier<AuthState> {
     }
     final generation = ++_generation;
     state = state.copyWith(busy: AuthBusy.loggingIn, notice: '');
+    final retryWasRequired = pendingInvite?.state.retryRequired == true;
+    var submittedOptionalInvite = false;
     try {
       if (!await _inviteSaved) {
         if (_isCurrent(generation)) {
@@ -208,22 +241,37 @@ class AuthController extends StateNotifier<AuthState> {
         return;
       }
       if (!_isCurrent(generation)) return;
+      if (optionalInvite) await pendingInvite?.initialize();
+      if (!_isCurrent(generation)) return;
+      final invite =
+          (optionalInvite
+                  ? pendingInvite?.state.code ?? state.invite
+                  : state.invite)
+              .trim();
+      final hasInvite =
+          (optionalInvite || state.invitation) && invite.isNotEmpty;
       final referral =
-          state.invitation &&
-          InviteLinkPolicy.validCode(state.invite.trim()) &&
+          hasInvite &&
+          InviteLinkPolicy.validCode(invite) &&
           pendingInvite?.state.referral == true;
-      final requestId = state.invitation && pendingInvite != null
-          ? await pendingInvite!.begin(state.phone, state.invite.trim())
+      final requestId = hasInvite && pendingInvite != null
+          ? await pendingInvite!.begin(
+              state.phone,
+              invite,
+              requireResolution: optionalInvite,
+            )
           : null;
       if (!_isCurrent(generation)) return;
       final submission = LoginSubmission(
         phone: state.phone,
         code: challenge.isEmpty ? state.code.trim() : '',
-        activationCode: state.invitation ? state.invite.trim() : null,
+        activationCode: hasInvite ? invite : null,
         loginChallenge: challenge.isEmpty ? null : challenge,
         registrationRequestId: requestId,
         invitationSource: referral ? 'REFERRAL' : null,
+        optionalInvite: optionalInvite,
       );
+      submittedOptionalInvite = optionalInvite && hasInvite;
       final result = await _gateway.login(submission);
       if (!_isCurrent(generation)) return;
       if (result.cancellation != null) {
@@ -235,6 +283,7 @@ class AuthController extends StateNotifier<AuthState> {
           notice: '',
         );
       } else if (result.inviteRequired) {
+        if (optionalInvite) throw AuthFailure.invalidResponse;
         pendingInvite?.finish();
         state = state.copyWith(
           phone: result.phone,
@@ -250,8 +299,29 @@ class AuthController extends StateNotifier<AuthState> {
     } catch (error) {
       if (_isCurrent(generation)) {
         try {
+          final definiteRejection =
+              error == AuthFailure.invalidInvite ||
+              (!retryWasRequired &&
+                  (error == AuthFailure.incorrectCode ||
+                      error == AuthFailure.codeExpired)) ||
+              (error is InviteFailure &&
+                  const {
+                    'INVITE_NOT_FOUND',
+                    'INVITE_INVALID',
+                    'INVITE_EXPIRED',
+                    'INVITE_EXHAUSTED',
+                    'INVITE_REPLACED',
+                    'INVITE_ACTIVITY_RETIRED',
+                    'INVITE_CODE_FORMAT_INVALID',
+                    'REGISTRATION_ABORTED',
+                    'INVITE_ACTIVITY_CHANGED',
+                    'INVITER_ACCOUNT_CANCELLED',
+                  }.contains(error.code));
           await pendingInvite?.failed(
             error is InviteFailure ? error.code : 'NETWORK',
+            preserveRetry:
+                !definiteRejection &&
+                (submittedOptionalInvite || retryWasRequired),
           );
         } catch (_) {
           /* Original registration error remains actionable. */

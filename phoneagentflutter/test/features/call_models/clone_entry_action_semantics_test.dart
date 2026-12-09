@@ -1,10 +1,14 @@
+import 'dart:ui' show Tristate;
+
 import '../../support/pump_ui_transitions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/voice_clone/presentation/pages/clone_creation_route.dart';
 import 'package:phone_agent/features/call_models/presentation/pages/call_models_page.dart';
 import 'package:phone_agent/features/call_models/presentation/pages/call_voices_page.dart';
+
 import '../../../tool/previews/shell_preview.dart';
 
 void main() {
@@ -79,14 +83,14 @@ void main() {
                 rootNodes.where(
                   (node) =>
                       node.label == '声音克隆，650积分' &&
-                      node.hasFlag(SemanticsFlag.isButton),
+                      node.flagsCollection.isButton,
                 ),
                 hasLength(1),
               );
               final node = tester.getSemantics(entry);
-              expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
-              expect(node.hasFlag(SemanticsFlag.isEnabled), isTrue);
-              expect(node.hasFlag(SemanticsFlag.isImage), isFalse);
+              expect(node.flagsCollection.isButton, isTrue);
+              expect(node.flagsCollection.isEnabled == Tristate.isTrue, isTrue);
+              expect(node.flagsCollection.isImage, isFalse);
               expect(
                 node.getSemanticsData().hasAction(SemanticsAction.tap),
                 isTrue,
@@ -118,7 +122,7 @@ void main() {
               if (voice) {
                 await tester.binding.handlePopRoute();
               } else {
-                await tester.tap(find.byTooltip('关闭'));
+                await tester.tap(find.bySemanticsLabel('关闭克隆模型选择'));
               }
               await tester.pumpUntilUiSettled();
               expect(find.byType(CloneCreationRoute), findsNothing);

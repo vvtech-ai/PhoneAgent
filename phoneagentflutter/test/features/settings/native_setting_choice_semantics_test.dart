@@ -1,4 +1,6 @@
-import 'dart:ui' show SemanticsAction, SemanticsFlag;
+import 'dart:ui' show Tristate;
+import 'dart:ui' show SemanticsAction;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/core/design/native_setting_controls.dart';
@@ -20,9 +22,8 @@ void main() {
                   builder: (context, setState) {
                     change = setState;
                     return MediaQuery(
-                      data: MediaQuery.of(
-                        context,
-                      ).copyWith(textScaler: TextScaler.linear(scale)),
+                      data: MediaQuery.of(context)
+                          .copyWith(textScaler: TextScaler.linear(scale)),
                       child: Scaffold(
                         body: NativeSettingChoice(
                           label: 'GPT Live Translate',
@@ -39,11 +40,17 @@ void main() {
             expect(named, findsOneWidget);
             void verify({required bool selected, required bool enabled}) {
               final data = tester.getSemantics(named).getSemanticsData();
-              expect(data.hasFlag(SemanticsFlag.isButton), isTrue);
-              expect(data.hasFlag(SemanticsFlag.hasSelectedState), isTrue);
-              expect(data.hasFlag(SemanticsFlag.isSelected), selected);
-              expect(data.hasFlag(SemanticsFlag.hasEnabledState), isTrue);
-              expect(data.hasFlag(SemanticsFlag.isEnabled), enabled);
+              expect(data.flagsCollection.isButton, isTrue);
+              expect(data.flagsCollection.isSelected != Tristate.none, isTrue);
+              expect(
+                data.flagsCollection.isSelected == Tristate.isTrue,
+                selected,
+              );
+              expect(data.flagsCollection.isEnabled != Tristate.none, isTrue);
+              expect(
+                data.flagsCollection.isEnabled == Tristate.isTrue,
+                enabled,
+              );
               expect(data.hasAction(SemanticsAction.tap), enabled);
             }
 

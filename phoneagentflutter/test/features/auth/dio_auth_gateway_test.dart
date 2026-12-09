@@ -178,11 +178,11 @@ void main() {
       gateway = DioAuthGateway(
         AppConfig.parse(
           environment: 'test',
-          apiBaseUrl: 'https://chakenai-test.vvtech.tech/aiassistant-api/',
+          apiBaseUrl: 'https://chakenai-test.example.invalid/aiassistant-api/',
           sdkApiBaseUrl:
-              'https://chakenai-test.vvtech.tech/aiassistant-sdk-api/',
+              'https://chakenai-test.example.invalid/aiassistant-sdk-api/',
           runtimeApiBaseUrl:
-              'https://chakenai-test.vvtech.tech/aiassistant-runtime/',
+              'https://chakenai-test.example.invalid/aiassistant-runtime/',
           release: true,
         ),
         client: Dio()..httpClientAdapter = adapter,
@@ -192,7 +192,7 @@ void main() {
       expect((await gateway.login(submission)).accountId, 'phone-synthetic');
       expect(
         adapter.requests.single.uri.toString(),
-        'https://chakenai-test.vvtech.tech/aiassistant-sdk-api/api/auth/sms/login',
+        'https://chakenai-test.example.invalid/aiassistant-sdk-api/api/auth/sms/login',
       );
       expect(
         adapter.requests.single.headers['X-Sign'],

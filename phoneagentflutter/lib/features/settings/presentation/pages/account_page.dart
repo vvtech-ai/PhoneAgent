@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/safe_bottom_list_view.dart';
 import '../../../../core/design/native_page_header.dart';
 import '../../../../core/design/native_page_background.dart';
 
@@ -12,11 +14,12 @@ class AccountPage extends StatelessWidget {
     child: Scaffold(
       body: NativePageBackground(
         child: SafeArea(
+          bottom: false,
           child: Column(
             children: [
               NativePageHeader(title: '账号管理', onBack: onBack),
               Expanded(
-                child: ListView(
+                child: SafeBottomListView(
                   padding: const EdgeInsets.all(16),
                   children: [_DeletionRow(onTap: onDelete)],
                 ),

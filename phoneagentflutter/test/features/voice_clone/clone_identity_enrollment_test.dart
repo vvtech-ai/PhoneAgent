@@ -1,10 +1,14 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phone_agent/core/design/dou/dou_layout_scope.dart';
 import 'package:phone_agent/core/design/native_confirmation_dialog.dart';
 import 'package:phone_agent/features/voice_clone/data/preview_clone_flow.dart';
 import 'package:phone_agent/features/voice_clone/presentation/pages/clone_flow_page.dart';
+
 import 'clone_identity_enrollment_fixture.dart';
+
 import 'package:phone_agent/features/voice_clone/presentation/widgets/clone_enrollment_steps.dart';
 
 Future<void> press(WidgetTester tester, String text) async {
@@ -16,6 +20,50 @@ Future<void> press(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets('only the Duo inner screen explains how to reach SDK actions', (
+    tester,
+  ) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    for (final (size, layout) in [
+      (
+        const Size(951, 669),
+        const DouLayoutData(enabled: true, innerDisplay: true),
+      ),
+      (
+        const Size(669, 951),
+        const DouLayoutData(enabled: true, innerDisplay: true),
+      ),
+      (
+        const Size(466, 678),
+        const DouLayoutData(enabled: true, outerDisplay: true),
+      ),
+      (const Size(390, 844), const DouLayoutData()),
+    ]) {
+      await tester.binding.setSurfaceSize(size);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DouLayoutScope(
+            data: layout,
+            child: Scaffold(
+              body: SingleChildScrollView(
+                child: CloneIdentityStep(busy: false, onSubmit: (_, _) {}),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('请向上滑动页面'),
+        layout.innerDisplay ? findsOneWidget : findsNothing,
+      );
+      final submit = find.text('开始人脸跟读认证');
+      await tester.ensureVisible(submit);
+      await tester.pumpAndSettle();
+      expect(submit.hitTestable(), findsOneWidget);
+    }
+  });
+
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets(
       '$platform reset cancel, failure, success uses shared dialog at 2x',
@@ -37,16 +85,18 @@ void main() {
           MaterialApp(
             theme: ThemeData(platform: platform),
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: const TextScaler.linear(2)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2)),
               child: child!,
             ),
             home: CloneFlowPage(controller: controller),
           ),
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('clone-consent')));
+        final consent = find.byKey(const Key('clone-consent'));
+        await tester.ensureVisible(consent);
+        await tester.pumpAndSettle();
+        await tester.tap(consent);
         await tester.pumpAndSettle();
         await press(tester, '开始认证');
         expect(find.text('已认证身份证：000***********0005'), findsOneWidget);

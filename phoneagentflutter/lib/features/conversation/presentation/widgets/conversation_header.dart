@@ -10,6 +10,7 @@ class ConversationHeader extends StatelessWidget {
     required this.onClose,
     required this.status,
     this.showDetails = true,
+    this.showActions = true,
     this.progress = ConversationProgress.instruction,
     this.waveMode = NativeConversationWaveMode.standby,
     this.aiSpeechEnabled = true,
@@ -19,6 +20,7 @@ class ConversationHeader extends StatelessWidget {
   final VoidCallback onClose;
   final String status;
   final bool showDetails;
+  final bool showActions;
   final ConversationProgress progress;
   final NativeConversationWaveMode waveMode;
   final bool aiSpeechEnabled;
@@ -77,7 +79,7 @@ class ConversationHeader extends StatelessWidget {
                 ],
               ),
             ),
-            NativeConversationClose(onClose: onClose),
+            if (showActions) NativeConversationClose(onClose: onClose),
           ],
         ),
       ),
@@ -88,6 +90,7 @@ class ConversationHeader extends StatelessWidget {
           waveMode: waveMode,
           aiSpeechEnabled: aiSpeechEnabled,
           onToggleSpeech: onToggleSpeech,
+          showSpeechControl: showActions,
           onStatusTap: onStatusTap,
         ),
     ],
@@ -101,6 +104,7 @@ class ConversationHeaderDetails extends StatelessWidget {
     super.key,
     required this.status,
     this.horizontalPadding = 18,
+    this.showSpeechControl = true,
     this.progress = ConversationProgress.instruction,
     this.waveMode = NativeConversationWaveMode.standby,
     this.aiSpeechEnabled = true,
@@ -109,6 +113,7 @@ class ConversationHeaderDetails extends StatelessWidget {
   });
   final String status;
   final double horizontalPadding;
+  final bool showSpeechControl;
   final ConversationProgress progress;
   final NativeConversationWaveMode waveMode;
   final bool aiSpeechEnabled;
@@ -140,39 +145,40 @@ class ConversationHeaderDetails extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: Semantics(
-              label: aiSpeechEnabled ? '关闭 AI 发声' : '开启 AI 发声',
-              button: true,
-              enabled: onToggleSpeech != null,
-              onTap: onToggleSpeech,
-              excludeSemantics: true,
-              child: IconButton(
-                style: IconButton.styleFrom(
-                  minimumSize: const Size(44, 44),
-                  maximumSize: const Size(44, 44),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                key: const ValueKey('conversation-speech-toggle'),
-                onPressed: onToggleSpeech,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(
-                  width: 44,
-                  height: 44,
-                ),
-                icon: Icon(
-                  aiSpeechEnabled
-                      ? Icons.volume_up_rounded
-                      : Icons.volume_off_rounded,
-                  size: 22,
-                  color: aiSpeechEnabled
-                      ? const Color(0xFF0A84FF)
-                      : const Color(0xFF7A8492),
+          if (showSpeechControl)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Semantics(
+                label: aiSpeechEnabled ? '关闭 AI 发声' : '开启 AI 发声',
+                button: true,
+                enabled: onToggleSpeech != null,
+                onTap: onToggleSpeech,
+                excludeSemantics: true,
+                child: IconButton(
+                  style: IconButton.styleFrom(
+                    minimumSize: const Size(44, 44),
+                    maximumSize: const Size(44, 44),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  key: const ValueKey('conversation-speech-toggle'),
+                  onPressed: onToggleSpeech,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints.tightFor(
+                    width: 44,
+                    height: 44,
+                  ),
+                  icon: Icon(
+                    aiSpeechEnabled
+                        ? Icons.volume_up_rounded
+                        : Icons.volume_off_rounded,
+                    size: 22,
+                    color: aiSpeechEnabled
+                        ? const Color(0xFF0A84FF)
+                        : const Color(0xFF7A8492),
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     ),

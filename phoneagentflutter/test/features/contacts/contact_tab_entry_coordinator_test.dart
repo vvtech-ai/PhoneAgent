@@ -30,6 +30,14 @@ class _Port implements ContactAuthorizationPort {
 }
 
 void main() {
+  test('iOS first permission requests directly without App consent', () async {
+    final h = _Harness(true)..accept = false;
+    await h.c.select();
+    expect(h.dialogs, isEmpty);
+    expect(h.port.requests, 1);
+    expect(h.enters, 1);
+  });
+
   for (final ios in [false, true]) {
     test('$ios granted or limited enters without consent', () async {
       for (final access in [ContactAccess.authorized, ContactAccess.limited]) {
@@ -40,9 +48,15 @@ void main() {
         expect(h.port.requests, 0);
       }
     });
-    test('$ios cancellation and first authorization', () async {
+    test('$ios platform consent and first authorization', () async {
       final h = _Harness(ios)..accept = false;
       await h.c.select();
+      if (ios) {
+        expect(h.enters, 1);
+        expect(h.port.requests, 1);
+        expect(h.dialogs, isEmpty);
+        return;
+      }
       expect(h.enters, 0);
       expect(h.port.requests, 0);
       expect(h.notices, ['需要通讯录权限才能使用此功能']);

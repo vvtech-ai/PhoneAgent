@@ -11,7 +11,7 @@ class _FailingPublishedStore extends SnapshotStore {
   _FailingPublishedStore() : super(cached: publishedHome());
   @override
   Future<void> write(String key, String value) {
-    if (key == 'published') throw StateError('synthetic disk failure');
+    if (key == 'published-v2') throw StateError('synthetic disk failure');
     return super.write(key, value);
   }
 }
@@ -141,7 +141,7 @@ void main() {
     network.complete(publishedHome(version: 'live-without-disk'));
     await repo.refreshPublished();
     expect(home.state.config.version, 'live-without-disk');
-    expect(store.data['published'], isNot(contains('live-without-disk')));
+    expect(store.data['published-v2'], isNot(contains('live-without-disk')));
     expect(repo.loadFailed, false);
   });
 
@@ -183,6 +183,6 @@ void main() {
     repo.close();
     network.complete(publishedHome(version: 'old-account-late'));
     await pending;
-    expect(store.data['published'], isNot(contains('old-account-late')));
+    expect(store.data['published-v2'], isNot(contains('old-account-late')));
   });
 }

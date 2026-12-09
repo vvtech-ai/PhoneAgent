@@ -70,3 +70,23 @@ app.*.map.json
 
 # Local build deliveries
 /deliveries/
+
+# Standalone distribution exclusions
+*.apk
+*.ipa
+*.aab
+*.p8
+*.pem
+*.key
+*.pfx
+*.mobileprovision
+**/signing.properties
+**/device-defines.json
+**/ios-device-defines.json
+/config/*.local.*
+/android/app/libs/
+/ios/IdentityCaptureSDK/Vendor/
+/ios/TrustedCallerSDK/Vendor/
+/ios/TrustedCallerSDK/Resources/
+/ios/Flutter/Local.xcconfig
+!/config/*.example.json

@@ -2,10 +2,10 @@ Pod::Spec.new do |s|
   s.name = 'PhoneAgentCrashDiagnostics'
   s.version = '1.0.0'
   s.summary = 'Private, account-scoped native crash evidence for existing diagnostics.'
-  s.homepage = 'https://gitlab.vvtech.tech/worldcall/phoneagentflutter'
+  s.homepage = 'https://example.invalid/phoneagentflutter'
   s.license = { :type => 'Proprietary' }
-  s.author = { 'VVTech' => 'https://gitlab.vvtech.tech' }
-  s.source = { :git => 'https://gitlab.vvtech.tech/worldcall/phoneagentflutter.git' }
+  s.author = { 'VVTech' => 'https://gitlab.example.invalid' }
+  s.source = { :git => 'https://example.invalid/phoneagentflutter.git' }
   s.platform = :ios, '16.1'
   s.static_framework = true
   s.source_files = 'Classes/*.{h,m}'

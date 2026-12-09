@@ -10,7 +10,12 @@ import 'clone_error_mapping.dart';
 import 'clone_verification_error_mapping.dart';
 
 class ApiCloneVerificationRepository implements CloneVerificationRepository {
-  const ApiCloneVerificationRepository(this.api, {required this.modelId});
+  const ApiCloneVerificationRepository(
+    this.api, {
+    required this.modelId,
+    this.professionalTrainingId,
+  });
+  final String? professionalTrainingId;
   final String modelId;
   final AccountApi api;
   static const _root = 'api/account/settings/voice-clone/verification';
@@ -51,6 +56,8 @@ class ApiCloneVerificationRepository implements CloneVerificationRepository {
           method: 'POST',
           body: {
             'modelId': model,
+            if (professionalTrainingId != null)
+              'professionalTrainingId': professionalTrainingId,
             'consentVersion': consentVersion,
             'realName': name,
             'certType': 'IDENTITY_CARD',
@@ -104,9 +111,8 @@ class ApiCloneVerificationRepository implements CloneVerificationRepository {
         observation.sdkElapsedMs < 0 ||
         observation.sdkElapsedMs > 3600000 ||
         (observation.sdkSubCode != null &&
-            !RegExp(
-              r'^[ZA]\d{4}(?:_\d+)?$',
-            ).hasMatch(observation.sdkSubCode!))) {
+            !RegExp(r'^[ZA]\d{4}(?:_\d+)?$')
+                .hasMatch(observation.sdkSubCode!))) {
       throw ApiFailure.invalidResponse;
     }
     final data = AccountApi.object(

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
-import '../../../../core/network/account_session.dart';
+import '../../../core/network/account_session.dart';
 
 /// Presigned object storage transport. Never shares account interceptors.
 class OcrObjectUploader {

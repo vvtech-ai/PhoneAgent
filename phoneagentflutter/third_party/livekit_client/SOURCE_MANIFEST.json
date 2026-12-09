@@ -1,0 +1,601 @@
+{
+  "package": "livekit_client",
+  "version": "2.4.6",
+  "archive": "https://pub.dev/api/archives/livekit_client-2.4.6.tar.gz",
+  "archiveSha256": "54ef0bfd703be4a8a8ea7aa83bf1eb397788704047c0a32d58739003ec38d6c3",
+  "patchedFile": "lib/src/participant/local.dart",
+  "files": {
+    "CHANGELOG.md": {
+      "sourceSha256": "5c27bd88efffd59c70f6b5c1e0e7abda8f3278ab9639aaaa868dccc9b683ffe4",
+      "sha256": "5c27bd88efffd59c70f6b5c1e0e7abda8f3278ab9639aaaa868dccc9b683ffe4"
+    },
+    "LICENSE": {
+      "sourceSha256": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b",
+      "sha256": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b"
+    },
+    "NOTICE": {
+      "sourceSha256": "9d71abc49d4b44a405fc8ce29fc9e4a54dee534253f722b0eaaf9f579b10e156",
+      "sha256": "9d71abc49d4b44a405fc8ce29fc9e4a54dee534253f722b0eaaf9f579b10e156"
+    },
+    "README.md": {
+      "sourceSha256": "26724399fa3f6159e40a25d0321e3f6a7de10d8317bac90d76c3d9c524424803",
+      "sha256": "26724399fa3f6159e40a25d0321e3f6a7de10d8317bac90d76c3d9c524424803"
+    },
+    "analysis_options.yaml": {
+      "sourceSha256": "50bbba852ab8eedc9022707c4d3028e76c0e6851f23fc6c76036970d64f0fe41",
+      "sha256": "50bbba852ab8eedc9022707c4d3028e76c0e6851f23fc6c76036970d64f0fe41"
+    },
+    "android/build.gradle": {
+      "sourceSha256": "57505aa139d19b195778a8e3bb28c84d9d45563f0d23622753e1ddfe37d8e08a",
+      "sha256": "57505aa139d19b195778a8e3bb28c84d9d45563f0d23622753e1ddfe37d8e08a"
+    },
+    "android/gradle.properties": {
+      "sourceSha256": "b1e114bf6dc9c036895d0909014ffc9f6e8fe30cce98c109786f49bb3d29bcf4",
+      "sha256": "b1e114bf6dc9c036895d0909014ffc9f6e8fe30cce98c109786f49bb3d29bcf4"
+    },
+    "android/gradle/wrapper/gradle-wrapper.properties": {
+      "sourceSha256": "2a08d34d653a8a7a7c870c2f6afd0ce6b1419649902d2bb4de0603160f1f1ca9",
+      "sha256": "2a08d34d653a8a7a7c870c2f6afd0ce6b1419649902d2bb4de0603160f1f1ca9"
+    },
+    "android/settings.gradle": {
+      "sourceSha256": "0200e2431f97cfc02a9a9ba469fe6a322a57d2aefe960e6a3353f59e432d7b5a",
+      "sha256": "0200e2431f97cfc02a9a9ba469fe6a322a57d2aefe960e6a3353f59e432d7b5a"
+    },
+    "android/src/main/AndroidManifest.xml": {
+      "sourceSha256": "3959ce0c1cf543df66bf310ca9ac1967d8b22b3fcae13a403d5c51a86e233692",
+      "sha256": "3959ce0c1cf543df66bf310ca9ac1967d8b22b3fcae13a403d5c51a86e233692"
+    },
+    "android/src/main/kotlin/io/livekit/plugin/FFTAudioAnalyzer.kt": {
+      "sourceSha256": "49c31286291e52d1bc3fbcf89df7138dbdadbf8f8d536844bbf0913455f231c7",
+      "sha256": "49c31286291e52d1bc3fbcf89df7138dbdadbf8f8d536844bbf0913455f231c7"
+    },
+    "android/src/main/kotlin/io/livekit/plugin/LKAudioTrack.kt": {
+      "sourceSha256": "f36215a1dcd95308cd2454b513a325b7e16fa844cffea591a07ad41a3e2b1ddf",
+      "sha256": "f36215a1dcd95308cd2454b513a325b7e16fa844cffea591a07ad41a3e2b1ddf"
+    },
+    "android/src/main/kotlin/io/livekit/plugin/LKLocalAudioTrack.kt": {
+      "sourceSha256": "ffe761fee3636467eddd9b4755037cec48b3371378b671557db38dc28ad598a4",
+      "sha256": "ffe761fee3636467eddd9b4755037cec48b3371378b671557db38dc28ad598a4"
+    },
+    "android/src/main/kotlin/io/livekit/plugin/LKRemoteAudioTrack.kt": {
+      "sourceSha256": "d43430cc0c588bb58f24eab785dc78737eb635a39b613c7773aea8dece5ab5a4",
+      "sha256": "d43430cc0c588bb58f24eab785dc78737eb635a39b613c7773aea8dece5ab5a4"
+    },
+    "android/src/main/kotlin/io/livekit/plugin/LiveKitPlugin.kt": {
+      "sourceSha256": "66edfa2d0600f80f84a9f97bebc091a814197c867d5540a6fba0c9f17f4bd46a",
+      "sha256": "66edfa2d0600f80f84a9f97bebc091a814197c867d5540a6fba0c9f17f4bd46a"
+    },
+    "android/src/main/kotlin/io/livekit/plugin/Visualizer.kt": {
+      "sourceSha256": "44ad7b9ba3d2465afecfe14001efbd1b65a162aadb951227d565a958fbfd0aea",
+      "sha256": "44ad7b9ba3d2465afecfe14001efbd1b65a162aadb951227d565a958fbfd0aea"
+    },
+    "dartdoc_options.yaml": {
+      "sourceSha256": "e1dd878c0c0bdfcd9123bf37f7a7c6d20ec9da23818b33a90f8c34fcb19d37a2",
+      "sha256": "e1dd878c0c0bdfcd9123bf37f7a7c6d20ec9da23818b33a90f8c34fcb19d37a2"
+    },
+    "ios/Classes/AVAudioPCMBuffer.swift": {
+      "sourceSha256": "63cafe56cd37bf7b2867309f35dbf9ff5a26e7768ad9badda4e9746a305bdf12",
+      "sha256": "63cafe56cd37bf7b2867309f35dbf9ff5a26e7768ad9badda4e9746a305bdf12"
+    },
+    "ios/Classes/AudioProcessing.swift": {
+      "sourceSha256": "dba041ce884c9ac89b8ebeff56bcea932aa18112c3df0ff3a40451d63d35084d",
+      "sha256": "dba041ce884c9ac89b8ebeff56bcea932aa18112c3df0ff3a40451d63d35084d"
+    },
+    "ios/Classes/AudioTrack.swift": {
+      "sourceSha256": "574f1377b40c2b90dedd3ed5a14514f2ef7b44fe59d894b066093d75ee44d01f",
+      "sha256": "574f1377b40c2b90dedd3ed5a14514f2ef7b44fe59d894b066093d75ee44d01f"
+    },
+    "ios/Classes/BroadcastBundleInfo.swift": {
+      "sourceSha256": "203841d85a9c3cb2b3d4ed6f88ea1869283f57e962fe27e46195dfc5c5f4837c",
+      "sha256": "203841d85a9c3cb2b3d4ed6f88ea1869283f57e962fe27e46195dfc5c5f4837c"
+    },
+    "ios/Classes/BroadcastManager.swift": {
+      "sourceSha256": "7de1af34f360cb5d27f58954ce4a21217dcb012a10362dc48b0e55da0336d210",
+      "sha256": "7de1af34f360cb5d27f58954ce4a21217dcb012a10362dc48b0e55da0336d210"
+    },
+    "ios/Classes/BundleInfo.swift": {
+      "sourceSha256": "d4e1b6b522a95c7676dba380eb72eaba2de0b71f19c87ab0ec44682231d42f24",
+      "sha256": "d4e1b6b522a95c7676dba380eb72eaba2de0b71f19c87ab0ec44682231d42f24"
+    },
+    "ios/Classes/DarwinNotificationCenter.swift": {
+      "sourceSha256": "b1ff6a84d3999577f3a8b360f73f82ea55138be85c0e7cecbb55a80de8536f02",
+      "sha256": "b1ff6a84d3999577f3a8b360f73f82ea55138be85c0e7cecbb55a80de8536f02"
+    },
+    "ios/Classes/FFTProcessor.swift": {
+      "sourceSha256": "66b4cb98c1e48b1d359ba82761f8c7aaf4a832ee7d261098890d61ecc0b0d0a2",
+      "sha256": "66b4cb98c1e48b1d359ba82761f8c7aaf4a832ee7d261098890d61ecc0b0d0a2"
+    },
+    "ios/Classes/LiveKitPlugin.swift": {
+      "sourceSha256": "9c001bc431a4dfe301c8d5a50a87f1f70c825e4ca94ef38c2fa041ce8e04bb45",
+      "sha256": "9c001bc431a4dfe301c8d5a50a87f1f70c825e4ca94ef38c2fa041ce8e04bb45"
+    },
+    "ios/Classes/LocalAudioTrack.swift": {
+      "sourceSha256": "e63cebdb10a04bd7592247f752cf16f3368161bfe6aa711630e1a2575698088f",
+      "sha256": "e63cebdb10a04bd7592247f752cf16f3368161bfe6aa711630e1a2575698088f"
+    },
+    "ios/Classes/RemoteAudioTrack.swift": {
+      "sourceSha256": "56fad0a80cbfbd089fba8dcd947fff8d1e5be689329715e9451bee089db280af",
+      "sha256": "56fad0a80cbfbd089fba8dcd947fff8d1e5be689329715e9451bee089db280af"
+    },
+    "ios/Classes/RingBuffer.swift": {
+      "sourceSha256": "215533182001b59653773ce1ca9d4f34e4de2831598eedfce048f43173b5fe51",
+      "sha256": "215533182001b59653773ce1ca9d4f34e4de2831598eedfce048f43173b5fe51"
+    },
+    "ios/Classes/Track.swift": {
+      "sourceSha256": "3e7375e89ec62ea4ff647b7b29249a6885ace644c283969a1a170bc2b89a768c",
+      "sha256": "3e7375e89ec62ea4ff647b7b29249a6885ace644c283969a1a170bc2b89a768c"
+    },
+    "ios/Classes/Visualizer.swift": {
+      "sourceSha256": "092a24aa1ba91513dd5c83385a8dd82200022f9b4b66ad54ff6ca5a1b26c46cd",
+      "sha256": "092a24aa1ba91513dd5c83385a8dd82200022f9b4b66ad54ff6ca5a1b26c46cd"
+    },
+    "ios/livekit_client.podspec": {
+      "sourceSha256": "43fbc04283df88ef1c1b91e6acb9d99a3c57af33cf67393abb3d07bedf116bec",
+      "sha256": "43fbc04283df88ef1c1b91e6acb9d99a3c57af33cf67393abb3d07bedf116bec"
+    },
+    "lib/livekit_client.dart": {
+      "sourceSha256": "ae63f57b053a40175eac1088593025018e497287ce8e668c2b0a7bc0430fe43e",
+      "sha256": "ae63f57b053a40175eac1088593025018e497287ce8e668c2b0a7bc0430fe43e"
+    },
+    "lib/livekit_client_web.dart": {
+      "sourceSha256": "147f8b8632ee792f0e3c0a4e17cf18e05a2d280d9433fb76bb8e02deabd9d300",
+      "sha256": "147f8b8632ee792f0e3c0a4e17cf18e05a2d280d9433fb76bb8e02deabd9d300"
+    },
+    "lib/src/constants.dart": {
+      "sourceSha256": "befb93a70ecb8a26f63529ebb7b46dba8539161e42fb7a8e66bc53f9d9911ced",
+      "sha256": "befb93a70ecb8a26f63529ebb7b46dba8539161e42fb7a8e66bc53f9d9911ced"
+    },
+    "lib/src/core/engine.dart": {
+      "sourceSha256": "c60629e3f3793d7d9ec9a5c7306cb3365d01c26d31a2954bb29ad5dd4f122c9a",
+      "sha256": "c60629e3f3793d7d9ec9a5c7306cb3365d01c26d31a2954bb29ad5dd4f122c9a"
+    },
+    "lib/src/core/room.dart": {
+      "sourceSha256": "a048be74e955838142fd8c9fa732dcf1041d9b258611e82db4dfe9933b7afc70",
+      "sha256": "a048be74e955838142fd8c9fa732dcf1041d9b258611e82db4dfe9933b7afc70"
+    },
+    "lib/src/core/signal_client.dart": {
+      "sourceSha256": "b730df5d1e9a3ab98774983a46a247b2edd048384abfb4dd03f5343d2934c4c0",
+      "sha256": "b730df5d1e9a3ab98774983a46a247b2edd048384abfb4dd03f5343d2934c4c0"
+    },
+    "lib/src/core/transport.dart": {
+      "sourceSha256": "eab9fac46912ed31c7418b163a83be5d0883a018eb61335fc477a8fd48363dda",
+      "sha256": "eab9fac46912ed31c7418b163a83be5d0883a018eb61335fc477a8fd48363dda"
+    },
+    "lib/src/data_stream/stream_reader.dart": {
+      "sourceSha256": "495344f7b1240934f1b1ccf4d4d861989b752178ba7297baba0cc3290d8c76f3",
+      "sha256": "495344f7b1240934f1b1ccf4d4d861989b752178ba7297baba0cc3290d8c76f3"
+    },
+    "lib/src/data_stream/stream_writer.dart": {
+      "sourceSha256": "f747eda63f069c3d8c7f93ffc19c88a262644d35049fc8c4fc862d3c9fdbf00c",
+      "sha256": "f747eda63f069c3d8c7f93ffc19c88a262644d35049fc8c4fc862d3c9fdbf00c"
+    },
+    "lib/src/e2ee/e2ee_manager.dart": {
+      "sourceSha256": "2cc61a5a5a244c69872bab48c218a0af2bc85b64b8bee67c5ec4c34dd41335fc",
+      "sha256": "2cc61a5a5a244c69872bab48c218a0af2bc85b64b8bee67c5ec4c34dd41335fc"
+    },
+    "lib/src/e2ee/events.dart": {
+      "sourceSha256": "5a5b8838e9f10687d8b157476a12307790be5cc51b366e6534a5f9b5b07c030f",
+      "sha256": "5a5b8838e9f10687d8b157476a12307790be5cc51b366e6534a5f9b5b07c030f"
+    },
+    "lib/src/e2ee/key_provider.dart": {
+      "sourceSha256": "710274f40bb9dc955ed157784f465684a6912ffc400c12014a7fd3bd822b281e",
+      "sha256": "710274f40bb9dc955ed157784f465684a6912ffc400c12014a7fd3bd822b281e"
+    },
+    "lib/src/e2ee/options.dart": {
+      "sourceSha256": "d8f86c53886c721ba7dfb92508350e5a679f4d51a74c9c2bbc995a67dc9a8508",
+      "sha256": "d8f86c53886c721ba7dfb92508350e5a679f4d51a74c9c2bbc995a67dc9a8508"
+    },
+    "lib/src/events.dart": {
+      "sourceSha256": "1dbc4c1c97d17c3aae594a4825c79ac6c7dad98ec76e1d02ca9a123c8cbf9273",
+      "sha256": "1dbc4c1c97d17c3aae594a4825c79ac6c7dad98ec76e1d02ca9a123c8cbf9273"
+    },
+    "lib/src/exceptions.dart": {
+      "sourceSha256": "e3898564795708438456ce1977d24edb9b14556d687d45b50249385962147d0a",
+      "sha256": "e3898564795708438456ce1977d24edb9b14556d687d45b50249385962147d0a"
+    },
+    "lib/src/extensions.dart": {
+      "sourceSha256": "7c9cff56ad3beaddb64059c876129b36075971f028ed09cdafe6e718e0eb420b",
+      "sha256": "7c9cff56ad3beaddb64059c876129b36075971f028ed09cdafe6e718e0eb420b"
+    },
+    "lib/src/hardware/hardware.dart": {
+      "sourceSha256": "40a0f2e1243e07f4a6d39d7ea6aa63614236d9c9c34f59f2db0a71d3aa9e9b39",
+      "sha256": "40a0f2e1243e07f4a6d39d7ea6aa63614236d9c9c34f59f2db0a71d3aa9e9b39"
+    },
+    "lib/src/internal/events.dart": {
+      "sourceSha256": "9280e67244a31da2b76cd494847e50aa9638ec80121922afe87504a7ec56ad7c",
+      "sha256": "9280e67244a31da2b76cd494847e50aa9638ec80121922afe87504a7ec56ad7c"
+    },
+    "lib/src/internal/types.dart": {
+      "sourceSha256": "14bf6333f911d3553a3e5ae30b059a8a0ea9a791851ae80021da67893253a9a2",
+      "sha256": "14bf6333f911d3553a3e5ae30b059a8a0ea9a791851ae80021da67893253a9a2"
+    },
+    "lib/src/livekit.dart": {
+      "sourceSha256": "b0e9cbc3834b6a5637ce634359790232366efe22111ef26e3dfac46c00580fe0",
+      "sha256": "b0e9cbc3834b6a5637ce634359790232366efe22111ef26e3dfac46c00580fe0"
+    },
+    "lib/src/logger.dart": {
+      "sourceSha256": "b835dfbe8770fffc6690eb679f379120446d107b134a988d0e0ac270a74a5c78",
+      "sha256": "b835dfbe8770fffc6690eb679f379120446d107b134a988d0e0ac270a74a5c78"
+    },
+    "lib/src/managers/broadcast_manager.dart": {
+      "sourceSha256": "2f2c672915d90d13174890c019b7b02e371c5c9f14f3206929dd2c9618ccb1ee",
+      "sha256": "2f2c672915d90d13174890c019b7b02e371c5c9f14f3206929dd2c9618ccb1ee"
+    },
+    "lib/src/managers/event.dart": {
+      "sourceSha256": "960237ab1aeac78733c838b2e48349a97aff56c958de8ce6e9951826ea8e2961",
+      "sha256": "960237ab1aeac78733c838b2e48349a97aff56c958de8ce6e9951826ea8e2961"
+    },
+    "lib/src/options.dart": {
+      "sourceSha256": "65ef38519dc78f892cde97969c476f14ff2fb6c09c32f021a680b5209187455f",
+      "sha256": "65ef38519dc78f892cde97969c476f14ff2fb6c09c32f021a680b5209187455f"
+    },
+    "lib/src/participant/local.dart": {
+      "sourceSha256": "290d35e9aaff25ffa92f718c418f2a794540d536c88d90038f2922c22c662d31",
+      "sha256": "b36ff85279c68c073fd15eeefffe963b04487b47503130d20360b40335cd5657"
+    },
+    "lib/src/participant/participant.dart": {
+      "sourceSha256": "91c03a3d001e8e856b979e0cc6e3086e8c33ed2176c3b3dbe5a36d31de589843",
+      "sha256": "91c03a3d001e8e856b979e0cc6e3086e8c33ed2176c3b3dbe5a36d31de589843"
+    },
+    "lib/src/participant/remote.dart": {
+      "sourceSha256": "ff3006815dd003355cec43dbeac80257bdfc069456111e95a4e20eeeb52740c8",
+      "sha256": "ff3006815dd003355cec43dbeac80257bdfc069456111e95a4e20eeeb52740c8"
+    },
+    "lib/src/proto/google/protobuf/timestamp.pb.dart": {
+      "sourceSha256": "07fb972a973ec3ed2ab1aebe99bf5c6af7608524da21b47525b5ea914743db41",
+      "sha256": "07fb972a973ec3ed2ab1aebe99bf5c6af7608524da21b47525b5ea914743db41"
+    },
+    "lib/src/proto/livekit_metrics.pb.dart": {
+      "sourceSha256": "8331fe78be7e14246399f0270e268eab3030b784584f0707f0b242f45952dcb8",
+      "sha256": "8331fe78be7e14246399f0270e268eab3030b784584f0707f0b242f45952dcb8"
+    },
+    "lib/src/proto/livekit_metrics.pbenum.dart": {
+      "sourceSha256": "b1776fbe5848b61307c403976ad85cf380ed1b75bdfd3e9d40dc3d4f26ac54e4",
+      "sha256": "b1776fbe5848b61307c403976ad85cf380ed1b75bdfd3e9d40dc3d4f26ac54e4"
+    },
+    "lib/src/proto/livekit_metrics.pbjson.dart": {
+      "sourceSha256": "8235312679d4bcef71684cc02678a6a4b0438a4e80ba87762095f3c2f33db0fb",
+      "sha256": "8235312679d4bcef71684cc02678a6a4b0438a4e80ba87762095f3c2f33db0fb"
+    },
+    "lib/src/proto/livekit_metrics.pbserver.dart": {
+      "sourceSha256": "98f35d2c2038e01e5dcf5874e3198ef90f427bf3dab4617a8ac4876dcc02650c",
+      "sha256": "98f35d2c2038e01e5dcf5874e3198ef90f427bf3dab4617a8ac4876dcc02650c"
+    },
+    "lib/src/proto/livekit_models.pb.dart": {
+      "sourceSha256": "53f7684741c0e2e30c5cc19a35e66199ee4c4b79416e282a051204a80e388108",
+      "sha256": "53f7684741c0e2e30c5cc19a35e66199ee4c4b79416e282a051204a80e388108"
+    },
+    "lib/src/proto/livekit_models.pbenum.dart": {
+      "sourceSha256": "6db0e85434770512e1445bdec4de33bf72cf2b1ae0f2f8fb31abfc24f622ac3f",
+      "sha256": "6db0e85434770512e1445bdec4de33bf72cf2b1ae0f2f8fb31abfc24f622ac3f"
+    },
+    "lib/src/proto/livekit_models.pbjson.dart": {
+      "sourceSha256": "e45ad71e37c27e0b85d138a2b919eb101d37f5e08369a3fe5bae2d61055eaead",
+      "sha256": "e45ad71e37c27e0b85d138a2b919eb101d37f5e08369a3fe5bae2d61055eaead"
+    },
+    "lib/src/proto/livekit_models.pbserver.dart": {
+      "sourceSha256": "a0c5ac5bbc5604c2017cc57789eae7f15d3a47f8739e534ba0c545acf78d70d2",
+      "sha256": "a0c5ac5bbc5604c2017cc57789eae7f15d3a47f8739e534ba0c545acf78d70d2"
+    },
+    "lib/src/proto/livekit_rtc.pb.dart": {
+      "sourceSha256": "e0a7faf15926538ec0d519a5c2624a90a61d130856a6999febb259dc9bd18de2",
+      "sha256": "e0a7faf15926538ec0d519a5c2624a90a61d130856a6999febb259dc9bd18de2"
+    },
+    "lib/src/proto/livekit_rtc.pbenum.dart": {
+      "sourceSha256": "59f39088d5742af9455cb08dbb689180cf19a56a150cf5d2c5cb98707a4f71a3",
+      "sha256": "59f39088d5742af9455cb08dbb689180cf19a56a150cf5d2c5cb98707a4f71a3"
+    },
+    "lib/src/proto/livekit_rtc.pbjson.dart": {
+      "sourceSha256": "689caad447d8940284c7bac774b979d8411f078795f5deeb93dd103d3f7b103e",
+      "sha256": "689caad447d8940284c7bac774b979d8411f078795f5deeb93dd103d3f7b103e"
+    },
+    "lib/src/proto/livekit_rtc.pbserver.dart": {
+      "sourceSha256": "0dfb2508ed8f2feb6bf6b20cb767e389fc822a5a9863afde2aebf12478ef609e",
+      "sha256": "0dfb2508ed8f2feb6bf6b20cb767e389fc822a5a9863afde2aebf12478ef609e"
+    },
+    "lib/src/publication/local.dart": {
+      "sourceSha256": "89e65b17ec7d939553bef15dc88a28949067662ca0fc5af072057686d6e4a502",
+      "sha256": "89e65b17ec7d939553bef15dc88a28949067662ca0fc5af072057686d6e4a502"
+    },
+    "lib/src/publication/remote.dart": {
+      "sourceSha256": "a2cbcf496fc6d3830e3a32a162ccba22865fd74f0367cfc788e2603709bb4d3a",
+      "sha256": "a2cbcf496fc6d3830e3a32a162ccba22865fd74f0367cfc788e2603709bb4d3a"
+    },
+    "lib/src/publication/track_publication.dart": {
+      "sourceSha256": "b92fb794d1c84aee9b76ef3058c293bc635fc892de9fb594f90a719beaa74a88",
+      "sha256": "b92fb794d1c84aee9b76ef3058c293bc635fc892de9fb594f90a719beaa74a88"
+    },
+    "lib/src/stats/audio_source_stats.dart": {
+      "sourceSha256": "e2e5a040c9db659c3cb07fe0e6ae2554dd415adfe28f1c78b361a39fb221d6c3",
+      "sha256": "e2e5a040c9db659c3cb07fe0e6ae2554dd415adfe28f1c78b361a39fb221d6c3"
+    },
+    "lib/src/stats/stats.dart": {
+      "sourceSha256": "304840b0cf0f3482160c1b80823c3041ccd2f5d3dd8a15cc126df1892a9794f0",
+      "sha256": "304840b0cf0f3482160c1b80823c3041ccd2f5d3dd8a15cc126df1892a9794f0"
+    },
+    "lib/src/support/disposable.dart": {
+      "sourceSha256": "9c14591acb4b905938cb228c5595a169f700d21cc77862a279eb0e15d37d687b",
+      "sha256": "9c14591acb4b905938cb228c5595a169f700d21cc77862a279eb0e15d37d687b"
+    },
+    "lib/src/support/native.dart": {
+      "sourceSha256": "d3416b8db35aa01752e3eacd6f21e82c5131c2b3c5c607f8792690e7c548a8d7",
+      "sha256": "d3416b8db35aa01752e3eacd6f21e82c5131c2b3c5c607f8792690e7c548a8d7"
+    },
+    "lib/src/support/native_audio.dart": {
+      "sourceSha256": "24c175e8191cc83c19583c5209b9c22c1362b19f1f0e3981a9535a29508ee332",
+      "sha256": "24c175e8191cc83c19583c5209b9c22c1362b19f1f0e3981a9535a29508ee332"
+    },
+    "lib/src/support/platform.dart": {
+      "sourceSha256": "625455c21750f2feb8c4c0c7dcd293da6d3529279847bd8142e5fac31b351fce",
+      "sha256": "625455c21750f2feb8c4c0c7dcd293da6d3529279847bd8142e5fac31b351fce"
+    },
+    "lib/src/support/platform/io.dart": {
+      "sourceSha256": "380384aee90bbaa58887412f8e0656b87e3208328fc0dae0072816d87ea0a193",
+      "sha256": "380384aee90bbaa58887412f8e0656b87e3208328fc0dae0072816d87ea0a193"
+    },
+    "lib/src/support/platform/web.dart": {
+      "sourceSha256": "44c07a179e38b6424f534aebb3557cece58d38b3fead413aa2651ea90266295a",
+      "sha256": "44c07a179e38b6424f534aebb3557cece58d38b3fead413aa2651ea90266295a"
+    },
+    "lib/src/support/region_url_provider.dart": {
+      "sourceSha256": "bbecf195e9b38e00708752270edda89c6388ed58d793bbd47596fdb6db9b932c",
+      "sha256": "bbecf195e9b38e00708752270edda89c6388ed58d793bbd47596fdb6db9b932c"
+    },
+    "lib/src/support/websocket.dart": {
+      "sourceSha256": "34c119a33c40f770da0c05bfdc6f3dbc7ee6e140665745d4f9df8e9bc22a46e3",
+      "sha256": "34c119a33c40f770da0c05bfdc6f3dbc7ee6e140665745d4f9df8e9bc22a46e3"
+    },
+    "lib/src/support/websocket/io.dart": {
+      "sourceSha256": "aa2d5511ed882cf2c195451a16403be43e6b182c8aa1a12858a5f6a0d790bdf6",
+      "sha256": "aa2d5511ed882cf2c195451a16403be43e6b182c8aa1a12858a5f6a0d790bdf6"
+    },
+    "lib/src/support/websocket/web.dart": {
+      "sourceSha256": "6f06ec77770c09b7665dbf81e9b23cd6c92c4e0e8f239d6b71e5cf817217aa36",
+      "sha256": "6f06ec77770c09b7665dbf81e9b23cd6c92c4e0e8f239d6b71e5cf817217aa36"
+    },
+    "lib/src/track/audio_management.dart": {
+      "sourceSha256": "660fd944288a9985d66dbf71d965428787657b9e6a83bd4443b3b04c5dfacb67",
+      "sha256": "660fd944288a9985d66dbf71d965428787657b9e6a83bd4443b3b04c5dfacb67"
+    },
+    "lib/src/track/audio_visualizer.dart": {
+      "sourceSha256": "2cfec79e5450be7c401f98ac015a4b448675a96d1da80560f2a933fd9abac51a",
+      "sha256": "2cfec79e5450be7c401f98ac015a4b448675a96d1da80560f2a933fd9abac51a"
+    },
+    "lib/src/track/audio_visualizer_native.dart": {
+      "sourceSha256": "fa7640fc044e5134d75338edc2f8394ee158dc9409c8f9b7930502b2ec25ab24",
+      "sha256": "fa7640fc044e5134d75338edc2f8394ee158dc9409c8f9b7930502b2ec25ab24"
+    },
+    "lib/src/track/audio_visualizer_web.dart": {
+      "sourceSha256": "498934b94e3cf0e466d8702cc2bf0a579a822d5605c9eeb048c5acac81a8be9a",
+      "sha256": "498934b94e3cf0e466d8702cc2bf0a579a822d5605c9eeb048c5acac81a8be9a"
+    },
+    "lib/src/track/local/audio.dart": {
+      "sourceSha256": "12cd587c82ae8897e9a4cd8fcf4bf0d43d81efc9f0f1c0649ee28c1a94b245e5",
+      "sha256": "12cd587c82ae8897e9a4cd8fcf4bf0d43d81efc9f0f1c0649ee28c1a94b245e5"
+    },
+    "lib/src/track/local/local.dart": {
+      "sourceSha256": "63d1846ec4a64e1db955e7fe07c4c39bd0d8e7432038b32b7d96f237f8ce1928",
+      "sha256": "63d1846ec4a64e1db955e7fe07c4c39bd0d8e7432038b32b7d96f237f8ce1928"
+    },
+    "lib/src/track/local/video.dart": {
+      "sourceSha256": "1fe467f3ea43e97dd38d54a0e695d9804146a943bcee2d65e8ceb666bc0cdfb1",
+      "sha256": "1fe467f3ea43e97dd38d54a0e695d9804146a943bcee2d65e8ceb666bc0cdfb1"
+    },
+    "lib/src/track/options.dart": {
+      "sourceSha256": "2c43cf494786c65fc968e7a4f107099fc89142f94da10ba9a386a39c33a65e3f",
+      "sha256": "2c43cf494786c65fc968e7a4f107099fc89142f94da10ba9a386a39c33a65e3f"
+    },
+    "lib/src/track/processor.dart": {
+      "sourceSha256": "cbdbb97ae4653ef2857a1295a2d420ea2d4aafb333f9b8d51b0b84fb60bd719c",
+      "sha256": "cbdbb97ae4653ef2857a1295a2d420ea2d4aafb333f9b8d51b0b84fb60bd719c"
+    },
+    "lib/src/track/processor_native.dart": {
+      "sourceSha256": "9dee4cc41f7b115187e02d0af11f753f72e1e01e50dcca3e089f82286bf181fd",
+      "sha256": "9dee4cc41f7b115187e02d0af11f753f72e1e01e50dcca3e089f82286bf181fd"
+    },
+    "lib/src/track/processor_web.dart": {
+      "sourceSha256": "8a3e357ab7e7adc0e5caba3dfd01d4c1156df7fc3b21ea4c925f6688ed116b9c",
+      "sha256": "8a3e357ab7e7adc0e5caba3dfd01d4c1156df7fc3b21ea4c925f6688ed116b9c"
+    },
+    "lib/src/track/remote/audio.dart": {
+      "sourceSha256": "bffcad6b9233b8b0023e588c9369db32c9be38c10f6a08d6be7843601e5bc1f6",
+      "sha256": "bffcad6b9233b8b0023e588c9369db32c9be38c10f6a08d6be7843601e5bc1f6"
+    },
+    "lib/src/track/remote/remote.dart": {
+      "sourceSha256": "4e69e64d22ecea5c42eea2e7412a5c1f4637eaaae27a7814bbed887042b8d2b7",
+      "sha256": "4e69e64d22ecea5c42eea2e7412a5c1f4637eaaae27a7814bbed887042b8d2b7"
+    },
+    "lib/src/track/remote/video.dart": {
+      "sourceSha256": "e79604a619b2060356bc39a13b2e4652dc0a4b96b8ad8c0fa99d96a7f70bc6a3",
+      "sha256": "e79604a619b2060356bc39a13b2e4652dc0a4b96b8ad8c0fa99d96a7f70bc6a3"
+    },
+    "lib/src/track/track.dart": {
+      "sourceSha256": "1114a93c7ebef3535b07659c7fed0dcb55fc39baf65bb99a308b51f6b2b118ac",
+      "sha256": "1114a93c7ebef3535b07659c7fed0dcb55fc39baf65bb99a308b51f6b2b118ac"
+    },
+    "lib/src/track/web/_audio_analyser.dart": {
+      "sourceSha256": "8f798a730b5fa45e0f305719e05c7ce9868981f603829dc201bf371caa423995",
+      "sha256": "8f798a730b5fa45e0f305719e05c7ce9868981f603829dc201bf371caa423995"
+    },
+    "lib/src/track/web/_audio_api.dart": {
+      "sourceSha256": "4f0c1195e7182c331d0e0cb8e7e699555b9078e2dee44ffacc76479a024cb4b2",
+      "sha256": "4f0c1195e7182c331d0e0cb8e7e699555b9078e2dee44ffacc76479a024cb4b2"
+    },
+    "lib/src/track/web/_audio_context.dart": {
+      "sourceSha256": "bcb055df88cdaf02bfb77a3f10885a8d14b2753155ab51e6655f4c554aa6d937",
+      "sha256": "bcb055df88cdaf02bfb77a3f10885a8d14b2753155ab51e6655f4c554aa6d937"
+    },
+    "lib/src/track/web/_audio_html.dart": {
+      "sourceSha256": "756101dc76b0ccba9cb96bc122b6a44c4f499fd9de9e8aef26679651873529bf",
+      "sha256": "756101dc76b0ccba9cb96bc122b6a44c4f499fd9de9e8aef26679651873529bf"
+    },
+    "lib/src/types/data_stream.dart": {
+      "sourceSha256": "20dbe25b41514a12550c700fe9f0435b9cde849803b1ad7bb9e42c741afe8d89",
+      "sha256": "20dbe25b41514a12550c700fe9f0435b9cde849803b1ad7bb9e42c741afe8d89"
+    },
+    "lib/src/types/internal.dart": {
+      "sourceSha256": "768431960fb41f4c4953b53322ed80187471ac3fab5cbbfea53631d7bd5394be",
+      "sha256": "768431960fb41f4c4953b53322ed80187471ac3fab5cbbfea53631d7bd5394be"
+    },
+    "lib/src/types/other.dart": {
+      "sourceSha256": "74ab7faf879157fa3218153bc3b75954764ff4fb28e8742ea4ff7bf434357a57",
+      "sha256": "74ab7faf879157fa3218153bc3b75954764ff4fb28e8742ea4ff7bf434357a57"
+    },
+    "lib/src/types/participant_permissions.dart": {
+      "sourceSha256": "67915ee36ef1285f8050111992b8edb0a1d5d91d8ffa14f75f692ed6353edae2",
+      "sha256": "67915ee36ef1285f8050111992b8edb0a1d5d91d8ffa14f75f692ed6353edae2"
+    },
+    "lib/src/types/rpc.dart": {
+      "sourceSha256": "1efc479420cad596c3e1848da2aeef75eed399492937c0bf97564c848d865a3d",
+      "sha256": "1efc479420cad596c3e1848da2aeef75eed399492937c0bf97564c848d865a3d"
+    },
+    "lib/src/types/video_dimensions.dart": {
+      "sourceSha256": "d62eec5bcac0278204ea4c520074bca47c4b04fb0035dec42dc3249f367531ae",
+      "sha256": "d62eec5bcac0278204ea4c520074bca47c4b04fb0035dec42dc3249f367531ae"
+    },
+    "lib/src/types/video_encoding.dart": {
+      "sourceSha256": "c1ff7836dfae345fb4281d186e95cfe589c31eb81a0e3ef7cc594c6645a0522c",
+      "sha256": "c1ff7836dfae345fb4281d186e95cfe589c31eb81a0e3ef7cc594c6645a0522c"
+    },
+    "lib/src/types/video_parameters.dart": {
+      "sourceSha256": "2cfc671cdaccb4e5f2360d35cd4fde5ff2212739ce4cc0d54cd968beb0d6abb3",
+      "sha256": "2cfc671cdaccb4e5f2360d35cd4fde5ff2212739ce4cc0d54cd968beb0d6abb3"
+    },
+    "lib/src/utils.dart": {
+      "sourceSha256": "5a8f32357147ad9b6fb7aa77a1bcc089cd3d373cd6c9fec18a1b4707c29a3446",
+      "sha256": "5a8f32357147ad9b6fb7aa77a1bcc089cd3d373cd6c9fec18a1b4707c29a3446"
+    },
+    "lib/src/widgets/screen_select_dialog.dart": {
+      "sourceSha256": "64cb56a23db9e01ec566b51fbf690e081681e0055be255ee66f27b75e7d17089",
+      "sha256": "64cb56a23db9e01ec566b51fbf690e081681e0055be255ee66f27b75e7d17089"
+    },
+    "lib/src/widgets/video_track_renderer.dart": {
+      "sourceSha256": "e907463d3feb6b668b2f52315f6c35bd282d80cc6ac68b9bed483d13b42d2d8a",
+      "sha256": "e907463d3feb6b668b2f52315f6c35bd282d80cc6ac68b9bed483d13b42d2d8a"
+    },
+    "macos/Classes/AVAudioPCMBuffer.swift": {
+      "sourceSha256": "63cafe56cd37bf7b2867309f35dbf9ff5a26e7768ad9badda4e9746a305bdf12",
+      "sha256": "63cafe56cd37bf7b2867309f35dbf9ff5a26e7768ad9badda4e9746a305bdf12"
+    },
+    "macos/Classes/AudioProcessing.swift": {
+      "sourceSha256": "dba041ce884c9ac89b8ebeff56bcea932aa18112c3df0ff3a40451d63d35084d",
+      "sha256": "dba041ce884c9ac89b8ebeff56bcea932aa18112c3df0ff3a40451d63d35084d"
+    },
+    "macos/Classes/AudioTrack.swift": {
+      "sourceSha256": "574f1377b40c2b90dedd3ed5a14514f2ef7b44fe59d894b066093d75ee44d01f",
+      "sha256": "574f1377b40c2b90dedd3ed5a14514f2ef7b44fe59d894b066093d75ee44d01f"
+    },
+    "macos/Classes/FFTProcessor.swift": {
+      "sourceSha256": "66b4cb98c1e48b1d359ba82761f8c7aaf4a832ee7d261098890d61ecc0b0d0a2",
+      "sha256": "66b4cb98c1e48b1d359ba82761f8c7aaf4a832ee7d261098890d61ecc0b0d0a2"
+    },
+    "macos/Classes/LiveKitPlugin.swift": {
+      "sourceSha256": "9c001bc431a4dfe301c8d5a50a87f1f70c825e4ca94ef38c2fa041ce8e04bb45",
+      "sha256": "9c001bc431a4dfe301c8d5a50a87f1f70c825e4ca94ef38c2fa041ce8e04bb45"
+    },
+    "macos/Classes/LocalAudioTrack.swift": {
+      "sourceSha256": "e63cebdb10a04bd7592247f752cf16f3368161bfe6aa711630e1a2575698088f",
+      "sha256": "e63cebdb10a04bd7592247f752cf16f3368161bfe6aa711630e1a2575698088f"
+    },
+    "macos/Classes/RemoteAudioTrack.swift": {
+      "sourceSha256": "56fad0a80cbfbd089fba8dcd947fff8d1e5be689329715e9451bee089db280af",
+      "sha256": "56fad0a80cbfbd089fba8dcd947fff8d1e5be689329715e9451bee089db280af"
+    },
+    "macos/Classes/RingBuffer.swift": {
+      "sourceSha256": "215533182001b59653773ce1ca9d4f34e4de2831598eedfce048f43173b5fe51",
+      "sha256": "215533182001b59653773ce1ca9d4f34e4de2831598eedfce048f43173b5fe51"
+    },
+    "macos/Classes/Track.swift": {
+      "sourceSha256": "3e7375e89ec62ea4ff647b7b29249a6885ace644c283969a1a170bc2b89a768c",
+      "sha256": "3e7375e89ec62ea4ff647b7b29249a6885ace644c283969a1a170bc2b89a768c"
+    },
+    "macos/Classes/Visualizer.swift": {
+      "sourceSha256": "092a24aa1ba91513dd5c83385a8dd82200022f9b4b66ad54ff6ca5a1b26c46cd",
+      "sha256": "092a24aa1ba91513dd5c83385a8dd82200022f9b4b66ad54ff6ca5a1b26c46cd"
+    },
+    "macos/livekit_client.podspec": {
+      "sourceSha256": "b1477e85a386eed89a512ccd9e8ffc34abdb4f848a8e0f5a879dbe85b7165de7",
+      "sha256": "b1477e85a386eed89a512ccd9e8ffc34abdb4f848a8e0f5a879dbe85b7165de7"
+    },
+    "pubspec.yaml": {
+      "sourceSha256": "e8df2ed9a5852a468a79e1d4848df2e0d77cf8dd5d5282545d2c86e5ce0e0b02",
+      "sha256": "e8df2ed9a5852a468a79e1d4848df2e0d77cf8dd5d5282545d2c86e5ce0e0b02"
+    },
+    "shared_swift/AVAudioPCMBuffer.swift": {
+      "sourceSha256": "63cafe56cd37bf7b2867309f35dbf9ff5a26e7768ad9badda4e9746a305bdf12",
+      "sha256": "63cafe56cd37bf7b2867309f35dbf9ff5a26e7768ad9badda4e9746a305bdf12"
+    },
+    "shared_swift/AudioProcessing.swift": {
+      "sourceSha256": "dba041ce884c9ac89b8ebeff56bcea932aa18112c3df0ff3a40451d63d35084d",
+      "sha256": "dba041ce884c9ac89b8ebeff56bcea932aa18112c3df0ff3a40451d63d35084d"
+    },
+    "shared_swift/AudioTrack.swift": {
+      "sourceSha256": "574f1377b40c2b90dedd3ed5a14514f2ef7b44fe59d894b066093d75ee44d01f",
+      "sha256": "574f1377b40c2b90dedd3ed5a14514f2ef7b44fe59d894b066093d75ee44d01f"
+    },
+    "shared_swift/FFTProcessor.swift": {
+      "sourceSha256": "66b4cb98c1e48b1d359ba82761f8c7aaf4a832ee7d261098890d61ecc0b0d0a2",
+      "sha256": "66b4cb98c1e48b1d359ba82761f8c7aaf4a832ee7d261098890d61ecc0b0d0a2"
+    },
+    "shared_swift/LiveKitPlugin.swift": {
+      "sourceSha256": "9c001bc431a4dfe301c8d5a50a87f1f70c825e4ca94ef38c2fa041ce8e04bb45",
+      "sha256": "9c001bc431a4dfe301c8d5a50a87f1f70c825e4ca94ef38c2fa041ce8e04bb45"
+    },
+    "shared_swift/LocalAudioTrack.swift": {
+      "sourceSha256": "e63cebdb10a04bd7592247f752cf16f3368161bfe6aa711630e1a2575698088f",
+      "sha256": "e63cebdb10a04bd7592247f752cf16f3368161bfe6aa711630e1a2575698088f"
+    },
+    "shared_swift/RemoteAudioTrack.swift": {
+      "sourceSha256": "56fad0a80cbfbd089fba8dcd947fff8d1e5be689329715e9451bee089db280af",
+      "sha256": "56fad0a80cbfbd089fba8dcd947fff8d1e5be689329715e9451bee089db280af"
+    },
+    "shared_swift/RingBuffer.swift": {
+      "sourceSha256": "215533182001b59653773ce1ca9d4f34e4de2831598eedfce048f43173b5fe51",
+      "sha256": "215533182001b59653773ce1ca9d4f34e4de2831598eedfce048f43173b5fe51"
+    },
+    "shared_swift/Track.swift": {
+      "sourceSha256": "3e7375e89ec62ea4ff647b7b29249a6885ace644c283969a1a170bc2b89a768c",
+      "sha256": "3e7375e89ec62ea4ff647b7b29249a6885ace644c283969a1a170bc2b89a768c"
+    },
+    "shared_swift/Visualizer.swift": {
+      "sourceSha256": "092a24aa1ba91513dd5c83385a8dd82200022f9b4b66ad54ff6ca5a1b26c46cd",
+      "sha256": "092a24aa1ba91513dd5c83385a8dd82200022f9b4b66ad54ff6ca5a1b26c46cd"
+    },
+    "web/e2ee.cryptor.dart": {
+      "sourceSha256": "0e7a790943722fc0bb96f853ae493dda8a925c6263e4850a15fdb487613ec75f",
+      "sha256": "0e7a790943722fc0bb96f853ae493dda8a925c6263e4850a15fdb487613ec75f"
+    },
+    "web/e2ee.keyhandler.dart": {
+      "sourceSha256": "d4815f71e2f97df7f6835f3f884955435adcf6f42517f06f38c4a1e424a09200",
+      "sha256": "d4815f71e2f97df7f6835f3f884955435adcf6f42517f06f38c4a1e424a09200"
+    },
+    "web/e2ee.logger.dart": {
+      "sourceSha256": "68912dd2770d820b1a295db4a30da7293d1cf2942712c9eedfce4efdbf15e90c",
+      "sha256": "68912dd2770d820b1a295db4a30da7293d1cf2942712c9eedfce4efdbf15e90c"
+    },
+    "web/e2ee.sfi_guard.dart": {
+      "sourceSha256": "18018a57c781e1488761eb54aca52677482f0a61e53dd452507225b47e024b6b",
+      "sha256": "18018a57c781e1488761eb54aca52677482f0a61e53dd452507225b47e024b6b"
+    },
+    "web/e2ee.utils.dart": {
+      "sourceSha256": "87b294f4c40951616a87c958f0f0237952bc5ad8ec95f1779fa75b6a07d0de7e",
+      "sha256": "87b294f4c40951616a87c958f0f0237952bc5ad8ec95f1779fa75b6a07d0de7e"
+    },
+    "web/e2ee.worker.dart": {
+      "sourceSha256": "1c8a4014585339ad5b054bd4d125746cdf5433dabd138bdb42d967180adbb9c7",
+      "sha256": "1c8a4014585339ad5b054bd4d125746cdf5433dabd138bdb42d967180adbb9c7"
+    },
+    "windows/CMakeLists.txt": {
+      "sourceSha256": "16d31675613ccd6195fc2c9843362dee09e4c45ef030c7d6eac49a9513dbab76",
+      "sha256": "16d31675613ccd6195fc2c9843362dee09e4c45ef030c7d6eac49a9513dbab76"
+    },
+    "windows/include/livekit_client/live_kit_plugin.h": {
+      "sourceSha256": "e85dfc39b2875c3180ecb98c4f18d8a19678720271774d55544b2737ee7e04f3",
+      "sha256": "e85dfc39b2875c3180ecb98c4f18d8a19678720271774d55544b2737ee7e04f3"
+    },
+    "windows/livekit_plugin.cpp": {
+      "sourceSha256": "508cd7ef45e4083966c14efb42e43fb0a480e4c09c3cdb738bd57b0cfb48725e",
+      "sha256": "508cd7ef45e4083966c14efb42e43fb0a480e4c09c3cdb738bd57b0cfb48725e"
+    }
+  }
+}

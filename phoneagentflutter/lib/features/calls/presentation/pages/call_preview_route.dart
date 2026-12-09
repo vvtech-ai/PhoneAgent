@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import 'package:flutter/material.dart';
 import '../controller/call_preview_controller.dart';
 import '../widgets/call_controls.dart';
@@ -43,7 +44,7 @@ class _CallPreviewRouteState extends State<CallPreviewRoute> {
   }
 
   Future<void> _actions() async {
-    final action = await showModalBottomSheet<String>(
+    final action = await showDouModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       builder: (context) => SafeArea(

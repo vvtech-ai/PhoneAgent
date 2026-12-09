@@ -4,6 +4,9 @@ import 'clone_completion_controller.dart';
 import 'clone_flow_state.dart';
 import 'clone_flow_services.dart';
 
+String cloneChargeNotice(int chargedPoints, int remainingPoints) =>
+    '本次扣除 ✦$chargedPoints 积分，剩余 ✦$remainingPoints 积分';
+
 bool cloneResultNeedsRestore(
   CloneFlowState flow,
   CloneCompletionState? completion,

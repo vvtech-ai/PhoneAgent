@@ -1,6 +1,8 @@
+import 'package:phone_agent/features/call_models/domain/call_model_price.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/calls/domain/call_admission_service.dart';
 import 'package:phone_agent/features/calls/domain/call_launch_coordinator.dart';
+
 import '../../support/call_admission_fixture.dart';
 
 void main() {
@@ -21,6 +23,12 @@ void main() {
         notices: fixture,
         readBalance: () => 100000,
         readModel: () => ready ? 'model' : null,
+        readPrice: () async => const CallModelPrice(
+          firstMinutePoints: 100,
+          firstPeriodDurationMs: 60000,
+          blockDurationSeconds: 6,
+          blockPoints: 10,
+        ),
         refreshBalance: () async => 100000,
         modelAvailable: () => ready,
       );

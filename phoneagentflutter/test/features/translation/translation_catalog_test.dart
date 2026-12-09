@@ -61,20 +61,17 @@ void main() {
     expect(events.single.translation!.code, 'CATALOG_REJECTED');
   });
 
-  test('fixed v65 endpoints and explicit empty-region fallback', () {
-    final dev = TranslationServiceConfig.forEnvironment(AppEnvironment.dev);
-    final prod = TranslationServiceConfig.forEnvironment(AppEnvironment.prod);
-    expect(dev.resolve('DEFAULT').host, 'translate-us-webrtc.vvtech.tech');
-    expect(dev.resolve('US').host, 'translate-test-us-webrtc.vvtech.tech');
-    expect(dev.resolve('JP').host, 'translate-test-jp-webrtc.vvtech.tech');
-    expect(prod.resolve('DEFAULT'), dev.resolve('US'));
-    expect(
-      TranslationServiceConfig.forEnvironment(
-        AppEnvironment.dev,
-        usUrl: '',
-      ).resolve('US'),
-      dev.resolve('DEFAULT'),
+  test('explicit endpoints and empty-region fallback', () {
+    final dev = TranslationServiceConfig.forEnvironment(
+      AppEnvironment.dev,
+      defaultUrl: 'https://translation.example.invalid/',
+      usUrl: 'https://us.translation.example.invalid/',
     );
+    expect(dev.resolve('DEFAULT').host, 'translation.example.invalid');
+    expect(dev.resolve('US').host, 'us.translation.example.invalid');
+    expect(dev.resolve('JP'), dev.resolve('DEFAULT'));
+    final prod = TranslationServiceConfig.forEnvironment(AppEnvironment.prod);
+    expect(() => prod.resolve('DEFAULT'), throwsFormatException);
     expect(() => dev.resolve('CN'), throwsFormatException);
   });
   test('invalid endpoint never silently falls back or accepts credentials', () {

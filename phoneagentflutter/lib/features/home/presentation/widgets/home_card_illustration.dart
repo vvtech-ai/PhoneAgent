@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/home_asset_providers.dart';
 
 class HomeCardIllustration extends ConsumerWidget {
@@ -7,11 +8,12 @@ class HomeCardIllustration extends ConsumerWidget {
     required this.cardId,
     required this.url,
     required this.enabled,
+    required this.isDiySkill,
     super.key,
   });
   final String cardId;
   final String? url;
-  final bool enabled;
+  final bool enabled, isDiySkill;
 
   static const _names = {
     'restaurant_booking': 'restaurant_booking',
@@ -25,7 +27,7 @@ class HomeCardIllustration extends ConsumerWidget {
   };
 
   Widget _fallback() {
-    final name = _names[cardId];
+    final name = isDiySkill ? 'diy_skill' : _names[cardId];
     return name == null
         ? const SizedBox.shrink()
         : Image.asset(

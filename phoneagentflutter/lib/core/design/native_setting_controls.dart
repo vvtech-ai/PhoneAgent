@@ -1,4 +1,8 @@
+import 'android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
+
+import 'dou/dou_layout_scope.dart';
 
 class NativeSettingChoice extends StatelessWidget {
   const NativeSettingChoice({
@@ -33,7 +37,9 @@ class NativeSettingChoice extends StatelessWidget {
           color: selected ? const Color(0x800A84FF) : const Color(0x143C3C43),
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        textStyle: AndroidBundledFont.apply(
+          const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
       ),
       onPressed: onTap,
       child: Text(label, textAlign: TextAlign.center),
@@ -51,9 +57,10 @@ class NativeSettingCard extends StatelessWidget {
     this.titleColor = const Color(0xFF111111),
     this.isAction = false,
     this.homeLayout = false,
+    this.douTransientHighlight = false,
   });
   final Color titleColor;
-  final bool isAction, homeLayout;
+  final bool isAction, homeLayout, douTransientHighlight;
   final String title, subtitle, value;
   final VoidCallback? onTap;
   @override
@@ -89,6 +96,17 @@ class NativeSettingCard extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(24),
             onTap: onTap,
+            overlayColor:
+                douTransientHighlight && DouLayoutScope.dataOf(context).enabled
+                ? WidgetStateProperty.resolveWith(
+                    (states) =>
+                        !states.contains(WidgetState.pressed) &&
+                            (states.contains(WidgetState.hovered) ||
+                                states.contains(WidgetState.focused))
+                        ? Colors.transparent
+                        : null,
+                  )
+                : null,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: LayoutBuilder(
@@ -126,7 +144,10 @@ class NativeSettingCard extends StatelessWidget {
                   final right = Text(value, style: style);
                   if (value.isEmpty) return left;
                   final measure = TextPainter(
-                    text: TextSpan(text: value, style: style),
+                    text: TextSpan(
+                      text: value,
+                      style: AndroidBundledFont.apply(style),
+                    ),
                     textDirection: Directionality.of(context),
                     textScaler: MediaQuery.textScalerOf(context),
                   )..layout();

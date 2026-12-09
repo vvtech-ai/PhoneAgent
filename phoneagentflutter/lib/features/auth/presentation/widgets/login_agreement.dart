@@ -1,3 +1,5 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/design/auth_tokens.dart';
@@ -128,7 +130,9 @@ class _LoginAgreementState extends State<LoginAgreement>
     key: ValueKey(document.name),
     style: TextButton.styleFrom(
       foregroundColor: AuthTokens.accent,
-      textStyle: const TextStyle(fontSize: 12, height: 20 / 12),
+      textStyle: AndroidBundledFont.apply(
+        const TextStyle(fontSize: 12, height: 20 / 12),
+      ),
       padding: EdgeInsets.zero,
       minimumSize: const Size(0, 48),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,

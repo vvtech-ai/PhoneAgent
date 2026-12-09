@@ -1,6 +1,12 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
+
 import '../../../settings/presentation/widgets/task_voice_settings_section.dart';
 import '../widgets/native_clone_entry.dart';
+
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_layout_scope.dart';
+
 import '../../../../core/design/native_page_header.dart';
 import '../../../../core/design/shell_tokens.dart';
 import '../../domain/call_models.dart';
@@ -69,7 +75,12 @@ class CallModelsPage extends StatelessWidget {
           )
         else
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 12, 6),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              10,
+              DouLayoutScope.dataOf(context).enabled ? 20 : 12,
+              6,
+            ),
             child: Row(
               children: [
                 const Expanded(
@@ -94,13 +105,15 @@ class CallModelsPage extends StatelessWidget {
                   label: '关闭',
                   onTap: onBack,
                   excludeSemantics: true,
-                  child: IconButton(
-                    onPressed: onBack,
-                    tooltip: '关闭',
-                    icon: const Icon(
-                      Icons.close,
-                      size: 22,
-                      color: Color(0xFF999999),
+                  child: NativeTooltipSemantics(
+                    child: IconButton(
+                      onPressed: onBack,
+                      tooltip: '关闭',
+                      icon: const Icon(
+                        Icons.close,
+                        size: 22,
+                        color: Color(0xFF999999),
+                      ),
                     ),
                   ),
                 ),
@@ -117,7 +130,7 @@ class CallModelsPage extends StatelessWidget {
               sheet ? 20 : 14,
               sheet ? 0 : 8,
               sheet ? 20 : 14,
-              sheet ? 32 : 16,
+              sheet ? 32 : 16 + MediaQuery.paddingOf(context).bottom,
             ),
             children: [
               if (!sheet) ...[
@@ -193,6 +206,8 @@ class CallModelsPage extends StatelessWidget {
                           ),
                     quick: sheet,
                     reading: readings[normalizeProvider(entry.value.id)],
+                    qualityLoading: sheet && qualityBusy,
+                    qualityRowIndex: entry.key,
                     selected:
                         entry.value.available &&
                         normalizeProvider(selectedId ?? '') ==

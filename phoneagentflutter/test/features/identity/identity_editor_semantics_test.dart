@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,7 +42,7 @@ void main() {
         SemanticsNode field(String label) {
           final matches = <SemanticsNode>[];
           void visit(SemanticsNode node) {
-            if (node.hasFlag(SemanticsFlag.isTextField) &&
+            if (node.flagsCollection.isTextField &&
                 node.label.contains(label)) {
               matches.add(node);
             }
@@ -70,7 +72,7 @@ void main() {
         expect(field('手机号码').value, '13800000000');
         await tester.tap(find.byKey(const ValueKey('identity-name')));
         await tester.pumpAndSettle();
-        expect(field('姓名').hasFlag(SemanticsFlag.isFocused), true);
+        expect(field('姓名').flagsCollection.isFocused == Tristate.isTrue, true);
         expect(editable('姓名'), true);
         tester.binding.renderViews.single.owner!.semanticsOwner!.performAction(
           field('姓名').id,
@@ -82,7 +84,10 @@ void main() {
         expect(field('姓名').value, '合成修改');
         await tester.tap(find.byKey(const ValueKey('identity-phone')));
         await tester.pumpAndSettle();
-        expect(field('手机号码').hasFlag(SemanticsFlag.isFocused), true);
+        expect(
+          field('手机号码').flagsCollection.isFocused == Tristate.isTrue,
+          true,
+        );
         expect(editable('手机号码'), true);
         tester.binding.renderViews.single.owner!.semanticsOwner!.performAction(
           field('手机号码').id,

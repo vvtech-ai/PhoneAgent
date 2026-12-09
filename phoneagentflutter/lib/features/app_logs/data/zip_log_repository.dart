@@ -5,10 +5,11 @@ import 'package:dio/dio.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart'
     show PlatformException, MissingPluginException;
-import '../../../../core/diagnostics/device_environment.dart';
-import '../../../../core/diagnostics/diagnostic_journal.dart';
-import '../../../../core/network/account_api.dart';
-import '../../../../core/network/account_session.dart';
+import '../../../core/diagnostics/device_environment.dart';
+import '../../../core/diagnostics/diagnostic_event.dart';
+import '../../../core/diagnostics/diagnostic_journal.dart';
+import '../../../core/network/account_api.dart';
+import '../../../core/network/account_session.dart';
 import '../domain/app_log_report.dart';
 
 class ZipLogRepository implements AppLogRepository {
@@ -18,12 +19,14 @@ class ZipLogRepository implements AppLogRepository {
     this.maxPlainBytes = 4 * 1024 * 1024,
     this.beforePrepare,
     this.readEnvironment,
+    this.excludeOperations = const {},
   });
   final DiagnosticJournal journal;
   final int maxPlainBytes;
   final Future<void> Function(AppLogBundle bundle) uploadBundle;
   final Future<void> Function()? beforePrepare;
   final Future<DeviceEnvironment> Function()? readEnvironment;
+  final Set<DiagnosticOperation> excludeOperations;
   @override
   Future<AppLogBundle> prepare() async {
     await beforePrepare?.call();
@@ -41,7 +44,10 @@ class ZipLogRepository implements AppLogRepository {
         /* Non-mobile preview has no device metadata. */
       }
     }
-    final snapshot = await journal.snapshot(maxBytes: maxPlainBytes);
+    final snapshot = await journal.snapshot(
+      maxBytes: maxPlainBytes,
+      excludeOperations: excludeOperations,
+    );
     final data = utf8.encode(
       snapshot.events.map((e) => jsonEncode(e.toJson())).join('\n'),
     );

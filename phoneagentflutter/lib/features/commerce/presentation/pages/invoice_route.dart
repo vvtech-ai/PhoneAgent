@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/commerce_providers.dart';
@@ -6,7 +7,7 @@ import '../widgets/invoice_sheet.dart';
 import '../invoice_availability_notice.dart';
 
 Future<void> showCommerceInvoice(BuildContext context, CommerceOrder order) =>
-    showModalBottomSheet<void>(
+    showDouModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,

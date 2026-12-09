@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/design/dou/dou_page_layout.dart';
 import '../../../../core/design/native_system_chrome.dart';
 import '../../domain/trusted_incoming_identity.dart';
 import '../widgets/trusted_identity_certificate.dart';
@@ -187,86 +188,88 @@ class TrustedIdentityCredentialsPage extends StatelessWidget {
               excludeFromSemantics: true,
             ),
             const ColoredBox(color: Color(0x4D000000)),
-            SafeArea(
-              top: false,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 60, 20, 12),
-                child: Column(
-                  children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: const Color(0xB8000000),
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _header(context),
-                            const SizedBox(height: 12),
-                            const Divider(
-                              height: 1,
-                              thickness: 0.5,
-                              color: Color(0x33FFFFFF),
-                            ),
-                            const SizedBox(height: 12),
-                            Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                _status,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Color(0xB8FFFFFF),
-                                  height: 1.2,
-                                  letterSpacing: 0,
-                                ),
-                              ),
-                            ),
-                            if (identity.hasCertificate) ...[
+            DouPageLayout(
+              child: SafeArea(
+                top: false,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(20, 60, 20, 12),
+                  child: Column(
+                    children: [
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: const Color(0xB8000000),
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _header(context),
                               const SizedBox(height: 12),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 5,
-                                ),
-                                child: TrustedIdentityCertificate(
-                                  identity: identity,
+                              const Divider(
+                                height: 1,
+                                thickness: 0.5,
+                                color: Color(0x33FFFFFF),
+                              ),
+                              const SizedBox(height: 12),
+                              Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  _status,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xB8FFFFFF),
+                                    height: 1.2,
+                                    letterSpacing: 0,
+                                  ),
                                 ),
                               ),
-                              const SizedBox(height: 10),
-                              Text(
-                                '本凭证仅用于证明${trustedIdentityTime(identity.callTime)}通话主叫身份',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  color: Color(0x73FFFFFF),
-                                  height: 1.2,
-                                  letterSpacing: 0,
+                              if (identity.hasCertificate) ...[
+                                const SizedBox(height: 12),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                  ),
+                                  child: TrustedIdentityCertificate(
+                                    identity: identity,
+                                  ),
                                 ),
-                              ),
-                            ] else
-                              const SizedBox(height: 22),
-                          ],
+                                const SizedBox(height: 10),
+                                Text(
+                                  '本凭证仅用于证明${trustedIdentityTime(identity.callTime)}通话主叫身份',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    color: Color(0x73FFFFFF),
+                                    height: 1.2,
+                                    letterSpacing: 0,
+                                  ),
+                                ),
+                              ] else
+                                const SizedBox(height: 22),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 14),
-                    Semantics(
-                      button: true,
-                      label: '返回首页',
-                      child: InkWell(
-                        onTap: onBack,
-                        borderRadius: BorderRadius.circular(25),
-                        child: Image.asset(
-                          '${_assets}call_credentials_home_icon.png',
-                          width: 50,
-                          height: 50,
-                          excludeFromSemantics: true,
+                      const SizedBox(height: 14),
+                      Semantics(
+                        button: true,
+                        label: '返回首页',
+                        child: InkWell(
+                          onTap: onBack,
+                          borderRadius: BorderRadius.circular(25),
+                          child: Image.asset(
+                            '${_assets}call_credentials_home_icon.png',
+                            width: 50,
+                            height: 50,
+                            excludeFromSemantics: true,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

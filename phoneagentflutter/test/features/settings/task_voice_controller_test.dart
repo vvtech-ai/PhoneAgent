@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/settings/domain/task_voice.dart';
 import 'package:phone_agent/features/settings/presentation/controller/task_voice_controller.dart';
@@ -48,6 +49,29 @@ void main() {
       await c.select(TaskVoice.maia);
       expect(c.state.voice, TaskVoice.andre);
       expect(c.state.error, isNotEmpty);
+    },
+  );
+
+  test(
+    'a read waiting for a failed save keeps the previous selection',
+    () async {
+      final store = Store();
+      final controller = TaskVoiceController(store);
+      addTearDown(controller.dispose);
+      await controller.load();
+
+      final saveResponse = store.saving = Completer<void>();
+      final saving = controller.select(TaskVoice.andre);
+      final reading = controller.load();
+      expect(reading, same(saving));
+      store.fail = true;
+      saveResponse.complete();
+      await reading;
+
+      expect(controller.state.ready, isTrue);
+      expect(controller.state.busy, isFalse);
+      expect(controller.state.voice, TaskVoice.maia);
+      expect(controller.state.error, '任务音色保存失败，请重试');
     },
   );
 }

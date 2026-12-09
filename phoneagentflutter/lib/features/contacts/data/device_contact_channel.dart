@@ -1,16 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+
 import '../domain/contact_records.dart';
 
 /// No permission request on construction or refresh; only explicit user action.
 class DeviceContactChannel implements DeviceContactSource {
   const DeviceContactChannel({
-    MethodChannel channel = const MethodChannel(
-      'com.vvtech.phone_agent/contacts',
-    ),
-    bool? supported,
-  }) : _channel = channel,
-       _supported = supported;
+    this._channel = const MethodChannel('com.vvtech.phone_agent/contacts'),
+    this._supported,
+  });
   final MethodChannel _channel;
   final bool? _supported;
 

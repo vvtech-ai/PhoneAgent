@@ -2,11 +2,15 @@ import '../../../../app/translation_directory_providers.dart';
 import '../../../../app/domestic_translation_settings_providers.dart';
 import '../../data/sip/preview_domestic_translation_settings.dart';
 import '../controller/domestic_translation_settings_controller.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../../app/dial_permission_providers.dart';
 import '../../../dialer/data/preview_dial_permission_port.dart';
 import '../../../dialer/domain/dial_permission.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/business_providers.dart';
 import '../../../../app/settings_providers.dart';
 import '../../../../app/developer_network_providers.dart';
@@ -139,125 +143,129 @@ class _TranslationAccessPreviewPageState
               final access = ref.watch(translationAccessProvider);
               final billing = ref.watch(translationBillingProvider);
               final settings = ref.watch(translationSetupProvider);
-              return ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  const Text('合成位置/倍率/节点/联系人，内存偏好；不发短信、电话或真实HTTP'),
-                  Text(
-                    billing.hasError
-                        ? '合成倍率读取失败'
-                        : billing.isLoading
-                        ? '合成倍率读取中'
-                        : '合成倍率已读取',
-                  ),
-                  Text(translationAccessMessage(access)),
-                  Text(
-                    '偏好：${settings.value.provider} / ${settings.value.region} / 强制 ${settings.value.forceBackend}',
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final iso in ['未知', 'CN', 'US'])
-                        OutlinedButton(
-                          onPressed: () {
-                            _location.cached = iso == '未知'
-                                ? null
-                                : TrustedTranslationLocation(iso, 1);
-                            _location.result = TranslationLocationResult(
-                              TranslationLocationStatus.resolved,
-                              countryIso: iso == '未知' ? 'US' : iso,
-                            );
-                            ref.invalidate(translationLocationProvider);
-                          },
-                          child: Text('模拟 $iso'),
-                        ),
-                    ],
-                  ),
-                  SwitchListTile(
-                    title: const Text('构建允许翻译调试'),
-                    value: _testControls,
-                    onChanged: (value) => setState(() => _testControls = value),
-                  ),
-                  SwitchListTile(
-                    title: const Text('配置到通话流程（MOCK）'),
-                    subtitle: const Text('同一拨号按钮进入共享通话页；仅内存服务与记录'),
-                    value: _callFlow,
-                    onChanged: (value) => setState(() => _callFlow = value),
-                  ),
-                  SwitchListTile(
-                    title: const Text('原音播放（MOCK）'),
-                    value: _completion.originalAudio.enabled,
-                    onChanged: (value) => setState(() {
-                      _completion.originalAudio = _completion.originalAudio
-                          .copy(enabled: value);
-                    }),
-                  ),
-                  ListenableBuilder(
-                    listenable: _completion,
-                    builder: (_, __) => Column(
+              return Material(
+                type: MaterialType.transparency,
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    const Text('合成位置/倍率/节点/联系人，内存偏好；不发短信、电话或真实HTTP'),
+                    Text(
+                      billing.hasError
+                          ? '合成倍率读取失败'
+                          : billing.isLoading
+                          ? '合成倍率读取中'
+                          : '合成倍率已读取',
+                    ),
+                    Text(translationAccessMessage(access)),
+                    Text(
+                      '偏好：${settings.value.provider} / ${settings.value.region} / 强制 ${settings.value.forceBackend}',
+                    ),
+                    Wrap(
+                      spacing: 8,
                       children: [
-                        Text(
-                          'MOCK · 流程记录 ${_completion.recentState.records.length} 条\n'
-                          '${_completion.lastDial == null ? '' : '${_completion.lastDial!.preferences.provider} / ${_completion.lastDial!.serviceRegion} / ${_completion.lastDial!.preferences.caller}→${_completion.lastDial!.preferences.peer}'}',
-                        ),
-                        Text(
-                          'MOCK · 服务端归档 ${_completion.archivePorts.archived.length} 条 / 请求 ${_completion.archivePorts.attempts} 次',
-                        ),
-                        TranslationArchiveStatusView(
-                          state: _completion.archive.snapshot,
-                          onRetry: _completion.archive.retry,
-                        ),
+                        for (final iso in ['未知', 'CN', 'US'])
+                          OutlinedButton(
+                            onPressed: () {
+                              _location.cached = iso == '未知'
+                                  ? null
+                                  : TrustedTranslationLocation(iso, 1);
+                              _location.result = TranslationLocationResult(
+                                TranslationLocationStatus.resolved,
+                                countryIso: iso == '未知' ? 'US' : iso,
+                              );
+                              ref.invalidate(translationLocationProvider);
+                            },
+                            child: Text('模拟 $iso'),
+                          ),
                       ],
                     ),
-                  ),
-                  SwitchListTile(
-                    title: const Text('归档接口失败（MOCK）'),
-                    value: _completion.archivePorts.failArchive,
-                    onChanged: (value) => setState(
-                      () => _completion.archivePorts.failArchive = value,
+                    SwitchListTile(
+                      title: const Text('构建允许翻译调试'),
+                      value: _testControls,
+                      onChanged: (value) =>
+                          setState(() => _testControls = value),
                     ),
-                  ),
-                  SwitchListTile(
-                    title: const Text('倍率查询失败'),
-                    value: _billing.fail,
-                    onChanged: (value) {
-                      setState(() => _billing.fail = value);
-                      ref.invalidate(translationBillingProvider);
-                    },
-                  ),
-                  FilledButton(
-                    onPressed: () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => TranslationDialerRoute(
-                          number: '+12025550123',
-                          systemDialer: PreviewSystemDialer(),
-                          sessionBinding: !_callFlow
-                              ? null
-                              : TranslationDialSessionBinding(
-                                  create: _completion.createDial,
-                                  header: (_, controller) =>
-                                      TranslationSessionPreviewControls(
-                                        fixture: _completion.activeFixture!,
-                                        state: controller.snapshot,
-                                      ),
-                                ),
+                    SwitchListTile(
+                      title: const Text('配置到通话流程（MOCK）'),
+                      subtitle: const Text('同一拨号按钮进入共享通话页；仅内存服务与记录'),
+                      value: _callFlow,
+                      onChanged: (value) => setState(() => _callFlow = value),
+                    ),
+                    SwitchListTile(
+                      title: const Text('原音播放（MOCK）'),
+                      value: _completion.originalAudio.enabled,
+                      onChanged: (value) => setState(() {
+                        _completion.originalAudio = _completion.originalAudio
+                            .copy(enabled: value);
+                      }),
+                    ),
+                    ListenableBuilder(
+                      listenable: _completion,
+                      builder: (_, __) => Column(
+                        children: [
+                          Text(
+                            'MOCK · 流程记录 ${_completion.recentState.records.length} 条\n'
+                            '${_completion.lastDial == null ? '' : '${_completion.lastDial!.preferences.provider} / ${_completion.lastDial!.serviceRegion} / ${_completion.lastDial!.preferences.caller}→${_completion.lastDial!.preferences.peer}'}',
+                          ),
+                          Text(
+                            'MOCK · 服务端归档 ${_completion.archivePorts.archived.length} 条 / 请求 ${_completion.archivePorts.attempts} 次',
+                          ),
+                          TranslationArchiveStatusView(
+                            state: _completion.archive.snapshot,
+                            onRetry: _completion.archive.retry,
+                          ),
+                        ],
+                      ),
+                    ),
+                    SwitchListTile(
+                      title: const Text('归档接口失败（MOCK）'),
+                      value: _completion.archivePorts.failArchive,
+                      onChanged: (value) => setState(
+                        () => _completion.archivePorts.failArchive = value,
+                      ),
+                    ),
+                    SwitchListTile(
+                      title: const Text('倍率查询失败'),
+                      value: _billing.fail,
+                      onChanged: (value) {
+                        setState(() => _billing.fail = value);
+                        ref.invalidate(translationBillingProvider);
+                      },
+                    ),
+                    FilledButton(
+                      onPressed: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => TranslationDialerRoute(
+                            number: '+12025550123',
+                            systemDialer: PreviewSystemDialer(),
+                            sessionBinding: !_callFlow
+                                ? null
+                                : TranslationDialSessionBinding(
+                                    create: _completion.createDial,
+                                    header: (_, controller) =>
+                                        TranslationSessionPreviewControls(
+                                          fixture: _completion.activeFixture!,
+                                          state: controller.snapshot,
+                                        ),
+                                  ),
+                          ),
                         ),
                       ),
+                      child: const Text('进入共享翻译拨号页'),
                     ),
-                    child: const Text('进入共享翻译拨号页'),
-                  ),
-                  OutlinedButton(
-                    onPressed: () => Navigator.push<void>(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const DeveloperToolsRoute(),
+                    OutlinedButton(
+                      onPressed: () => Navigator.push<void>(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const DeveloperToolsRoute(),
+                        ),
                       ),
+                      child: const Text('进入共享开发者设置'),
                     ),
-                    child: const Text('进入共享开发者设置'),
-                  ),
-                  const Text('未知位置：即使强制也不能发起通话；模拟获取位置会返回合成美国，不使用系统定位。'),
-                ],
+                    const Text('未知位置：即使强制也不能发起通话；模拟获取位置会返回合成美国，不使用系统定位。'),
+                  ],
+                ),
               );
             },
           ),

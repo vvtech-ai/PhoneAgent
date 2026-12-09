@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../domain/translation_call_view.dart';
 
 /// Owns only display scrolling; session accumulation stays in the controller.
@@ -7,9 +8,11 @@ class TranslationTranscriptThread extends StatefulWidget {
     super.key,
     required this.transcripts,
     this.header,
+    this.contentPadding,
   });
   final List<TranslationTranscript> transcripts;
   final Widget? header;
+  final EdgeInsets? contentPadding;
   @override
   State<TranslationTranscriptThread> createState() => _ThreadState();
 }
@@ -45,21 +48,24 @@ class _ThreadState extends State<TranslationTranscriptThread> {
   }
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.topCenter,
-    child: ListView.separated(
-      controller: _scroll,
-      reverse: true,
-      shrinkWrap: true,
-      itemCount: widget.transcripts.length + (widget.header == null ? 0 : 1),
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
-      itemBuilder: (_, i) => i == widget.transcripts.length
-          ? widget.header!
-          : TranslationTranscriptBubble(
-              widget.transcripts[widget.transcripts.length - 1 - i],
-            ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ListView.separated(
+        controller: _scroll,
+        reverse: true,
+        shrinkWrap: true,
+        padding: widget.contentPadding,
+        itemCount: widget.transcripts.length + (widget.header == null ? 0 : 1),
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (_, i) => i == widget.transcripts.length
+            ? widget.header!
+            : TranslationTranscriptBubble(
+                widget.transcripts[widget.transcripts.length - 1 - i],
+              ),
+      ),
+    );
+  }
 }
 
 class TranslationTranscriptBubble extends StatelessWidget {

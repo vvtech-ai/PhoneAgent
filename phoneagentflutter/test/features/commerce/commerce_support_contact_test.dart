@@ -34,7 +34,16 @@ void main() {
 
   testWidgets('会员购买页只有一份邮箱，不重复售后按钮', (tester) async {
     await tester.pumpWidget(MaterialApp(home: fixture.membership()));
-    await tester.scrollUntilVisible(find.text('联系客服：membership@vv.tech'), 160);
+    await tester.scrollUntilVisible(
+      find.text('联系客服：membership@vv.tech'),
+      160,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('联系客服：membership@vv.tech'), findsOneWidget);
     expect(find.text('专属客服'), findsNothing);
     expect(find.text('标准客服'), findsNothing);

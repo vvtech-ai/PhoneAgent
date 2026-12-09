@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,7 +36,7 @@ void main() {
         SemanticsNode field(String label) {
           final nodes = <SemanticsNode>[];
           void visit(SemanticsNode node) {
-            if (node.hasFlag(SemanticsFlag.isTextField) &&
+            if (node.flagsCollection.isTextField &&
                 node.label.contains(label)) {
               nodes.add(node);
             }
@@ -62,7 +64,10 @@ void main() {
         Future<void> edit(String label, int index, String value) async {
           await tester.tap(find.byType(TextField).at(index));
           await tester.pumpAndSettle();
-          expect(field(label).hasFlag(SemanticsFlag.isFocused), true);
+          expect(
+            field(label).flagsCollection.isFocused == Tristate.isTrue,
+            true,
+          );
           expect(editable(label), true);
           tester.binding.renderViews.single.owner!.semanticsOwner!
               .performAction(field(label).id, SemanticsAction.setText, value);

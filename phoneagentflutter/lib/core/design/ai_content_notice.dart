@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 /// Presentation-only disclosure. Only this text opts out of system scaling.
 class AiContentNotice extends StatelessWidget {
-  const AiContentNotice.light({super.key}) : _dark = false;
-  const AiContentNotice.dark({super.key}) : _dark = true;
+  const AiContentNotice.light({super.key, this.text = _defaultText})
+    : _dark = false;
+  const AiContentNotice.dark({super.key}) : text = _defaultText, _dark = true;
 
+  static const _defaultText = '内容由AI生成';
   static const bottomSpacing = 20.0;
   static const keyboardSpacing = 8.0;
 
@@ -16,12 +18,13 @@ class AiContentNotice extends StatelessWidget {
       ? 10.0
       : 0.0;
 
+  final String text;
   final bool _dark;
 
   @override
   Widget build(BuildContext context) => Center(
     child: Text(
-      '内容由AI生成',
+      text,
       textAlign: TextAlign.center,
       textScaler: TextScaler.noScaling,
       style: TextStyle(

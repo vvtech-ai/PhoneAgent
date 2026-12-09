@@ -1,11 +1,16 @@
+import '../../support/retained_tooltip_finder.dart';
 import '../../support/translation_directory_fixture.dart';
+
 import 'package:phone_agent/features/translation/data/api_translation_directory.dart';
+
 import 'translation_model_identity_test.dart' show multiModels;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/app/translation_providers.dart';
 import 'package:phone_agent/features/translation/presentation/widgets/domestic_translation_model_sheet.dart';
 import 'package:phone_agent/features/translation/presentation/widgets/native_translation_model_option.dart';
+
 import 'support/domestic_model_sheet_fixture.dart';
 
 void main() {
@@ -110,7 +115,7 @@ void main() {
           .onSelect,
       isNull,
     );
-    await tester.tap(find.byTooltip('关闭'));
+    await tester.tap(findRetainedTooltip('关闭'));
     await tester.pumpAndSettle();
     expect(find.byType(DomesticTranslationModelSheet), findsNothing);
   });

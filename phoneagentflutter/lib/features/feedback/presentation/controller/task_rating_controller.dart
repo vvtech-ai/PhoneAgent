@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../domain/call_evaluation.dart';
 import '../../domain/task_rating.dart';
 import '../../domain/task_rating_draft_store.dart';
@@ -64,16 +66,12 @@ class TaskRatingState {
 class TaskRatingController extends StateNotifier<TaskRatingState> {
   TaskRatingController({
     required this.target,
-    required TaskRatingRepository repository,
-    required TaskRatingDraftStore drafts,
-    required FutureOr<String> clientVersion,
-    Future<void> Function()? onSubmitted,
+    required this._repository,
+    required this._drafts,
+    required this._clientVersion,
+    this._onSubmitted,
     String Function()? newKey,
-  }) : _repository = repository,
-       _drafts = drafts,
-       _clientVersion = clientVersion,
-       _onSubmitted = onSubmitted,
-       _newKey = newKey ?? _randomKey,
+  }) : _newKey = newKey ?? _randomKey,
        super(const TaskRatingState());
   final FeedbackTarget target;
   final TaskRatingRepository _repository;
@@ -111,10 +109,7 @@ class TaskRatingController extends StateNotifier<TaskRatingState> {
     try {
       final version = await _clientVersion;
       if (!mounted || generation != _generation) return;
-      final e = await _repository.eligibility(
-        target,
-        clientVersion: version,
-      );
+      final e = await _repository.eligibility(target, clientVersion: version);
       if (!mounted || generation != _generation) return;
       if (!e.eligible ||
           e.target != target ||

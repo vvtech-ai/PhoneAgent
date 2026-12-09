@@ -6,6 +6,7 @@ import '../../../domain/receipts/call_receipt_status.dart';
 import '../../../domain/receipts/native_call_receipt_presentation.dart';
 import '../call_receipt_phone_mask.dart';
 import 'receipt_sections.dart';
+import '../conversation_message_dock.dart';
 
 bool _isDiagnosticField(ReceiptField field) {
   final key = field.key.trim().toLowerCase();
@@ -127,6 +128,7 @@ class CallReceiptCard extends StatelessWidget {
       children: [
         if (lines.isNotEmpty)
           ReceiptShell(
+            dockPart: 'transcript',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -142,8 +144,14 @@ class CallReceiptCard extends StatelessWidget {
             ),
           ),
         if (receipt.recordingCallId case final id?)
-          if (recordingBuilder != null) recordingBuilder!(id, false),
+          if (recordingBuilder != null)
+            ConversationMessagePart(
+              part: ('recording', id),
+              width: 280,
+              child: recordingBuilder!(id, false),
+            ),
         ReceiptShell(
+          dockPart: 'result',
           gradient: colors,
           borderColor: switch (outcome) {
             CallReceiptOutcome.completed => const Color(0x3334C759),

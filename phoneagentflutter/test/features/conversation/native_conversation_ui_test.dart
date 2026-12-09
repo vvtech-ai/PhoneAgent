@@ -1,5 +1,9 @@
+import 'dart:ui' show Tristate;
+
 import '../../support/pump_ui_transitions.dart';
+
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:phone_agent/features/conversation/presentation/widgets/conversation_header.dart';
@@ -41,7 +45,7 @@ void main() {
         final close = find.byKey(const ValueKey('close-conversation'));
         expect(tester.getSize(close), const Size(52, 52));
         final node = tester.getSemantics(find.bySemanticsLabel('关闭任务对话'));
-        expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
+        expect(node.flagsCollection.isButton, isTrue);
         expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
         // Click the outer hot area beyond the 40-point visible circle.
         await tester.tapAt(tester.getCenter(close) + const Offset(24, 0));
@@ -166,7 +170,7 @@ void main() {
         final finder = find.bySemanticsLabel(label);
         expect(finder, findsOneWidget);
         final node = tester.getSemantics(finder);
-        expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
+        expect(node.flagsCollection.isButton, isTrue);
         expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
         tester.binding.performSemanticsAction(
           ui.SemanticsActionEvent(
@@ -178,7 +182,7 @@ void main() {
       }
       expect([closed, added, toggled, models], [1, 1, 1, 1]);
       final voice = tester.getSemantics(find.bySemanticsLabel('按住说话'));
-      expect(voice.hasFlag(SemanticsFlag.isButton), isTrue);
+      expect(voice.flagsCollection.isButton, isTrue);
       expect(voice.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
       expect(
         voice.getSemanticsData().hasAction(SemanticsAction.longPress),
@@ -208,8 +212,8 @@ void main() {
         expect(find.bySemanticsLabel(label), findsOneWidget);
       }
       final disabled = tester.getSemantics(find.bySemanticsLabel('发送文字'));
-      expect(disabled.hasFlag(SemanticsFlag.hasEnabledState), isTrue);
-      expect(disabled.hasFlag(SemanticsFlag.isEnabled), isFalse);
+      expect(disabled.flagsCollection.isEnabled != Tristate.none, isTrue);
+      expect(disabled.flagsCollection.isEnabled == Tristate.isTrue, isFalse);
       expect(
         disabled.getSemanticsData().hasAction(SemanticsAction.tap),
         isFalse,
@@ -220,7 +224,7 @@ void main() {
       );
       await tester.pumpUntilUiSettled();
       final send = tester.getSemantics(find.bySemanticsLabel('发送文字'));
-      expect(send.hasFlag(SemanticsFlag.isEnabled), isTrue);
+      expect(send.flagsCollection.isEnabled == Tristate.isTrue, isTrue);
       tester.binding.performSemanticsAction(
         ui.SemanticsActionEvent(
           viewId: tester.view.viewId,

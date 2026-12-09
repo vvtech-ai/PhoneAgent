@@ -152,7 +152,7 @@ void main() {
         );
         expect(find.text('· 合成思考内容'), findsOneWidget);
         expect(find.text('AI 思考过程'), findsOneWidget);
-        expect(find.text('Phone Agent'), findsOneWidget);
+        expect(find.text('PhoneAgent'), findsOneWidget);
         expect(find.byType(NativeThinkingSparkles), findsNothing);
         expect(tester.takeException(), isNull);
       },

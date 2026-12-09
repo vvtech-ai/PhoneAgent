@@ -4,7 +4,18 @@ import UIKit
 
 /// Fixed public documents, independent from authentication credentials.
 final class LegalDocumentChannel: NSObject, FlutterPlugin {
-  private weak var host: UIViewController?
+  private static let browsers = NSHashTable<UIViewController>.weakObjects()
+
+  static func isDocumentBrowser(_ controller: UIViewController?) -> Bool {
+    guard let controller else { return false }
+    return browsers.contains(controller)
+  }
+
+  private weak var initialHost: UIViewController?
+  private var registrar: FlutterPluginRegistrar?
+  private var host: UIViewController? {
+    NativeScenePresenter.resolve(registrar, fallback: initialHost)
+  }
 
   static func register(with registrar: FlutterPluginRegistrar) {
     register(with: registrar, host: nil)
@@ -12,7 +23,8 @@ final class LegalDocumentChannel: NSObject, FlutterPlugin {
 
   static func register(with registrar: FlutterPluginRegistrar, host: UIViewController?) {
     let instance = LegalDocumentChannel()
-    instance.host = host
+    instance.initialHost = host
+    instance.registrar = registrar
     let channel = FlutterMethodChannel(name: "phone_agent/legal_documents", binaryMessenger: registrar.messenger())
     registrar.addMethodCallDelegate(instance, channel: channel)
   }
@@ -43,6 +55,8 @@ final class LegalDocumentChannel: NSObject, FlutterPlugin {
       result(FlutterError(code: "UNAVAILABLE", message: "暂时无法打开协议", details: nil)); return
     }
     while let presented = presenter.presentedViewController { presenter = presented }
-    presenter.present(SFSafariViewController(url: url), animated: true) { result(nil) }
+    let browser = SFSafariViewController(url: url)
+    Self.browsers.add(browser)
+    presenter.present(browser, animated: true) { result(nil) }
   }
 }

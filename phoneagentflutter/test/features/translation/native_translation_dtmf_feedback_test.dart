@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
@@ -7,6 +8,7 @@ import 'package:phone_agent/features/translation/data/translation_dtmf_feedback.
 import 'package:phone_agent/features/translation/domain/translation_call_view.dart';
 import 'package:phone_agent/features/translation/presentation/widgets/translation_call_controls.dart';
 import 'package:phone_agent/features/translation/presentation/pages/translation_call_page.dart';
+
 import '../../support/translation_interactive_fixture.dart';
 
 void main() {
@@ -143,87 +145,97 @@ void main() {
   });
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-    testWidgets('input history and pressed cancel are local on $platform', (
-      tester,
-    ) async {
-      var state = const TranslationCallView(
-        phase: TranslationPhase.translating,
-        dialPad: true,
-        dtmfFeedbackAvailable: true,
-      );
-      var sends = 0;
-      Future<void> render({bool reduced = false}) => tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(platform: platform),
-          home: MediaQuery(
-            data: MediaQueryData(disableAnimations: reduced),
-            child: Scaffold(
-              body: Center(
-                child: SizedBox(
-                  width: 320,
-                  child: TranslationCallControls(
-                    state: state,
-                    onMute: () {},
-                    onSpeaker: () {},
-                    onPad: () {},
-                    onDigit: (_) => sends++,
-                    onHangup: () {},
+    testWidgets(
+      'confirmed input and pressed cancel remain separate on $platform',
+      (tester) async {
+        var state = const TranslationCallView(
+          phase: TranslationPhase.translating,
+          dialPad: true,
+          dtmfFeedbackAvailable: true,
+        );
+        var sends = 0;
+        Future<void> render({bool reduced = false}) => tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(platform: platform),
+            home: MediaQuery(
+              data: MediaQueryData(disableAnimations: reduced),
+              child: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 320,
+                    child: TranslationCallControls(
+                      state: state,
+                      onMute: () {},
+                      onSpeaker: () {},
+                      onPad: () {},
+                      onDigit: (_) => sends++,
+                      onHangup: () {},
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-      await render();
-      await tester.pumpAndSettle();
-      final history = find.byKey(const ValueKey('translation-dtmf-history'));
-      final key = find.byKey(const ValueKey('translation-dtmf-1'));
-      if (platform == TargetPlatform.iOS) {
+        );
+        await render();
+        await tester.pumpAndSettle();
+        final history = find.byKey(const ValueKey('translation-dtmf-history'));
+        final entered = find.byKey(
+          const ValueKey('translation-entered-digits'),
+        );
         expect(history, findsNothing);
-        expect(find.byType(AnimatedScale), findsNothing);
-        return;
-      }
-      expect(find.text('请输入按键'), findsOneWidget);
-      final press = await tester.startGesture(tester.getCenter(key));
-      await tester.pump();
-      final scale = find.descendant(
-        of: key,
-        matching: find.byType(AnimatedScale),
-      );
-      expect(tester.widget<AnimatedScale>(scale).scale, .88);
-      await tester.pump(const Duration(milliseconds: 45));
-      final halfway = tester
-          .widget<Transform>(
-            find.descendant(of: key, matching: find.byType(Transform)),
-          )
-          .transform
-          .storage[0];
-      expect(halfway, greaterThan(.88));
-      expect(halfway, lessThan(1));
-      expect(sends, 0);
-      await press.cancel();
-      await tester.pumpAndSettle();
-      expect(tester.widget<AnimatedScale>(scale).scale, 1);
-      expect(sends, 0);
-      for (var i = 0; i < 35; i++) {
-        await tester.tap(key);
+        expect(entered, findsOneWidget);
+        final key = find.byKey(const ValueKey('translation-dtmf-1'));
+        if (platform == TargetPlatform.iOS) {
+          expect(history, findsNothing);
+          expect(find.byType(AnimatedScale), findsNothing);
+          return;
+        }
+        expect(find.text('请输入按键'), findsNothing);
+        final press = await tester.startGesture(tester.getCenter(key));
         await tester.pump();
-      }
-      expect(sends, 35);
-      expect(tester.widget<Text>(history).data, '1' * 32);
-      expect(state.dtmf, isEmpty);
-      state = state.copy(controlsBusy: true);
-      await render();
-      await tester.tap(key);
-      expect(sends, 35);
-      state = state.copy(dialPad: false, controlsBusy: false);
-      await render();
-      state = state.copy(dialPad: true);
-      await render(reduced: true);
-      expect(find.text('请输入按键'), findsOneWidget);
-      expect(find.byType(AnimatedScale), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        final scale = find.descendant(
+          of: key,
+          matching: find.byType(AnimatedScale),
+        );
+        expect(tester.widget<AnimatedScale>(scale).scale, .88);
+        await tester.pump(const Duration(milliseconds: 45));
+        final halfway = tester
+            .widget<Transform>(
+              find.descendant(of: key, matching: find.byType(Transform)),
+            )
+            .transform
+            .storage[0];
+        expect(halfway, greaterThan(.88));
+        expect(halfway, lessThan(1));
+        expect(sends, 0);
+        await press.cancel();
+        await tester.pumpAndSettle();
+        expect(tester.widget<AnimatedScale>(scale).scale, 1);
+        expect(sends, 0);
+        for (var i = 0; i < 35; i++) {
+          await tester.tap(key);
+          await tester.pump();
+        }
+        expect(sends, 35);
+        expect(tester.widget<Text>(entered).data, isEmpty);
+        expect(state.dtmf, isEmpty);
+        state = state.copy(dtmf: 'confirmed#');
+        await render();
+        expect(tester.widget<Text>(entered).data, 'confirmed#');
+        state = state.copy(controlsBusy: true);
+        await render();
+        await tester.tap(key);
+        expect(sends, 35);
+        state = state.copy(dialPad: false, controlsBusy: false);
+        await render();
+        state = state.copy(dialPad: true);
+        await render(reduced: true);
+        expect(find.text('请输入按键'), findsNothing);
+        expect(tester.widget<Text>(entered).data, 'confirmed#');
+        expect(find.byType(AnimatedScale), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 }

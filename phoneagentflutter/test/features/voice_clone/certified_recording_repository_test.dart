@@ -73,6 +73,35 @@ void main() {
     );
   });
   tearDown(() => repository.close());
+  test('server recovery writes local only and keeps an existing local original', () async {
+    var serverSaves = 0, recovered = 0;
+    final localOnly = CertifiedRecordingRepository(
+      binding: 'dev/account', blobs: blobs, downloads: downloads,
+      isCurrent: () => current,
+      prepareServerSave: () => (_) async { serverSaves++; },
+    );
+    addTearDown(localOnly.close);
+    Future<CertifiedCloneRecording?> recover() async {
+      recovered++;
+      return recordingFixture();
+    }
+    final original = await localOnly.restoreIfMissing(recover);
+    expect(original!.audioSha256, recordingFixture().audioSha256);
+    expect((await localOnly.read()).recording!.audioSha256, original.audioSha256);
+    await localOnly.restoreIfMissing(recover);
+    expect(recovered, 1);
+    expect(blobs.writes, 1);
+    expect(serverSaves, 0);
+  });
+  test('account switch during server recovery never writes downloaded audio', () async {
+    final pending = Completer<CertifiedCloneRecording?>();
+    final restored = repository.restoreIfMissing(() => pending.future);
+    await Future<void>.delayed(Duration.zero);
+    current = false;
+    pending.complete(recordingFixture());
+    await expectLater(restored, throwsA(anything));
+    expect(blobs.writes, 0);
+  });
   test(
     'prepared download never replaces old recording before commit or after cancel',
     () async {
@@ -259,6 +288,12 @@ void main() {
       blobs.readFailure = RecordingStoreFailure.unavailable;
       await expectLater(
         repository.read(),
+        throwsA(RecordingStoreFailure.unavailable),
+      );
+      await expectLater(
+        repository.restoreIfMissing(() async {
+          fail('Storage failure must not trigger a server download');
+        }),
         throwsA(RecordingStoreFailure.unavailable),
       );
       expect(blobs.clears, 0);

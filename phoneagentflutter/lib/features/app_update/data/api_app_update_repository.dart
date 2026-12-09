@@ -1,7 +1,7 @@
-import '../../../../core/network/account_api.dart';
-import '../../../../core/network/account_session.dart';
-import '../../../../core/diagnostics/diagnostic_event.dart';
-import '../../../../core/network/signing/c1_transport.dart';
+import '../../../core/network/account_api.dart';
+import '../../../core/network/account_session.dart';
+import '../../../core/diagnostics/diagnostic_event.dart';
+import '../../../core/network/signing/c1_transport.dart';
 import '../domain/app_update.dart';
 import '../domain/ios_update_link.dart';
 

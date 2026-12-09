@@ -1,7 +1,10 @@
 import 'support/local_storage_channel_fake.dart';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import 'support/contact_remark_test_actions.dart';
 import 'support/pump_ui_transitions.dart';
+
 import 'package:phone_agent/features/contacts/presentation/pages/contact_detail_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +16,7 @@ import 'package:phone_agent/app/phone_agent_app.dart';
 import 'package:phone_agent/features/auth/presentation/controller/auth_providers.dart';
 import 'package:phone_agent/features/contacts/presentation/pages/contacts_route.dart';
 import 'package:phone_agent/features/conversation/presentation/pages/conversation_route.dart';
+
 import '../tool/previews/auth_scenario.dart';
 import '../tool/previews/migration_workbench.dart';
 import '../tool/previews/shell_contacts_preview.dart';
@@ -77,7 +81,7 @@ void main() {
 
         Future<void> key(String value) => tap(find.byKey(ValueKey(value)));
         Future<void> text(String value) => tap(find.text(value));
-        Future<void> backToContacts() => tap(find.byTooltip('返回联系人'));
+        Future<void> backToContacts() => tap(find.bySemanticsLabel('返回联系人'));
 
         await key('scene-app');
         final container = ProviderScope.containerOf(
@@ -134,7 +138,7 @@ void main() {
         expect(ports.openedNumbers, ['2025550102']);
         expect(find.byKey(const ValueKey('dial-country')), findsNothing);
         expect(find.byType(ContactDetailPage), findsOneWidget);
-        expect(find.byTooltip('返回联系人'), findsOneWidget);
+        expect(find.bySemanticsLabel('返回联系人'), findsOneWidget);
 
         await text('发起任务');
         expect(find.text('同声传译'), findsNothing);

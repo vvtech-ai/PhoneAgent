@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/translation/domain/translation_call_environment.dart';
 import 'package:phone_agent/features/translation/domain/translation_call_view.dart';
@@ -84,7 +83,7 @@ void main() {
                   final node = tester.getSemantics(
                     find.bySemanticsLabel('$label ${status.label}'),
                   );
-                  expect(node.hasFlag(SemanticsFlag.isButton), isFalse);
+                  expect(node.flagsCollection.isButton, isFalse);
                   final bar = find.byKey(ValueKey('translation-health-$label'));
                   expect(tester.getSize(bar), const Size(16, 4));
                   expect(

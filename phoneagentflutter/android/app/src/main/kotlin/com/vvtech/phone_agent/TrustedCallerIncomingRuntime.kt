@@ -22,6 +22,7 @@ class TrustedCallerIncomingRuntime private constructor(private val app: Applicat
     }
 
     internal fun initializeAtStartup() {
+        TrustedCallerSettingsTypography.install(app)
         restoreLegacyHostOverride()
         val debug = app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
         val environment = TrustedCallerEnvironment.resolve(app.packageName, debug)

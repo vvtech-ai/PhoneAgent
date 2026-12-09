@@ -1,4 +1,7 @@
+import '../../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../../../core/design/receipt_tokens.dart';
 import '../../../domain/receipts/batch_receipt.dart';
 import '../../../domain/receipts/call_dialogue.dart';
@@ -13,8 +16,10 @@ class BatchReceiptCard extends StatelessWidget {
     super.key,
     required this.receipt,
     this.recordingBuilder,
+    this.showShortItemStatus = false,
   });
   final BatchReceipt receipt;
+  final bool showShortItemStatus;
   final Widget Function(String callId, bool compact)? recordingBuilder;
   @override
   Widget build(BuildContext context) {
@@ -31,6 +36,7 @@ class BatchReceiptCard extends StatelessWidget {
           ? receipt.headline
           : '本次任务已结束，结果处理异常';
       return NativeBatchReceiptShell(
+        dockPart: 'execution-error',
         title: '执行结果',
         status: '执行异常',
         child: Text(
@@ -50,6 +56,7 @@ class BatchReceiptCard extends StatelessWidget {
           key: ValueKey('${receipt.id}:${item.id}'),
           item: item,
           terminalExecutionError: receipt.isExecutionError,
+          showShortStatus: showShortItemStatus,
           recordingBuilder: recordingBuilder,
         ),
     ];
@@ -57,6 +64,7 @@ class BatchReceiptCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         NativeBatchReceiptShell(
+          dockPart: 'progress',
           title: '批量外呼进度',
           status: receipt.totalCount > 0
               ? '${receipt.completedCount}/${receipt.totalCount}'
@@ -75,17 +83,23 @@ class BatchReceiptCard extends StatelessWidget {
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
                     : const Duration(milliseconds: 300),
-                builder: (context, value, _) => LinearProgressIndicator(
-                  value: value,
-                  minHeight: 7,
-                  borderRadius: BorderRadius.circular(99),
-                  color: const Color(0xFF0A84FF),
-                  backgroundColor: const Color(0xFFE9EDF2),
-                  semanticsLabel: businessUnavailable
+                builder: (context, value, _) => Semantics(
+                  // This is a count of results, not a numeric success rate.
+                  // Preserve the pre-upgrade label/value without the new
+                  // progressBar role, which requires a numeric value.
+                  label: businessUnavailable
                       ? '执行记录数量，业务结果无法确认'
                       : '已产生结果，不代表成功率',
-                  semanticsValue:
-                      '${receipt.completedCount}/${receipt.totalCount}',
+                  value: '${receipt.completedCount}/${receipt.totalCount}',
+                  child: ExcludeSemantics(
+                    child: LinearProgressIndicator(
+                      value: value,
+                      minHeight: 7,
+                      borderRadius: BorderRadius.circular(99),
+                      color: const Color(0xFF0A84FF),
+                      backgroundColor: const Color(0xFFE9EDF2),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 9),
@@ -127,6 +141,7 @@ class BatchReceiptCard extends StatelessWidget {
         ),
         if (!receipt.isRunning)
           NativeBatchReceiptShell(
+            dockPart: 'result',
             title: '执行结果',
             status: businessUnavailable
                 ? '业务结果无法确认'
@@ -190,10 +205,12 @@ class BatchReceiptItemCard extends StatefulWidget {
     super.key,
     required this.item,
     this.terminalExecutionError = false,
+    this.showShortStatus = false,
     this.recordingBuilder,
   });
   final BatchReceiptItem item;
   final bool terminalExecutionError;
+  final bool showShortStatus;
   final Widget Function(String callId, bool compact)? recordingBuilder;
   @override
   State<BatchReceiptItemCard> createState() => _BatchReceiptItemCardState();
@@ -257,7 +274,7 @@ class _BatchReceiptItemCardState extends State<BatchReceiptItemCard> {
         : '';
     final resultLabel = item.status == 'VERIFYING'
         ? '状态待核'
-        : label.isEmpty
+        : widget.showShortStatus || label.isEmpty
         ? fallback
         : label;
     final name = [
@@ -319,9 +336,11 @@ class _BatchReceiptItemCardState extends State<BatchReceiptItemCard> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          textStyle: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
+                          textStyle: AndroidBundledFont.apply(
+                            const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         onPressed: () => setState(() => _expanded = !_expanded),

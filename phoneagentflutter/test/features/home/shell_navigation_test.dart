@@ -1,4 +1,5 @@
 import '../../support/pump_ui_transitions.dart';
+
 import 'package:phone_agent/app/clone_flow_providers.dart';
 import 'package:phone_agent/features/voice_clone/data/preview_clone_creation_port.dart';
 import 'package:phone_agent/features/app_logs/domain/app_log_report.dart';
@@ -18,10 +19,12 @@ import 'package:phone_agent/features/call_models/presentation/pages/call_models_
 import 'package:phone_agent/features/call_models/presentation/pages/call_voices_page.dart';
 import 'package:phone_agent/features/call_models/presentation/widgets/system_voice_preview_host.dart';
 import 'package:phone_agent/features/settings/domain/network_availability.dart';
+
 import '../../support/conversation_fakes.dart';
 import '../../support/shell_fakes.dart';
 import '../../support/initialized_identity.dart';
 import '../../support/granted_task_entry.dart';
+
 import 'package:phone_agent/app/agent_context_providers.dart';
 
 void main() {
@@ -108,6 +111,21 @@ void main() {
       expect(find.byKey(const Key('settings-models')), findsOneWidget);
       await tapKey('settings-models');
       expect(find.byType(CallModelsPage), findsOneWidget);
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      await tester.pumpUntilUiSettled();
+      final modelList = find
+          .descendant(
+            of: find.byType(CallModelsPage),
+            matching: find.byType(ListView),
+          )
+          .first;
+      expect(tester.getRect(modelList).bottom, 740);
+      expect(
+        tester.widget<ListView>(modelList).padding,
+        const EdgeInsets.fromLTRB(14, 8, 14, 50),
+      );
+      tester.view.resetPadding();
+      await tester.pumpUntilUiSettled();
       expect(find.text('Andre'), findsOneWidget);
       expect(find.text('清朗男声'), findsOneWidget);
       await tapKey('voices-DOUBAO');

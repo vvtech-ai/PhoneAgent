@@ -36,7 +36,7 @@ void main() {
           final node = tester.getSemantics(find.bySemanticsLabel(label));
           var buttons = 0;
           void visit(SemanticsNode value) {
-            if (value.hasFlag(SemanticsFlag.isButton)) {
+            if (value.flagsCollection.isButton) {
               buttons++;
             }
             value.visitChildren((child) {

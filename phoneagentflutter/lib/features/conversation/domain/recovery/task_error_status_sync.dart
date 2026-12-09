@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import '../conversation_ids.dart';
 import 'task_error_status_command.dart';
 
@@ -10,22 +11,21 @@ enum TaskErrorSyncEvent {
   requestFailed,
 }
 
-typedef TaskErrorSyncObserver =
-    void Function(TaskErrorSyncEvent, TaskErrorStatusCommand?);
+typedef TaskErrorSyncObserver = void Function(
+  TaskErrorSyncEvent,
+  TaskErrorStatusCommand?,
+);
 
 /// One instance per account lease. No retry timers, generic interrupt reasons,
 /// user-turn replay or audio ownership live here.
 class TaskErrorStatusSync {
   TaskErrorStatusSync({
-    required TaskErrorStatusStore store,
-    required TaskErrorStatusGateway gateway,
-    required bool Function() isCurrent,
+    required this._store,
+    required this._gateway,
+    required this._isCurrent,
     String Function()? nextId,
     this.observe,
-  }) : _store = store,
-       _gateway = gateway,
-       _isCurrent = isCurrent,
-       _nextId = nextId ?? _newCommandId;
+  }) : _nextId = nextId ?? _newCommandId;
 
   static String _newCommandId() {
     final id = newConversationId();

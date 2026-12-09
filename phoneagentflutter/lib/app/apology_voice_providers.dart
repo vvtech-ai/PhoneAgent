@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../features/apology/data/api_apology_voice_port.dart';
 import '../features/apology/domain/apology_voice.dart';
 import '../features/call_models/domain/call_models.dart';
@@ -46,6 +47,7 @@ void bindApologyModelChanges(Ref ref, ConversationController controller) {
               : (
                   modelId: voice.modelId,
                   ready: controller.isOpen && !voice.blocked,
+                  revision: voice.selectionRevision,
                 );
         }),
       );

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import '../../../settings/domain/network_availability.dart';
 import '../../../settings/domain/network_availability_events.dart';
 import 'task_error_status_sync.dart';
@@ -9,8 +10,8 @@ class TaskErrorNetworkRecovery {
   TaskErrorNetworkRecovery(
     this._sync,
     NetworkAvailabilityEvents events, {
-    required bool Function() isCurrent,
-  }) : _isCurrent = isCurrent {
+    required this._isCurrent,
+  }) {
     _subscription = events.watch().listen(
       _accept,
       onError: (Object _) => _accept(NetworkAvailability.unknown),

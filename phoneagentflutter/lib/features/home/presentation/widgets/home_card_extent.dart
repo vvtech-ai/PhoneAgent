@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/shell_tokens.dart';
 import '../../domain/home_config.dart';
 
@@ -31,14 +33,20 @@ double homeCardExtent(
   );
   var height = 126.0;
   for (final card in cards) {
+    final isDiySkill = card.diyVersion != null;
+    final leadingHeight = isDiySkill
+        ? measure('DIY', ShellTokens.diyCardBadge, lines: 1) +
+              ShellTokens.diyCardBadgePadding.vertical
+        : statusHeight;
     height = math.max(
       height,
       34 +
-          statusHeight +
+          leadingHeight +
           14 +
           measure(card.title, ShellTokens.cardTitle) +
-          6 +
-          measure(card.subtitle, ShellTokens.cardSubtitle),
+          (isDiySkill
+              ? 0
+              : 6 + measure(card.subtitle, ShellTokens.cardSubtitle)),
     );
   }
   return height.ceilToDouble();

@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,7 +81,7 @@ void main() {
               (node) =>
                   node.label.contains('Andre') &&
                   !node.label.contains('试听') &&
-                  node.hasFlag(SemanticsFlag.isButton),
+                  node.flagsCollection.isButton,
             );
             final previewNode = tester.getSemantics(preview);
             for (
@@ -109,8 +111,14 @@ void main() {
             final currentNode = tester.getSemantics(
               find.bySemanticsLabel('Andre，清朗男声'),
             );
-            expect(currentNode.hasFlag(SemanticsFlag.isSelected), isTrue);
-            expect(currentNode.hasFlag(SemanticsFlag.isEnabled), isFalse);
+            expect(
+              currentNode.flagsCollection.isSelected == Tristate.isTrue,
+              isTrue,
+            );
+            expect(
+              currentNode.flagsCollection.isEnabled == Tristate.isTrue,
+              isFalse,
+            );
             expect(
               currentNode.getSemanticsData().hasAction(SemanticsAction.tap),
               isFalse,

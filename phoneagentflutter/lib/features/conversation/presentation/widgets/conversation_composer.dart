@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_layout_scope.dart';
+import '../../../../core/design/dou/dou_avoid_region.dart';
+import 'dou_conversation_text_dock_layout.dart';
 import '../../../../core/design/ai_content_notice.dart';
 import '../../../../core/design/conversation_tokens.dart';
+import '../../../../core/design/frosted_scroll_frame.dart';
 import 'voice_composer_binding.dart';
 import 'native_keyboard_mode_icon.dart';
 import 'voice_hold_button.dart';
@@ -11,6 +16,15 @@ import 'native_task_submit_button.dart';
 import 'speech_stop_hold_control.dart';
 import '../controller/task_draft_controller.dart';
 import '../../domain/drafts/task_draft.dart';
+
+/// Keeps the editor/gesture owner mounted while a page places its controls.
+typedef ConversationComposerLayoutBuilder = Widget Function(
+  BuildContext context,
+  Widget composer,
+  Widget voiceControl,
+  bool canChangeContext,
+  bool taskStopControl,
+);
 
 class ConversationComposer extends StatefulWidget {
   const ConversationComposer({
@@ -30,6 +44,7 @@ class ConversationComposer extends StatefulWidget {
     this.stopping = false,
     this.inputBlocked = false,
     this.auxiliaryEnabled = true,
+    this.layoutBuilder,
   });
   final bool voiceMode, canSend;
   final bool compact;
@@ -44,12 +59,14 @@ class ConversationComposer extends StatefulWidget {
   final bool stopping;
   final bool inputBlocked;
   final bool auxiliaryEnabled;
+  final ConversationComposerLayoutBuilder? layoutBuilder;
   @override
   State<ConversationComposer> createState() => _ComposerState();
 }
 
 class _ComposerState extends State<ConversationComposer> {
   final _input = TextEditingController();
+  final _voiceControlKey = GlobalKey();
   bool _speechHold = false;
   bool get _canChangeContext =>
       widget.auxiliaryEnabled &&
@@ -141,13 +158,58 @@ class _ComposerState extends State<ConversationComposer> {
     widget.onToggle();
   }
 
-  Widget _controls() => widget.voiceMode
+  bool get _interruptsSpeech =>
+      !widget.stopping &&
+      (widget.voice?.canInterruptReply == true || _speechHold);
+
+  bool get _showsTaskStop =>
+      !_interruptsSpeech && (widget.onStop != null || widget.stopping);
+
+  Widget _voiceControl(bool inRail) => KeyedSubtree(
+    key: _voiceControlKey,
+    child: _interruptsSpeech
+        ? SpeechStopHoldControl(
+            binding: widget.voice,
+            canStart:
+                !widget.inputBlocked &&
+                widget.canSend &&
+                widget.onStop == null &&
+                !widget.stopping,
+            onHoldChanged: (value) {
+              if (mounted) setState(() => _speechHold = value);
+            },
+            onStop: widget.onStop,
+          )
+        : _showsTaskStop
+        ? NativeTaskSubmitButton(
+            voiceControl: true,
+            canSend: false,
+            onSend: () {},
+            onStop: widget.onStop,
+            stopping: widget.stopping,
+          )
+        : VoiceHoldButton(
+            binding: widget.voice,
+            enabled: !widget.inputBlocked && widget.canSend,
+            hintToLeading: inRail,
+            icon: const Icon(
+              Icons.keyboard_voice_rounded,
+              size: 25,
+              color: Colors.white,
+            ),
+            onUnavailable: () => widget.onNotice('此演练未接语音端口，请切换文字输入'),
+          ),
+  );
+
+  Widget _controls(Widget voiceControl) => widget.voiceMode
       ? SizedBox(
           width: double.infinity,
           height: ConversationTokens.controlSlot,
           child: Stack(
             clipBehavior: Clip.none,
-            alignment: Alignment.center,
+            alignment: DouLayoutScope.metricsOf(context).sideRail
+                ? Alignment.centerRight
+                : Alignment.center,
             children: [
               Positioned(
                 left: 14,
@@ -163,53 +225,23 @@ class _ComposerState extends State<ConversationComposer> {
                   ),
                 ),
               ),
-              if (!widget.stopping &&
-                  (widget.voice?.canInterruptReply == true || _speechHold))
-                SpeechStopHoldControl(
-                  binding: widget.voice,
-                  canStart:
-                      !widget.inputBlocked &&
-                      widget.canSend &&
-                      widget.onStop == null &&
-                      !widget.stopping,
-                  onHoldChanged: (value) {
-                    if (mounted) setState(() => _speechHold = value);
-                  },
-                  onStop: widget.onStop,
-                )
-              else if (widget.onStop != null || widget.stopping)
-                NativeTaskSubmitButton(
-                  voiceControl: true,
-                  canSend: false,
-                  onSend: () {},
-                  onStop: widget.onStop,
-                  stopping: widget.stopping,
-                )
-              else
-                VoiceHoldButton(
-                  binding: widget.voice,
-                  enabled: !widget.inputBlocked && widget.canSend,
-                  icon: const Icon(
-                    Icons.keyboard_voice_rounded,
-                    size: 25,
-                    color: Colors.white,
+              voiceControl,
+              if (!DouLayoutScope.metricsOf(context).sideRail)
+                Positioned(
+                  right: 16,
+                  child: _sideButton(
+                    key: const ValueKey('toggle-text'),
+                    label: '切换到文字输入',
+                    onTap: _toggle,
+                    icon: const NativeKeyboardModeIcon(),
                   ),
-                  onUnavailable: () => widget.onNotice('此演练未接语音端口，请切换文字输入'),
                 ),
-              Positioned(
-                right: 16,
-                child: _sideButton(
-                  key: const ValueKey('toggle-text'),
-                  label: '切换到文字输入',
-                  onTap: _toggle,
-                  icon: const NativeKeyboardModeIcon(),
-                ),
-              ),
             ],
           ),
         )
       : ConversationTextDock(
           compact: widget.compact,
+          showModeControl: !DouLayoutScope.metricsOf(context).sideRail,
           controller: _input,
           enabled: widget.canSend,
           onChanged: (_) {
@@ -233,6 +265,24 @@ class _ComposerState extends State<ConversationComposer> {
 
   @override
   Widget build(BuildContext context) {
+    final inRail =
+        DouLayoutScope.metricsOf(context).sideRail &&
+        widget.layoutBuilder != null;
+    final voiceControl = _voiceControl(inRail);
+    final composer = Builder(
+      builder: (context) => _composer(context, voiceControl, inRail),
+    );
+    return widget.layoutBuilder?.call(
+          context,
+          composer,
+          voiceControl,
+          _canChangeContext,
+          _showsTaskStop,
+        ) ??
+        composer;
+  }
+
+  Widget _composer(BuildContext context, Widget voiceControl, bool inRail) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final noticeAdjustment = AiContentNotice.iosSafeAreaAdjustment(context);
     // Scaffold removes consumed viewInsets from its body after resizing. Read
@@ -240,7 +290,14 @@ class _ComposerState extends State<ConversationComposer> {
     final keyboardVisible =
         MediaQuery.viewInsetsOf(context).bottom > 0 ||
         View.of(context).viewInsets.bottom > 0;
-    return AnimatedPadding(
+    final dou = DouLayoutScope.metricsOf(context);
+    final useBottomMask =
+        dou.enabled &&
+        !dou.sideRail &&
+        DouLayoutScope.dataOf(context).innerDisplay &&
+        MediaQuery.orientationOf(context) == Orientation.portrait;
+    const maskFade = 12.0;
+    final contents = AnimatedPadding(
       duration: reduceMotion
           ? Duration.zero
           : ConversationTokens.motionDuration,
@@ -256,17 +313,84 @@ class _ComposerState extends State<ConversationComposer> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          NativeConversationModelSelector(
-            key: const ValueKey('conversation-model'),
-            name: widget.modelName,
-            onPressed: _canChangeContext ? widget.onModels : null,
-          ),
-          const SizedBox(height: 8),
-          _controls(),
+          if (!inRail)
+            SizedBox(
+              height: dou.sideRail && widget.voiceMode
+                  ? (MediaQuery.textScalerOf(context).scale(16) + 12).clamp(
+                          48.0,
+                          double.infinity,
+                        ) +
+                        64 +
+                        MediaQuery.textScalerOf(context).scale(16)
+                  : null,
+              child: AnimatedAlign(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : ConversationTokens.motionDuration,
+                heightFactor: 1,
+                alignment: dou.sideRail && widget.voiceMode
+                    ? (widget.voice?.guideHint.isNotEmpty == true
+                          ? Alignment.topRight
+                          : Alignment.bottomRight)
+                    : Alignment.bottomLeft,
+                child: NativeConversationModelSelector(
+                  key: const ValueKey('conversation-model'),
+                  name: widget.modelName,
+                  onPressed: _canChangeContext ? widget.onModels : null,
+                ),
+              ),
+            ),
+          if (!inRail || !widget.voiceMode) ...[
+            const SizedBox(height: 8),
+            DouAvoidRegion(child: _controls(voiceControl)),
+          ],
           SizedBox(height: 8 + noticeAdjustment),
           const ConversationAiContentNotice(),
         ],
       ),
     );
+    final composer = !dou.enabled
+        ? contents
+        : DouConversationTextDockLayout(
+            wide: dou.wide && !widget.voiceMode,
+            canMove: _canChangeContext,
+            child: DecoratedBox(
+              key: const ValueKey('dou-composer-backdrop'),
+              decoration: BoxDecoration(
+                // The DOU input floats above the timeline. Fade messages under
+                // its surface without shrinking the scroll viewport.
+                gradient: widget.voiceMode || useBottomMask
+                    ? null
+                    : const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: [0, .25],
+                        colors: [
+                          Color(0x00F3F6FB),
+                          ConversationTokens.textSurface,
+                        ],
+                      ),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
+              ),
+              child: Stack(
+                fit: StackFit.passthrough,
+                children: [
+                  if (useBottomMask)
+                    const Positioned.fill(
+                      child: AbsorbPointer(
+                        child: FrostedScrollSurface(
+                          tint: Color(0x00EAF0F6),
+                          fadeExtent: maskFade,
+                        ),
+                      ),
+                    ),
+                  contents,
+                ],
+              ),
+            ),
+          );
+    return composer;
   }
 }

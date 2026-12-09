@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A18850000000000000000051 /* HabitCallObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = A18850000000000000000052; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		189FD4060060D69A62B0EF8A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 747E0929FB2FEA7AF0540FFC /* Foundation.framework */; };
 		1A117E000000000000000002 /* InviteChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A117E000000000000000001 /* InviteChannel.swift */; };
@@ -51,11 +52,27 @@
 		C071AC750000000000000092 /* AppInfoChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C071AC750000000000000091 /* AppInfoChannel.swift */; };
 		C071AC750000000000000094 /* IosUpdateChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C071AC750000000000000093 /* IosUpdateChannel.swift */; };
 		C73F47ABD86D31942E50B643 /* TrustedNotificationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A3114E1FFF5F068FE2FBC8E /* TrustedNotificationPolicy.swift */; };
+		D0A270010000000000000002 /* DouLayoutChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A270010000000000000001 /* DouLayoutChannel.swift */; };
 		D1A690570000000000000002 /* DiagnosticDirectoryChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A690570000000000000001 /* DiagnosticDirectoryChannel.swift */; };
 		D1A690580000000000000002 /* LocalStorageChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A690580000000000000001 /* LocalStorageChannel.swift */; };
 		D8C1382131C526B242EFFE3A /* TrustedIdentityActivityAdmission.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17984D3DF5A1B10C47CD129 /* TrustedIdentityActivityAdmission.swift */; };
 		F037105FD018F7708496B3BA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 940675A777CDF77395B63256 /* Assets.xcassets */; };
 		F09E9414D5691457101E86D4 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 747E0929FB2FEA7AF0540FFC /* Foundation.framework */; };
+		F34790000000000000000003 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34790000000000000000001 /* SceneDelegate.swift */; };
+		F34790000000000000000004 /* NativeScenePresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34790000000000000000002 /* NativeScenePresenter.swift */; };
+		A18850000000000000000020 = {isa = PBXBuildFile; fileRef = A18850000000000000000001; };
+		A18850000000000000000021 = {isa = PBXBuildFile; fileRef = A18850000000000000000002; };
+		A18850000000000000000022 = {isa = PBXBuildFile; fileRef = A18850000000000000000003; };
+		A18850000000000000000023 = {isa = PBXBuildFile; fileRef = A18850000000000000000003; };
+		A18850000000000000000024 = {isa = PBXBuildFile; fileRef = A18850000000000000000004; };
+		A18850000000000000000025 = {isa = PBXBuildFile; fileRef = A18850000000000000000005; };
+		A18850000000000000000026 = {isa = PBXBuildFile; fileRef = A18850000000000000000006; };
+		A18850000000000000000027 = {isa = PBXBuildFile; fileRef = A18850000000000000000007; };
+		A1885000000000000000004A = {isa = PBXBuildFile; fileRef = A1885000000000000000004B; };
+		A18850000000000000000028 = {isa = PBXBuildFile; fileRef = A18850000000000000000008; };
+		A18850000000000000000029 = {isa = PBXBuildFile; fileRef = A18850000000000000000010; };
+		A18850000000000000000030 = {isa = PBXBuildFile; fileRef = A18850000000000000000031; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A18850000000000000000043 /* WatchHabitPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A18850000000000000000044; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -79,6 +96,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 5E7E2899EB78F0284C026016;
 			remoteInfo = TrustedIdentityLiveActivity;
+		};
+		A18850000000000000000032 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D;
+			proxyType = 1;
+			remoteGlobalIDString = A18850000000000000000033;
+			remoteInfo = PhoneAgentWatch;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -105,9 +129,19 @@
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A18850000000000000000034 = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (A18850000000000000000030,);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A18850000000000000000052 /* HabitCallObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitCallObserver.swift; sourceTree = "<group>"; };
 		018909D2480D15D373C08AF3 /* TranslationCallAudioChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationCallAudioChannel.swift; sourceTree = "<group>"; };
 		02558EC097E63DFB30F3B49C /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		0D67A865E025AAB00BDB8807 /* TrustedIdentityActivityManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrustedIdentityActivityManager.swift; sourceTree = "<group>"; };
@@ -168,12 +202,29 @@
 		C071AC750000000000000091 /* AppInfoChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfoChannel.swift; sourceTree = "<group>"; };
 		C071AC750000000000000093 /* IosUpdateChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosUpdateChannel.swift; sourceTree = "<group>"; };
 		C7655A7D4CD7C4B93C907F2C /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		D0A270010000000000000001 /* DouLayoutChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DouLayoutChannel.swift; sourceTree = "<group>"; };
 		D1A690570000000000000001 /* DiagnosticDirectoryChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticDirectoryChannel.swift; sourceTree = "<group>"; };
 		D1A690580000000000000001 /* LocalStorageChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalStorageChannel.swift; sourceTree = "<group>"; };
 		D7D1803A3CBB2BDB601A65F3 /* TrustedIdentityActivityProjection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrustedIdentityActivityProjection.swift; sourceTree = "<group>"; };
 		DB168E865A895E495937CD0C /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		E50381CAEF6C468EF39503B3 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		F34790000000000000000001 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		F34790000000000000000002 /* NativeScenePresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeScenePresenter.swift; sourceTree = "<group>"; };
 		FEBBC029431686330ABABE87 /* DomesticRecordingChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomesticRecordingChannel.swift; sourceTree = "<group>"; };
+		A18850000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRecordingChannel.swift"; sourceTree = "<group>"; };
+		A18850000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRecordingInbox.swift"; sourceTree = "<group>"; };
+		A18850000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRecordingShared/WatchRecordingEnvelope.swift"; sourceTree = SOURCE_ROOT; };
+		A18850000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PhoneAgentWatchApp.swift"; sourceTree = "<group>"; };
+		A18850000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRecordingView.swift"; sourceTree = "<group>"; };
+		A18850000000000000000006 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRecordingSync.swift"; sourceTree = "<group>"; };
+		A18850000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRecordingQueue.swift"; sourceTree = "<group>"; };
+		A1885000000000000000004B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchAudioSegments.swift"; sourceTree = "<group>"; };
+		A18850000000000000000008 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchAudioRecorder.swift"; sourceTree = "<group>"; };
+		A18850000000000000000009 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Watch.xcconfig"; sourceTree = "<group>"; };
+		A18850000000000000000010 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		A18850000000000000000011 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		A18850000000000000000031 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PhoneAgentWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A18850000000000000000044 /* WatchHabitPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchHabitPlayer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -248,6 +299,8 @@
 			children = (
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
+				A18850000000000000000035 /* PhoneAgentWatch */,
+				A18850000000000000000003 /* WatchRecordingEnvelope.swift */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				9E41E6DF9CA77DCD6105A776 /* Pods */,
@@ -261,6 +314,7 @@
 			isa = PBXGroup;
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
+				A18850000000000000000031 /* PhoneAgentWatch.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				9197487D85304B5BA4774BC3 /* TrustedIdentityLiveActivity.appex */,
 				BF5D0011DB88A92D651749AF /* TrustedCallerNotificationService.appex */,
@@ -279,6 +333,13 @@
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
+				A18850000000000000000001 /* WatchRecordingChannel.swift */,
+				A18850000000000000000052 /* HabitCallObserver.swift */,
+				A18850000000000000000044 /* WatchHabitPlayer.swift */,
+				A18850000000000000000002 /* WatchRecordingInbox.swift */,
+				D0A270010000000000000001 /* DouLayoutChannel.swift */,
+				F34790000000000000000002 /* NativeScenePresenter.swift */,
+				F34790000000000000000001 /* SceneDelegate.swift */,
 				1A117E000000000000000001 /* InviteChannel.swift */,
 				1A18A1000000000000000001 /* NativeParagraphChannel.swift */,
 				1E6A10000000000000000001 /* LegalDocumentChannel.swift */,
@@ -356,6 +417,12 @@
 			path = TrustedCallerNotificationService;
 			sourceTree = "<group>";
 		};
+		A18850000000000000000035 = {
+			isa = PBXGroup;
+			children = (A18850000000000000000004, A18850000000000000000005, A18850000000000000000006, A18850000000000000000007, A18850000000000000000008, A1885000000000000000004B, A18850000000000000000009, A18850000000000000000010, A18850000000000000000011,);
+			path = PhoneAgentWatch;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -423,6 +490,7 @@
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				9C331D5DC2D02B55B1729D24 /* Embed App Extensions */,
+				A18850000000000000000034 /* Embed Watch Content */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				3F45F4EF2D4CADCFB7D6C206 /* [CP] Embed Pods Frameworks */,
 				98826C5B790E792567818786 /* [CP] Copy Pods Resources */,
@@ -433,10 +501,22 @@
 			dependencies = (
 				62A34160C06CB1B67AC880C6 /* PBXTargetDependency */,
 				0DD6D87E37E6311B4F40D680 /* PBXTargetDependency */,
+				A18850000000000000000036 /* PhoneAgentWatch dependency */,
 			);
 			name = Runner;
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A18850000000000000000033 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A18850000000000000000037;
+			buildPhases = (A18850000000000000000038, A18850000000000000000039,);
+			buildRules = ();
+			dependencies = ();
+			name = PhoneAgentWatch;
+			productName = PhoneAgentWatch;
+			productReference = A18850000000000000000031;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -473,6 +553,7 @@
 			projectRoot = "";
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
+				A18850000000000000000033 /* PhoneAgentWatch */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				5E7E2899EB78F0284C026016 /* TrustedIdentityLiveActivity */,
 				42002A506DBB156C37B03C67 /* TrustedCallerNotificationService */,
@@ -512,6 +593,12 @@
 			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A18850000000000000000039 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (A18850000000000000000029,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
@@ -563,13 +650,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -608,7 +691,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\n/usr/bin/env python3 \"${SRCROOT}/../scripts/ios_invite_config.py\" preflight\n/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+			shellScript = "set -e\n/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
 		};
 		98826C5B790E792567818786 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -618,13 +701,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-Runner/Pods-Runner-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -679,6 +758,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				A18850000000000000000020 /* WatchRecordingChannel.swift in Sources */,
+				A18850000000000000000051 /* HabitCallObserver.swift in Sources */,
+				A18850000000000000000043 /* WatchHabitPlayer.swift in Sources */,
+				A18850000000000000000021 /* WatchRecordingInbox.swift in Sources */,
+				A18850000000000000000022 /* WatchRecordingEnvelope.swift in Sources */,
+				D0A270010000000000000002 /* DouLayoutChannel.swift in Sources */,
+				F34790000000000000000004 /* NativeScenePresenter.swift in Sources */,
+				F34790000000000000000003 /* SceneDelegate.swift in Sources */,
 				1A117E000000000000000002 /* InviteChannel.swift in Sources */,
 				1A18A1000000000000000002 /* NativeParagraphChannel.swift in Sources */,
 				1E6A10000000000000000002 /* LegalDocumentChannel.swift in Sources */,
@@ -722,6 +809,12 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A18850000000000000000038 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (A18850000000000000000023, A18850000000000000000024, A18850000000000000000025, A18850000000000000000026, A18850000000000000000027, A18850000000000000000028, A1885000000000000000004A,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -741,6 +834,11 @@
 			name = TrustedIdentityLiveActivity;
 			target = 5E7E2899EB78F0284C026016 /* TrustedIdentityLiveActivity */;
 			targetProxy = CE3448153B4986588B888226 /* PBXContainerItemProxy */;
+		};
+		A18850000000000000000036 = {
+			isa = PBXTargetDependency;
+			target = A18850000000000000000033;
+			targetProxy = A18850000000000000000032;
 		};
 /* End PBXTargetDependency section */
 
@@ -809,9 +907,10 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
+				PHONEAGENT_DISPLAY_NAME = "PhoneAgent test";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Profile;
@@ -824,7 +923,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/RunnerDebug.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 425F285BQA;
+				DEVELOPMENT_TEAM = $(PHONEAGENT_DEVELOPMENT_TEAM);
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				INVITE_ASSOCIATED_DOMAIN = "$(PHONEAGENT_INVITE_DOMAIN_$(PHONEAGENT_IOS_ENV))";
@@ -834,13 +933,15 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PHONEAGENT_DISPLAY_NAME = "PhoneAgent test";
 				PHONEAGENT_IOS_ENV = dev;
 				PHONEAGENT_TRUSTED_SDK_ENV = "$(PHONEAGENT_TRUSTED_SDK_ENV_$(PHONEAGENT_IOS_ENV))";
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent.test;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.demo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 				TRUSTED_CALLER_APNS_ENVIRONMENT = development;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -855,7 +956,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent.test.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.demo.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -873,7 +974,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent.test.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.demo.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
@@ -889,7 +990,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent.test.RunnerTests;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.demo.RunnerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
@@ -904,7 +1005,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 425F285BQA;
+				DEVELOPMENT_TEAM = $(PHONEAGENT_DEVELOPMENT_TEAM);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TrustedIdentityLiveActivity/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
@@ -914,12 +1015,14 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent.KXLiveActivityExtension;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.KXLiveActivityExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -932,7 +1035,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 425F285BQA;
+				DEVELOPMENT_TEAM = $(PHONEAGENT_DEVELOPMENT_TEAM);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TrustedCallerNotificationService/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
@@ -942,12 +1045,14 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent.test.KXPushServiceExtension;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.demo.KXPushServiceExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Profile;
@@ -960,7 +1065,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 425F285BQA;
+				DEVELOPMENT_TEAM = $(PHONEAGENT_DEVELOPMENT_TEAM);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TrustedIdentityLiveActivity/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
@@ -970,12 +1075,14 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent.test.KXLiveActivityExtension;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.demo.KXLiveActivityExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -1031,8 +1138,9 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				PHONEAGENT_DISPLAY_NAME = "PhoneAgent test";
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -1081,11 +1189,12 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
+				PHONEAGENT_DISPLAY_NAME = PhoneAgent;
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -1098,7 +1207,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/RunnerDebug.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 425F285BQA;
+				DEVELOPMENT_TEAM = $(PHONEAGENT_DEVELOPMENT_TEAM);
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				INVITE_ASSOCIATED_DOMAIN = "$(PHONEAGENT_INVITE_DOMAIN_$(PHONEAGENT_IOS_ENV))";
@@ -1108,14 +1217,16 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PHONEAGENT_DISPLAY_NAME = "PhoneAgent test";
 				PHONEAGENT_IOS_ENV = dev;
 				PHONEAGENT_TRUSTED_SDK_ENV = "$(PHONEAGENT_TRUSTED_SDK_ENV_$(PHONEAGENT_IOS_ENV))";
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent.test;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.demo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 				TRUSTED_CALLER_APNS_ENVIRONMENT = development;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -1129,7 +1240,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 425F285BQA;
+				DEVELOPMENT_TEAM = $(PHONEAGENT_DEVELOPMENT_TEAM);
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Runner/Info.plist;
 				INVITE_ASSOCIATED_DOMAIN = "$(PHONEAGENT_INVITE_DOMAIN_$(PHONEAGENT_IOS_ENV))";
@@ -1139,13 +1250,15 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PHONEAGENT_DISPLAY_NAME = PhoneAgent;
 				PHONEAGENT_IOS_ENV = prod;
 				PHONEAGENT_TRUSTED_SDK_ENV = "$(PHONEAGENT_TRUSTED_SDK_ENV_$(PHONEAGENT_IOS_ENV))";
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 				TRUSTED_CALLER_APNS_ENVIRONMENT = production;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -1159,7 +1272,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 425F285BQA;
+				DEVELOPMENT_TEAM = $(PHONEAGENT_DEVELOPMENT_TEAM);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TrustedIdentityLiveActivity/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
@@ -1169,12 +1282,14 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent.test.KXLiveActivityExtension;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.demo.KXLiveActivityExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Profile;
@@ -1187,7 +1302,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 425F285BQA;
+				DEVELOPMENT_TEAM = $(PHONEAGENT_DEVELOPMENT_TEAM);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TrustedCallerNotificationService/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
@@ -1197,12 +1312,14 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent.KXPushServiceExtension;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.KXPushServiceExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -1215,7 +1332,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = 425F285BQA;
+				DEVELOPMENT_TEAM = $(PHONEAGENT_DEVELOPMENT_TEAM);
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TrustedCallerNotificationService/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
@@ -1225,14 +1342,34 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.chaken.phoneagent.test.KXPushServiceExtension;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.demo.KXPushServiceExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
+		};
+		A18850000000000000000040 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A18850000000000000000009;
+			buildSettings = { INFOPLIST_KEY_WKCompanionAppBundleIdentifier = org.example.phoneagent.demo; PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.demo.watchkitapp; PRODUCT_NAME = "$(TARGET_NAME)"; };
+			name = Debug;
+		};
+		A18850000000000000000041 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A18850000000000000000009;
+			buildSettings = { INFOPLIST_KEY_WKCompanionAppBundleIdentifier = org.example.phoneagent.demo; PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.demo.watchkitapp; PRODUCT_NAME = "$(TARGET_NAME)"; };
+			name = Profile;
+		};
+		A18850000000000000000042 = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A18850000000000000000009;
+			buildSettings = { INFOPLIST_KEY_WKCompanionAppBundleIdentifier = org.example.phoneagent; PRODUCT_BUNDLE_IDENTIFIER = org.example.phoneagent.watchkitapp; PRODUCT_NAME = "$(TARGET_NAME)"; };
+			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
@@ -1287,7 +1424,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A18850000000000000000037 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A18850000000000000000040, A18850000000000000000041, A18850000000000000000042,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+
 	};
 	rootObject = 97C146E61CF9000F007C117D /* Project object */;
 }

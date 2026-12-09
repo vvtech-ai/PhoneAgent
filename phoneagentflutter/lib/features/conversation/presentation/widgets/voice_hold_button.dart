@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/conversation_tokens.dart';
 import '../controller/voice_input_state.dart';
 import 'voice_composer_binding.dart';
@@ -13,11 +14,13 @@ class VoiceHoldButton extends StatefulWidget {
     required this.enabled,
     required this.icon,
     required this.onUnavailable,
+    this.hintToLeading = false,
   });
   final VoiceComposerBinding? binding;
   final bool enabled;
   final Widget icon;
   final VoidCallback onUnavailable;
+  final bool hintToLeading;
   @override
   State<VoiceHoldButton> createState() => _VoiceHoldButtonState();
 }
@@ -115,6 +118,7 @@ class _VoiceHoldButtonState extends State<VoiceHoldButton> {
           widget.binding?.onCancel();
         },
         child: NativeVoicePressFeedback(
+          hintToLeading: widget.hintToLeading,
           active: active,
           cancel: _cancelArmed,
           cancelEpoch: _cancelEpoch,

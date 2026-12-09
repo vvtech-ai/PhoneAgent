@@ -68,6 +68,7 @@ class TaskPageMapper {
       taskId: kind == TaskRecordKind.legacyTask ? id : null,
       callId: kind == TaskRecordKind.translation ? id : null,
       scene: text('sceneType'),
+      diySkillName: text('diySkillName'),
       summary: text('detail'),
       startedAt: text('createdAt'),
       timestamp: text('updatedAt').isEmpty

@@ -64,6 +64,20 @@ void main() {
         await _pump(tester, platform, scale, port, device);
         await tester.tap(find.byKey(const ValueKey('tab-1')));
         await tester.pumpAndSettle();
+        if (platform == TargetPlatform.iOS) {
+          expect(find.text('允许访问通讯录？'), findsNothing);
+          expect(_selected(tester), 1);
+          expect(device.reads, 1);
+          expect(port.requests, 1);
+          await tester.tap(find.byKey(const ValueKey('tab-1')));
+          await tester.pumpAndSettle();
+          expect(device.reads, 2);
+          expect(port.requests, 1);
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpAndSettle();
+          return;
+        }
         expect(find.text('原页面'), findsOneWidget);
         expect(_selected(tester), 0);
         expect(device.reads, 0);
@@ -150,10 +164,12 @@ void main() {
         );
         await tester.tap(find.byKey(const ValueKey('tab-1')));
         await tester.pumpAndSettle();
-        await tester.tap(
-          find.byKey(const ValueKey('contacts-permission-confirm')),
-        );
-        await tester.pumpAndSettle();
+        if (platform == TargetPlatform.android) {
+          await tester.tap(
+            find.byKey(const ValueKey('contacts-permission-confirm')),
+          );
+          await tester.pumpAndSettle();
+        }
         expect(find.text('开启通讯录权限'), findsOneWidget);
         expect(_selected(tester), 0);
         await tester.tap(
@@ -182,10 +198,13 @@ void main() {
       await _pump(tester, platform, 1, port, device);
       await tester.tap(find.byKey(const ValueKey('tab-1')));
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.byKey(const ValueKey('contacts-permission-confirm')),
-      );
-      await tester.pumpAndSettle();
+      if (platform == TargetPlatform.android) {
+        await tester.tap(
+          find.byKey(const ValueKey('contacts-permission-confirm')),
+        );
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('允许访问通讯录？'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('tab-2')));
       await tester.pumpAndSettle();
       port.pending!.complete(
@@ -199,10 +218,12 @@ void main() {
       await tester.pumpAndSettle();
     });
   }
-  testWidgets('iOS consent fades without changing card size or center', (
+  testWidgets('iOS settings guidance keeps card size and center', (
     tester,
   ) async {
-    final port = _Port(), device = _Device();
+    final port = _Port()
+      ..current = const ContactAuthorization(ContactAccess.denied);
+    final device = _Device();
     await _pump(tester, TargetPlatform.iOS, 1, port, device);
     await tester.tap(find.byKey(const ValueKey('tab-1')));
     await tester.pump();
@@ -225,8 +246,8 @@ void main() {
     await _pump(tester, TargetPlatform.iOS, 1, port, device);
     await tester.tap(find.byKey(const ValueKey('tab-1')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('contacts-permission-confirm')));
-    await tester.pumpAndSettle();
+    expect(find.text('允许访问通讯录？'), findsNothing);
+    expect(port.requests, 1);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(ContactTabEntryGate, skipOffstage: false)),
     );

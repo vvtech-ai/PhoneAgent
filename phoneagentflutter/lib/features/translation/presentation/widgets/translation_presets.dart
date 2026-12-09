@@ -1,4 +1,10 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
+import '../../../../core/design/dou/dou_layout_scope.dart';
+
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
+
 import 'package:flutter/material.dart';
+
 import 'native_translation_preset_options.dart';
 export 'native_translation_preset_options.dart'
     show TranslationOptions, NativeTranslationPresetSwitchRow;
@@ -48,7 +54,7 @@ Future<bool> showTranslationPresets(
   Set<String>? callerLanguageCodes,
   Set<String>? peerLanguageCodes,
 }) async =>
-    await showGeneralDialog<bool>(
+    await showDouGeneralDialog<bool>(
       context: context,
       useRootNavigator: false,
       barrierDismissible: true,
@@ -63,7 +69,12 @@ Future<bool> showTranslationPresets(
         alignment: Alignment.bottomCenter,
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: 460,
+            maxWidth:
+                DouLayoutScope.dataOf(context).enabled &&
+                    MediaQuery.sizeOf(context).width >= 620 &&
+                    MediaQuery.sizeOf(context).aspectRatio > 1
+                ? 620
+                : 460,
             maxHeight:
                 MediaQuery.sizeOf(context).height -
                 MediaQuery.paddingOf(context).top,
@@ -152,26 +163,31 @@ class _PresetsBodyState extends State<_PresetsBody> {
                   ),
                   Transform.translate(
                     offset: Offset(
-                      Theme.of(context).platform == TargetPlatform.iOS ? 10 : 0,
+                      Theme.of(context).platform == TargetPlatform.iOS &&
+                              !DouLayoutScope.dataOf(context).enabled
+                          ? 10
+                          : 0,
                       0,
                     ),
                     child: SizedBox.square(
                       dimension: 44,
-                      child: IconButton(
-                        key: const ValueKey('translation-presets-close'),
-                        tooltip: '关闭',
-                        padding: EdgeInsets.zero,
-                        onPressed: () => _finish(false),
-                        icon: Theme.of(context).platform == TargetPlatform.iOS
-                            ? const CustomPaint(
-                                size: Size.square(20),
-                                painter: _PresetCloseGlyph(),
-                              )
-                            : const Icon(
-                                Icons.close,
-                                size: 20,
-                                color: Color(0xFF667085),
-                              ),
+                      child: NativeTooltipSemantics(
+                        child: IconButton(
+                          key: const ValueKey('translation-presets-close'),
+                          tooltip: '关闭',
+                          padding: EdgeInsets.zero,
+                          onPressed: () => _finish(false),
+                          icon: Theme.of(context).platform == TargetPlatform.iOS
+                              ? const CustomPaint(
+                                  size: Size.square(20),
+                                  painter: _PresetCloseGlyph(),
+                                )
+                              : const Icon(
+                                  Icons.close,
+                                  size: 20,
+                                  color: Color(0xFF667085),
+                                ),
+                        ),
                       ),
                     ),
                   ),
@@ -231,9 +247,10 @@ class _PresetsBodyState extends State<_PresetsBody> {
                       vertical: 16,
                     ),
                     textStyle: TextStyle(
-                      fontFamily: Theme.of(
-                        context,
-                      ).textTheme.labelLarge?.fontFamily,
+                      fontFamily: Theme.of(context)
+                          .textTheme
+                          .labelLarge
+                          ?.fontFamily,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),

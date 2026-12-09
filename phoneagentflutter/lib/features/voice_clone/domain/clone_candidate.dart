@@ -61,6 +61,10 @@ class CloneCandidate {
   bool get ready =>
       status == CloneCandidateStatus.ready &&
       billing == CloneBillingStatus.charged;
+  bool get published =>
+      status == CloneCandidateStatus.confirmed &&
+      billing == CloneBillingStatus.charged &&
+      providerAssetId.isNotEmpty;
 
   /// Match the native failure policy; never show provider/HTTP internals.
   String get failureMessage {

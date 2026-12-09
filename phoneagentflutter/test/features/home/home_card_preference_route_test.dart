@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phone_agent/core/design/dou/dou_layout_scope.dart';
 import 'package:phone_agent/app/business_providers.dart';
 import 'package:phone_agent/app/home_card_preference_providers.dart';
 import 'package:phone_agent/features/home/domain/home_card_preferences.dart';
@@ -30,6 +31,7 @@ const cards = [
 ];
 
 class _Store implements HomeCardPreferenceRepository {
+  int writes = 0;
   HomeCardPreferences value = const HomeCardPreferences();
   Completer<HomeCardPreferences>? pending;
   bool failed = false;
@@ -41,6 +43,7 @@ class _Store implements HomeCardPreferenceRepository {
 
   @override
   Future<void> save(HomeCardPreferences value) async {
+    writes++;
     this.value = value;
   }
 }
@@ -54,61 +57,76 @@ class _Home implements HomeRepository {
 }
 
 void main() {
-  testWidgets('card visibility, ordering and reset render published defaults', (
-    tester,
-  ) async {
-    final store = _Store();
-    final c = HomeCardPreferenceController(store);
-    await c.load();
-    final home = HomeController(_Home());
-    await home.refresh();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          loginEpochProvider.overrideWithValue(1),
-          homeControllerProvider.overrideWith((ref) => home),
-          homeCardPreferenceProvider.overrideWith((ref) => c),
-        ],
-        child: const MaterialApp(home: HomeCardPreferencesRoute(ownerEpoch: 1)),
-      ),
+  for (final dou in [false, true]) {
+    testWidgets(
+      'card visibility ordering and reset keep published defaults DOU=$dou',
+      (tester) async {
+        final store = _Store();
+        final c = HomeCardPreferenceController(store);
+        await c.load();
+        final home = HomeController(_Home());
+        await home.refresh();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              loginEpochProvider.overrideWithValue(1),
+              homeControllerProvider.overrideWith((ref) => home),
+              homeCardPreferenceProvider.overrideWith((ref) => c),
+            ],
+            child: MaterialApp(
+              builder: (context, child) => DouLayoutScope(
+                data: DouLayoutData(enabled: dou),
+                child: child!,
+              ),
+              home: const HomeCardPreferencesRoute(ownerEpoch: 1),
+            ),
+          ),
+        );
+        expect(
+          tester
+              .widget<CupertinoSwitch>(
+                find.byKey(const ValueKey('skill-visible-hidden')),
+              )
+              .value,
+          isFalse,
+        );
+        await tester.tap(find.byKey(const ValueKey('skill-visible-hidden')));
+        await tester.pumpAndSettle();
+        expect(
+          HomeCardPreferencePolicy.project(cards, c.preferences).length,
+          2,
+        );
+        await c.move(cards, 1, 0);
+        await tester.pump();
+        expect(
+          tester.getTopLeft(find.byKey(const ValueKey('hidden'))).dy,
+          lessThan(tester.getTopLeft(find.byKey(const ValueKey('shown'))).dy),
+        );
+        final beforeRestore = store.writes;
+        await tester.tap(find.text('恢复默认'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('取消'));
+        await tester.pumpAndSettle();
+        expect(store.value.order, isNotEmpty);
+        expect(store.writes, beforeRestore);
+        await tester.tap(find.text('恢复默认'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('skill-restore-confirm')));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<CupertinoSwitch>(
+                find.byKey(const ValueKey('skill-visible-hidden')),
+              )
+              .value,
+          isFalse,
+        );
+        expect(store.value.order, isEmpty);
+        expect(store.writes, beforeRestore + 1);
+        expect(tester.takeException(), isNull);
+      },
     );
-    expect(
-      tester
-          .widget<CupertinoSwitch>(
-            find.byKey(const ValueKey('skill-visible-hidden')),
-          )
-          .value,
-      isFalse,
-    );
-    await tester.tap(find.byKey(const ValueKey('skill-visible-hidden')));
-    await tester.pumpAndSettle();
-    expect(HomeCardPreferencePolicy.project(cards, c.preferences).length, 2);
-    await c.move(cards, 1, 0);
-    await tester.pump();
-    expect(
-      tester.getTopLeft(find.byKey(const ValueKey('hidden'))).dy,
-      lessThan(tester.getTopLeft(find.byKey(const ValueKey('shown'))).dy),
-    );
-    await tester.tap(find.text('恢复默认'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('取消'));
-    await tester.pumpAndSettle();
-    expect(store.value.order, isNotEmpty);
-    await tester.tap(find.text('恢复默认'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('skill-restore-confirm')));
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<CupertinoSwitch>(
-            find.byKey(const ValueKey('skill-visible-hidden')),
-          )
-          .value,
-      isFalse,
-    );
-    expect(store.value.order, isEmpty);
-    expect(tester.takeException(), isNull);
-  });
+  }
   test(
     'late loading never overwrites edits; successful read retry clears notice',
     () async {

@@ -39,7 +39,14 @@ class CloneCreationModel {
 }
 
 class CloneCreationLaunch {
-  const CloneCreationLaunch(this.model, this.start);
+  const CloneCreationLaunch(
+    this.model,
+    this.start, {
+    this.professionalTrainingId,
+    this.onProfessionalVerified,
+  });
+  final String? professionalTrainingId;
+  final Future<void> Function(String attemptId)? onProfessionalVerified;
   final CloneCreationModel model;
   final CloneCreationStart start;
 }

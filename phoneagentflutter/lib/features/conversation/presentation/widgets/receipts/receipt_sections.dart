@@ -1,9 +1,11 @@
+import '../../../../../core/design/dou/dou_avoid_region.dart';
 import 'package:flutter/material.dart';
 import '../../../../../core/design/receipt_tokens.dart';
 import '../../../domain/receipts/call_dialogue.dart';
 import '../../../domain/receipts/call_receipt.dart';
 import '../call_receipt_text.dart';
 import '../call_receipt_phone_mask.dart';
+import '../conversation_message_dock.dart';
 
 class ReceiptFieldRow extends StatelessWidget {
   const ReceiptFieldRow(this.label, this.value, {super.key, this.color});
@@ -136,31 +138,40 @@ class ReceiptShell extends StatelessWidget {
     this.gradient,
     this.color = Colors.white,
     this.borderColor = ReceiptTokens.border,
+    this.dockPart,
   });
   final Widget child;
   final double width;
   final List<Color>? gradient;
   final Color color, borderColor;
+  final Object? dockPart;
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
-    child: Container(
-      width: width,
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: gradient == null ? color : null,
-        gradient: gradient == null
-            ? null
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: gradient!,
-              ),
-        border: Border.all(color: borderColor),
-        borderRadius: BorderRadius.circular(ReceiptTokens.radius),
+  Widget build(BuildContext context) {
+    final body = Align(
+      alignment: Alignment.centerLeft,
+      child: DouAvoidRegion(
+        child: Container(
+          width: width,
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: gradient == null ? color : null,
+            gradient: gradient == null
+                ? null
+                : LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: gradient!,
+                  ),
+            border: Border.all(color: borderColor),
+            borderRadius: BorderRadius.circular(ReceiptTokens.radius),
+          ),
+          child: child,
+        ),
       ),
-      child: child,
-    ),
-  );
+    );
+    return dockPart == null
+        ? body
+        : ConversationMessagePart(part: dockPart!, width: width, child: body);
+  }
 }

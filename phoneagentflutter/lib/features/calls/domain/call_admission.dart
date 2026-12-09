@@ -1,4 +1,5 @@
 import 'call_launch_request.dart';
+import '../../call_models/domain/call_model_price.dart';
 
 enum CallAdmissionKind { allow, firstInsufficient, repeatedInsufficient }
 
@@ -23,26 +24,16 @@ class CallAdmissionDecision {
 }
 
 abstract final class CallAdmissionPolicy {
-  static int firstMinutePoints(String? model) {
-    final title = (model ?? '').trim().toUpperCase();
-    if (title.contains('3.0') ||
-        title.contains('3_0') ||
-        title.contains('V3')) {
-      return 150;
-    }
-    if (title.contains('DOUBAO') || title.contains('SEEDUPLEX')) return 110;
-    return 100;
-  }
-
   static CallAdmissionDecision evaluate({
     required int? balance,
-    required String? model,
+    required CallModelPrice price,
     required int recipients,
     required bool notified,
     bool persistenceFailed = false,
   }) {
+    if (!price.valid) throw const FormatException('Invalid call price');
     final count = recipients < 1 ? 1 : recipients;
-    final required = firstMinutePoints(model) * count;
+    final required = price.firstMinutePoints * count;
     return CallAdmissionDecision(
       balance == null || balance >= required
           ? CallAdmissionKind.allow

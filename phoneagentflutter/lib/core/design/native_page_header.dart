@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+
+import 'frosted_page_background.dart';
 import 'native_detail_header.dart';
+import 'dou/dou_layout_scope.dart';
+import 'dou/dou_page_layout.dart';
+import 'dou/dou_action_surface.dart';
 
 /// Full-page navigation only. The parent owns SafeArea and the background.
 class NativePageHeader extends StatelessWidget {
@@ -26,15 +31,36 @@ class NativePageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final header = NativeDetailHeader(
+    Widget buildHeader(bool moved) => NativeDetailHeader(
       title: title,
       onBack: onBack,
-      showBack: showBack,
+      showBack: showBack && !moved,
       backKey: backKey,
       backLabel: backLabel,
       trailing: trailing,
+      wrapTrailing: DouLayoutScope.dataOf(context).enabled,
       color: foregroundColor,
     );
+    final header = DouLayoutScope.dataOf(context).enabled
+        ? DouPageActions(
+            actions: [
+              if (showBack)
+                DouRailBackButton(
+                  buttonKey: backKey,
+                  label: backLabel,
+                  onPressed: onBack == null
+                      ? null
+                      : () {
+                          if (context.mounted &&
+                              ModalRoute.of(context)?.isCurrent != false) {
+                            onBack!();
+                          }
+                        },
+                ),
+            ],
+            builder: buildHeader,
+          )
+        : buildHeader(false);
     return backgroundColor == null
         ? header
         : ColoredBox(color: backgroundColor!, child: header);
@@ -67,9 +93,15 @@ class NativePageAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canReturn = showBack ?? (onBack != null || Navigator.canPop(context));
+    final canReturn =
+        showBack ?? (onBack != null || ModalRoute.canPopOf(context) == true);
+    final showPageBackground =
+        DouLayoutScope.dataOf(context).enabled &&
+        FrostedPageBackground.hasBackground(context) &&
+        AppBarTheme.of(context).backgroundColor == null;
     return AppBar(
-      backgroundColor: backgroundColor,
+      backgroundColor:
+          backgroundColor ?? (showPageBackground ? Colors.transparent : null),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,

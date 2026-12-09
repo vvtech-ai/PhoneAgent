@@ -57,6 +57,8 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('拨号盘'));
       await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('translation-dtmf-1')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('translation-dtmf-1')));
       await tester.pumpAndSettle();
       const unsupportedDtmf = '当前媒体通道不支持发送按键';
@@ -68,6 +70,8 @@ void main() {
       expect(find.textContaining(unsupportedDtmf), findsNothing);
       expect(find.bySemanticsLabel('挂断'), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.bySemanticsLabel('挂断'));
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('挂断'));
       await tester.pumpAndSettle();
       expect(find.textContaining('merchant 1 / hangup 1'), findsOneWidget);
@@ -117,9 +121,13 @@ void main() {
       );
       await tester.tap(find.bySemanticsLabel('拨号盘'));
       await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('translation-dtmf-1')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('translation-dtmf-1')));
       await tester.pump();
       expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.bySemanticsLabel('挂断'));
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('挂断'));
       await tester.pumpAndSettle();
       expect(find.textContaining('merchant 1 / hangup 1'), findsOneWidget);

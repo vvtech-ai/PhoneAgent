@@ -1,4 +1,8 @@
+import '../core/design/keyboard_dismiss_surface.dart';
 import 'session_exit_loading_host.dart';
+import 'dou_dock_preference_host.dart';
+import 'dou_layout_host.dart';
+import '../core/platform/dou_layout_port.dart';
 import '../core/design/native_page_background.dart';
 import '../features/account_cancellation/presentation/cancellation_exit_host.dart';
 import '../features/account_cancellation/presentation/cancellation_providers.dart';
@@ -6,13 +10,17 @@ import '../features/auth/presentation/controller/session_controller.dart';
 import '../core/design/native_system_chrome.dart';
 import '../core/design/page_route_visibility.dart';
 import '../features/invite/presentation/widgets/invite_reward_host.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../features/speech_habits/presentation/controller/habit_providers.dart';
+
 import 'package:go_router/go_router.dart';
 
-import '../core/design/auth_tokens.dart';
+import '../core/design/native_app_theme.dart';
 import '../features/auth/presentation/pages/auth_route.dart';
 import 'mobile_preview.dart';
 import 'commerce_providers.dart';
@@ -62,11 +70,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 });
 
 class PhoneAgentApp extends ConsumerWidget {
-  const PhoneAgentApp({super.key});
+  const PhoneAgentApp({this.initialDouSnapshot, super.key});
+  final DouPlatformSnapshot? initialDouSnapshot;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(trustedCallerAccountSyncProvider);
+    ref.watch(habitOwnerBindingProvider);
+    ref.watch(habitSessionUploadProvider);
     ref.watch(iosCommerceRecoveryProvider);
     ref.watch(appleTransactionCoordinatorProvider);
     final epoch = ref.watch(loginEpochProvider);
@@ -118,23 +129,27 @@ class PhoneAgentApp extends ConsumerWidget {
             child: navigation,
           ),
         );
-        return PageRouteVisibilityScope(
-          observer: pageVisibility,
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: NativeSystemChrome.light,
-            child: TooltipVisibility(
-              visible: false,
-              child: kIsWeb ? MobilePreview(child: transition) : transition,
+        return DouLayoutHost(
+          initialSnapshot: initialDouSnapshot,
+          child: DouDockPreferenceHost(
+            child: PageRouteVisibilityScope(
+              observer: pageVisibility,
+              child: AnnotatedRegion<SystemUiOverlayStyle>(
+                value: NativeSystemChrome.light,
+                child: TooltipVisibility(
+                  visible: false,
+                  child: KeyboardDismissSurface(
+                    child: kIsWeb
+                        ? MobilePreview(child: transition)
+                        : transition,
+                  ),
+                ),
+              ),
             ),
           ),
         );
       },
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AuthTokens.accent,
-        ).copyWith(primary: AuthTokens.accent),
-      ),
+      theme: NativeAppTheme.light(),
       routerConfig: router,
     );
   }

@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import '../../support/translation_directory_fixture.dart';
+
 import 'package:phone_agent/app/online_entry_providers.dart';
 import 'package:phone_agent/app/translation_providers.dart';
 import 'package:phone_agent/features/settings/domain/network_availability.dart';
@@ -15,7 +17,118 @@ import 'package:phone_agent/features/dialer/presentation/pages/dial_country_page
 import 'package:phone_agent/features/dialer/presentation/pages/dialer_page.dart';
 import 'package:phone_agent/features/dialer/presentation/pages/dialer_route.dart';
 
+import 'package:phone_agent/core/design/dou/dou_layout_scope.dart';
+import 'package:phone_agent/features/translation/presentation/pages/translation_call_page.dart';
+
 void main() {
+  testWidgets(
+    'DOU translation session hangs up and returns to a usable close button',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(466, 678);
+      addTearDown(tester.view.reset);
+      final setup = TranslationSetupController()
+        ..directory(syntheticTranslationDirectory)
+        ..prompt(false);
+      final fixture = PreviewTranslationSession();
+      final layout = ValueNotifier(
+        const DouLayoutData(
+          enabled: true,
+          barEdge: DouBarEdge.trailing,
+          regions: [
+            DouReservedRegion(
+              id: 'bottom-system-area',
+              kind: DouRegionKind.occlusion,
+              rect: Rect.fromLTWH(600, 365, 80, 65),
+            ),
+          ],
+        ),
+      );
+      addTearDown(layout.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            translationSetupProvider.overrideWith((_) => setup),
+            networkAvailabilitySourceProvider.overrideWithValue(
+              const UnknownNetworkAvailability(),
+            ),
+          ],
+          child: MaterialApp(
+            theme: ThemeData(platform: TargetPlatform.iOS),
+            builder: (_, child) => ValueListenableBuilder(
+              valueListenable: layout,
+              child: TooltipVisibility(visible: false, child: child!),
+              builder: (_, data, child) =>
+                  DouLayoutScope(data: data, child: child!),
+            ),
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => TranslationDialerRoute(
+                        preview: true,
+                        number: '+12025550123',
+                        sessionBinding: TranslationDialSessionBinding(
+                          create: (_) async => TranslationSessionController(
+                            backend: fixture,
+                            mediaFactory: fixture.media,
+                            loadLanguages: fixture.languages,
+                            request: PreviewTranslationSession.request,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: const Text('打开翻译拨号'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('打开翻译拨号'));
+      await tester.pumpAndSettle();
+      const close = ValueKey('dou-dial-close');
+      expect(find.byKey(close).hitTestable(), findsOneWidget);
+      await tester.tap(find.byKey(const Key('dial-call')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.byType(TranslationCallPage), findsOneWidget);
+      fixture.ready();
+      await tester.pump();
+      tester.view.physicalSize = const Size(680, 430);
+      await tester.pump();
+      final hangup = find.bySemanticsLabel('挂断');
+      expect(hangup.hitTestable(), findsOneWidget);
+      expect(tester.getRect(hangup).bottom, lessThanOrEqualTo(365));
+      await tester.tap(hangup);
+      await tester.pumpAndSettle();
+      expect(fixture.hangups, 1);
+      expect(find.byType(TranslationCallPage), findsNothing);
+      expect(find.byKey(close).hitTestable(), findsOneWidget);
+      layout.value = const DouLayoutData(
+        enabled: true,
+        barEdge: DouBarEdge.trailing,
+        regions: [
+          DouReservedRegion(
+            id: 'covered-rail-on-return',
+            kind: DouRegionKind.occlusion,
+            rect: Rect.fromLTWH(600, 0, 80, 430),
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(close), findsOneWidget);
+      expect(find.byKey(close).hitTestable(), findsOneWidget);
+      expect(tester.getRect(find.byKey(close)).right, lessThanOrEqualTo(600));
+      await tester.tap(find.byKey(close));
+      await tester.pumpAndSettle();
+      expect(find.text('打开翻译拨号'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
     Future<DialerPage> open(WidgetTester tester) async {
       await tester.pumpWidget(

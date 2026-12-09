@@ -45,13 +45,17 @@ class ConversationPermissionResume {
     final token = Object();
     _pending = token;
     bool valid() => epoch == _epoch && current();
+    T? value;
     try {
       final result = await resolve(valid);
       if (!valid() || result == null) return null;
       if (!_foreground) await _resumed?.future;
-      return valid() && _foreground ? result : null;
+      if (valid() && _foreground) value = result;
     } finally {
       if (identical(_pending, token)) _pending = null;
     }
+    // Release this token before returning a possibly Future-valued generic T,
+    // preserving the original finally timing without returning inside try.
+    return value;
   }
 }

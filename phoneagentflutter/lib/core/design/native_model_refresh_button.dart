@@ -1,4 +1,7 @@
+import 'native_tooltip_semantics.dart';
+
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// Shared native model status refresh presentation; no probe or request IO.
@@ -59,21 +62,23 @@ class _RefreshState extends State<NativeModelRefreshButton>
     enabled: !widget.busy && widget.onRefresh != null,
     onTap: widget.busy ? null : widget.onRefresh,
     child: ExcludeSemantics(
-      child: IconButton(
-        tooltip: widget.busy ? '正在刷新模型状态' : '刷新模型状态',
-        onPressed: widget.busy ? null : widget.onRefresh,
-        constraints: BoxConstraints.tightFor(
-          width: widget.size,
-          height: widget.size,
-        ),
-        padding: EdgeInsets.zero,
-        icon: RotationTransition(
-          turns: _rotation,
-          child: CustomPaint(
-            size: const Size.square(22),
-            painter: _RefreshGlyph(
-              widget.busy ? const Color(0xFF9CA3AF) : const Color(0xFF0A84FF),
-              Theme.of(context).platform == TargetPlatform.iOS,
+      child: NativeTooltipSemantics(
+        child: IconButton(
+          tooltip: widget.busy ? '正在刷新模型状态' : '刷新模型状态',
+          onPressed: widget.busy ? null : widget.onRefresh,
+          constraints: BoxConstraints.tightFor(
+            width: widget.size,
+            height: widget.size,
+          ),
+          padding: EdgeInsets.zero,
+          icon: RotationTransition(
+            turns: _rotation,
+            child: CustomPaint(
+              size: const Size.square(22),
+              painter: _RefreshGlyph(
+                widget.busy ? const Color(0xFF9CA3AF) : const Color(0xFF0A84FF),
+                Theme.of(context).platform == TargetPlatform.iOS,
+              ),
             ),
           ),
         ),

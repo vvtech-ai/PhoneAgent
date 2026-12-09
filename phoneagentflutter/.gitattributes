@@ -4,6 +4,11 @@ ios/IdentityCaptureSDK/Vendor/** -text
 android/app/libs/trusted_caller/** -text
 ios/TrustedCallerSDK/Vendor/** -text
 ios/TrustedCallerSDK/Resources/** -text
+# Engine patch hashes and provenance are byte-pinned across developer hosts.
+third_party/flutter_engine_legacy_font/** -text
+third_party/flutter_engine_legacy_font/*.patch whitespace=-blank-at-eol,-blank-at-eof
+# Preserve the upstream LiveKit archive and its review patch byte-for-byte.
+third_party/livekit_client/** -text whitespace=-blank-at-eol,-blank-at-eof
 
 # Preserve the frozen membership contract SHA-256 bytes on every platform.
 /test/features/commerce/fixtures/membership_v2/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

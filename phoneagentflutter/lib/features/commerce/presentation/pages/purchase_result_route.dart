@@ -1,4 +1,7 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import 'dart:async';
+import '../../../../core/design/dou/dou_page_layout.dart';
+import '../../../../core/design/dou/dou_layout_scope.dart';
 import '../../../../core/design/native_page_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,7 +90,7 @@ class _PurchaseResultRouteState extends ConsumerState<PurchaseResultRoute>
       );
       if (!attempted || !mounted || !current()) return;
       setState(() => _awaitingPayment = false);
-      await showModalBottomSheet<void>(
+      await showDouModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.white,
@@ -130,26 +133,34 @@ class _PurchaseResultRouteState extends ConsumerState<PurchaseResultRoute>
       );
     }
     if (!matches) {
-      return Scaffold(
-        backgroundColor: Colors.white,
-        appBar: NativePageAppBar(
-          title: '购买结果',
-          textScaler: MediaQuery.textScalerOf(context),
-        ),
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (shared.busy || shared.error.isEmpty)
-                const CircularProgressIndicator(),
-              if (shared.error.isNotEmpty) Text(shared.error),
-              TextButton(
-                onPressed: shared.busy
-                    ? null
-                    : () => controller.query(widget.orderNo!),
-                child: const Text('查询原订单'),
-              ),
-            ],
+      final content = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (shared.busy || shared.error.isEmpty)
+            const CircularProgressIndicator(),
+          if (shared.error.isNotEmpty) Text(shared.error),
+          TextButton(
+            onPressed: shared.busy
+                ? null
+                : () => controller.query(widget.orderNo!),
+            child: const Text('查询原订单'),
+          ),
+        ],
+      );
+      return DouPageLayout(
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          appBar: NativePageAppBar(
+            title: '购买结果',
+            textScaler: MediaQuery.textScalerOf(context),
+          ),
+          body: Center(
+            child: DouLayoutScope.dataOf(context).enabled
+                ? SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: content,
+                  )
+                : content,
           ),
         ),
       );

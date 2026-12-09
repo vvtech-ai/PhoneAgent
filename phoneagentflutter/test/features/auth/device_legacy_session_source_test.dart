@@ -97,7 +97,7 @@ void main() {
     }
     for (final (environment, base) in [
       ('dev', 'https://chaken.ai/aiassistant-api/'),
-      ('prod', 'https://agent.vvtech.tech/aiassistant-api/'),
+      ('prod', 'https://agent.example.invalid/aiassistant-api/'),
       ('prod', 'https://chaken.ai:8443/aiassistant-api/'),
       ('prod', 'https://chaken.ai/other/'),
       ('local', 'http://localhost:8080/'),

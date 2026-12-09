@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/design/native_notice.dart';
 import '../../domain/translation_call_view.dart';
@@ -6,7 +7,7 @@ import '../widgets/translation_call_controls.dart';
 import 'translation_call_page.dart';
 
 Future<String?> openTranslationCallPreview(BuildContext context) async {
-  final scenario = await showModalBottomSheet<String>(
+  final scenario = await showDouModalBottomSheet<String>(
     context: context,
     useSafeArea: true,
     builder: (context) => ListView(

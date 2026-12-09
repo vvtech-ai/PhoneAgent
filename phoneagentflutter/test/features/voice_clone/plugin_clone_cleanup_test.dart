@@ -35,6 +35,8 @@ class _Native extends Fake implements AudioPlayer {
   int disposals = 0;
   bool failDispose = true;
   @override
+  Stream<Duration> get onPositionChanged => const Stream.empty();
+  @override
   Stream<AudioEvent> get eventStream => controller.stream;
   @override
   dynamic noSuchMethod(Invocation invocation) {

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ import 'package:phone_agent/features/home/presentation/controller/home_controlle
 import 'package:phone_agent/features/home/presentation/pages/home_page.dart';
 import 'package:phone_agent/features/conversation/presentation/controller/conversation_state.dart';
 import 'package:phone_agent/features/conversation/presentation/widgets/conversation_voice_host.dart';
+
 import '../../support/apology_provider_fixture.dart';
 import 'home_snapshot_readiness_test.dart'
     show SnapshotStore, SnapshotNetwork, snapshotRepository, publishedHome;
@@ -38,29 +40,26 @@ void main() {
     },
   );
 
-  test(
-    'ENTRY-02 background transport failure is consumed without replacing valid cache',
-    () async {
-      final store = SnapshotStore(cached: publishedHome());
-      final network = SnapshotNetwork();
-      final repo = snapshotRepository(store, network);
-      addTearDown(repo.close);
-      final snapshot = await repo.load();
-      await network.started.future;
-      network.responses.single.completeError(
-        StateError('synthetic network failure'),
-      );
-      await repo.refreshPublished();
-      expect(repo.loadFailed, isTrue);
-      expect(snapshot.version, 'v1');
-      expect(store.writes, 0);
-    },
-  );
+  test('ENTRY-02 background transport failure is consumed without replacing valid cache', () async {
+    final store = SnapshotStore(cached: publishedHome());
+    final network = SnapshotNetwork();
+    final repo = snapshotRepository(store, network);
+    addTearDown(repo.close);
+    final snapshot = await repo.load();
+    await network.started.future;
+    network.responses.single.completeError(
+      StateError('synthetic network failure'),
+    );
+    await repo.refreshPublished();
+    expect(repo.loadFailed, isTrue);
+    expect(snapshot.version, 'v1');
+    expect(store.writes, 0);
+  });
 
   test(
     'ENTRY-03 corrupted cache falls back to complete bundled snapshot',
     () async {
-      final store = SnapshotStore()..data['published'] = '{invalid';
+      final store = SnapshotStore()..data['published-v2'] = '{invalid';
       final network = SnapshotNetwork();
       final repo = snapshotRepository(store, network);
       addTearDown(repo.close);
@@ -77,30 +76,27 @@ void main() {
     },
   );
 
-  test(
-    'ENTRY-02 slow cache write neither blocks old snapshot nor creates parallel refreshes',
-    () async {
-      final store = SnapshotStore(cached: publishedHome())
-        ..writeGate = Completer<void>();
-      final network = SnapshotNetwork();
-      final repo = snapshotRepository(store, network);
-      addTearDown(repo.close);
-      final old = await repo.load();
-      expect(old.version, 'v1');
-      await network.started.future;
-      network.complete(publishedHome(version: 'v2', opening: '下一次开场'));
-      await store.publishedWriteStarted.future;
-      final fresh = await repo.load();
-      expect(fresh.version, 'v2');
-      expect(old.cards.single.opening, '缓存正式开场');
-      expect(fresh.cards.single.opening, '下一次开场');
-      expect(network.requests, hasLength(1));
-      store.writeGate!.complete();
-      await repo.refreshPublished();
-      expect((await repo.load()).version, 'v2');
-      expect(jsonDecode(store.data['published']!)['etag'], 'new-etag');
-    },
-  );
+  test('ENTRY-02 slow cache write neither blocks old snapshot nor creates parallel refreshes', () async {
+    final store = SnapshotStore(cached: publishedHome())
+      ..writeGate = Completer<void>();
+    final network = SnapshotNetwork();
+    final repo = snapshotRepository(store, network);
+    addTearDown(repo.close);
+    final old = await repo.load();
+    expect(old.version, 'v1');
+    await network.started.future;
+    network.complete(publishedHome(version: 'v2', opening: '下一次开场'));
+    await store.publishedWriteStarted.future;
+    final fresh = await repo.load();
+    expect(fresh.version, 'v2');
+    expect(old.cards.single.opening, '缓存正式开场');
+    expect(fresh.cards.single.opening, '下一次开场');
+    expect(network.requests, hasLength(1));
+    store.writeGate!.complete();
+    await repo.refreshPublished();
+    expect((await repo.load()).version, 'v2');
+    expect(jsonDecode(store.data['published-v2']!)['etag'], 'new-etag');
+  });
 
   test(
     'ENTRY-03 closed repository ignores late configuration response',
@@ -116,7 +112,7 @@ void main() {
       await refresh;
       expect(store.writes, 0);
       expect(
-        jsonDecode(store.data['published']!)['data']['configVersion'],
+        jsonDecode(store.data['published-v2']!)['data']['configVersion'],
         'v1',
       );
     },
@@ -137,7 +133,7 @@ void main() {
       expect(store.writes, 0);
       expect(old.cards.single.opening, '缓存正式开场');
       expect(
-        jsonDecode(store.data['published']!)['data']['configVersion'],
+        jsonDecode(store.data['published-v2']!)['data']['configVersion'],
         'v1',
       );
     },
@@ -174,6 +170,8 @@ void main() {
           ),
         ),
       );
+      // Finish measuring the fixed chrome; do not complete the pending cache read.
+      await t.pump();
       await t.tap(find.byKey(const ValueKey('skill-restaurant_booking')));
       const opening = '想订哪家餐厅？告诉我时间和人数就行，有其他要求也可以一起说。';
       expect(entry!.opening, opening);

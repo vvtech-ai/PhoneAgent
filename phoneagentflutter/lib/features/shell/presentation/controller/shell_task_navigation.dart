@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/business_providers.dart';
+import '../../../../app/diy_skill_providers.dart';
 import '../../../../app/conversation_providers.dart';
 import '../../../../app/home_notification_providers.dart';
 import '../../../conversation/domain/conversation_ids.dart';
@@ -85,7 +87,9 @@ class ShellTaskNavigation {
     if (valid()) onReturned();
   }
 
-  Future<void> entry(HomeCard card) => _run((valid) async {
+  Future<void> entry(HomeCard card, {String diyEntry = 'HOME'}) => _run((
+    valid,
+  ) async {
     var installedVersion = '';
     if (card.minimumVersion?.isNotEmpty == true) {
       try {
@@ -96,6 +100,28 @@ class ShellTaskNavigation {
       }
     }
     if (!valid() || !card.canEnter(installedVersion)) return;
+    if (card.diyVersion != null) {
+      try {
+        final binding = await ref
+            .read(diySkillRepositoryProvider)
+            .prepare(card, entry: diyEntry);
+        if (!valid()) return;
+        await _conversation(
+          ConversationEntry(
+            sessionId: binding.sessionId,
+            title: card.title,
+            opening: binding.opening,
+          ),
+          valid,
+        );
+      } catch (_) {
+        if (valid()) {
+          ref.invalidate(diySkillsProvider);
+          showNativeNotice(context(), '无法启动 DIY Skill，请刷新后重试');
+        }
+      }
+      return;
+    }
     if (card.action == HomeAction.translation) {
       if (!await allowOnlineEntry(context()) || !valid()) return;
       if (!await allowTaskMicrophoneEntry(context(), valid) || !valid()) return;

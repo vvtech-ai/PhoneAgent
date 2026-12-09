@@ -44,6 +44,41 @@ void main() {
   });
 
   test(
+    'filtered feedback ZIP never acknowledges an excluded native event',
+    () async {
+      journal.record(event(1));
+      journal.record(
+        DiagnosticEvent(
+          operation: DiagnosticOperation.iosNativeCrash,
+          result: DiagnosticResult.failed,
+          elapsedMs: 2,
+        ),
+      );
+      journal.record(event(3));
+      final feedbackLogs = ZipLogRepository(
+        journal,
+        uploadBundle: (_) async => fail('Must not upload directly'),
+        excludeOperations: const {DiagnosticOperation.iosNativeCrash},
+      );
+      final bundle = await feedbackLogs.prepare();
+      expect(bundle.watermark, 1);
+      final archive = ZipDecoder().decodeBytes(bundle.bytes, verify: true);
+      final text = utf8.decode(archive.files.single.content as List<int>);
+      expect(text, isNot(contains('iosNativeCrash')));
+      expect(const LineSplitter().convert(text), hasLength(2));
+
+      journal.record(event(4));
+      await feedbackLogs.acknowledge(bundle);
+      final remaining = await journal.snapshot();
+      expect(remaining.events.map((event) => event.elapsedMs), [2, 3, 4]);
+      expect(
+        remaining.events.first.operation,
+        DiagnosticOperation.iosNativeCrash,
+      );
+    },
+  );
+
+  test(
     'Agent ledger sequence survives files and cannot replace upload watermark',
     () async {
       final received = DiagnosticEvent(

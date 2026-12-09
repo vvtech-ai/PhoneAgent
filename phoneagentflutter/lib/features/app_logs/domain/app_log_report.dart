@@ -1,5 +1,5 @@
 import 'dart:typed_data';
-import '../../../../core/diagnostics/device_environment.dart';
+import '../../../core/diagnostics/device_environment.dart';
 
 class AppLogBundle {
   const AppLogBundle({

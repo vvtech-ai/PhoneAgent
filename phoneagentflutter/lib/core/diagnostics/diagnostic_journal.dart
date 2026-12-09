@@ -200,21 +200,33 @@ class DiagnosticJournal {
     });
   }
 
-  Future<DiagnosticSnapshot> snapshot({int? maxBytes}) => _serial(() async {
+  Future<DiagnosticSnapshot> snapshot({
+    int? maxBytes,
+    Set<DiagnosticOperation> excludeOperations = const {},
+  }) => _serial(() async {
     if (_closed) throw StateError('Journal closed');
     await _drain();
     if (_archive != null) {
-      final value = await _archive!.snapshot(maxBytes: maxBytes);
+      final value = await _archive!.snapshot(
+        maxBytes: maxBytes,
+        excludeOperations: excludeOperations,
+      );
       return DiagnosticSnapshot(
         value.watermark,
         value.events,
         hasMore: value.hasMore,
       );
     }
-    return DiagnosticSnapshot(
-      _sequence,
-      List.unmodifiable(_events.map((e) => e.$2)),
-    );
+    final result = <DiagnosticEvent>[];
+    var watermark = _sequence;
+    for (final (sequence, event) in _events) {
+      if (excludeOperations.contains(event.operation)) {
+        if (watermark >= sequence) watermark = sequence - 1;
+      } else {
+        result.add(event);
+      }
+    }
+    return DiagnosticSnapshot(watermark, List.unmodifiable(result));
   });
 
   Future<void> acknowledge(int watermark) => _serial(() async {

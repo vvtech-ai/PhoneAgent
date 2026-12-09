@@ -31,6 +31,7 @@ enum DiagnosticCloneStage {
   modelDirectory,
   managementDelete,
   recordingDownload,
+  professionalCertificationReuse,
 }
 
 enum DiagnosticCloneReason {
@@ -124,6 +125,8 @@ class DiagnosticCloneFlowDetails {
     'present',
     'required',
     'notRequired',
+    'recording',
+    'training',
     'active',
     'inactive',
   };

@@ -58,9 +58,8 @@ void main() {
               MaterialApp(
                 theme: ThemeData(platform: platform),
                 builder: (context, child) => MediaQuery(
-                  data: MediaQuery.of(
-                    context,
-                  ).copyWith(textScaler: TextScaler.linear(large ? 2 : 1)),
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(large ? 2 : 1)),
                   child: child!,
                 ),
                 home: Scaffold(
@@ -113,11 +112,11 @@ void main() {
               final open = nodes(tester)
                   .singleWhere((n) => n.label.startsWith('合成任务 '))
                   .getSemanticsData();
-              expect(open.hasFlag(SemanticsFlag.isButton), isTrue);
+              expect(open.flagsCollection.isButton, isTrue);
               expect(open.label, contains('还有 124 条'));
-              final close = nodes(
-                tester,
-              ).singleWhere((n) => n.label == '关闭当前通知').getSemanticsData();
+              final close = nodes(tester)
+                  .singleWhere((n) => n.label == '关闭当前通知')
+                  .getSemanticsData();
               expect(close.hasAction(SemanticsAction.tap), isTrue);
               expect(
                 tester
@@ -137,10 +136,10 @@ void main() {
             expect(opens, 4);
             expect(closes, 4);
             expect(find.text('99'), findsOneWidget);
-            final tab = nodes(
-              tester,
-            ).singleWhere((n) => n.label == '任务，125 条未读通知').getSemanticsData();
-            expect(tab.hasFlag(SemanticsFlag.isButton), isTrue);
+            final tab = nodes(tester)
+                .singleWhere((n) => n.label == '任务，125 条未读通知')
+                .getSemanticsData();
+            expect(tab.flagsCollection.isButton, isTrue);
             await tester.tap(find.byKey(const ValueKey('tab-2')));
             expect(selected, 2);
             update(() => busy = true);
@@ -172,9 +171,8 @@ void main() {
             MaterialApp(
               theme: ThemeData(platform: platform),
               builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: TextScaler.linear(large ? 2 : 1)),
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(large ? 2 : 1)),
                 child: child!,
               ),
               home: Scaffold(

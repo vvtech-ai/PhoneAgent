@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/safe_bottom_list_view.dart';
 import '../../../../core/design/native_page_header.dart';
 import '../../../../core/design/native_page_background.dart';
 import '../../../../core/design/native_setting_controls.dart';
@@ -26,6 +28,7 @@ class AboutPage extends StatelessWidget {
     backgroundColor: Colors.white,
     body: NativePageBackground(
       child: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             NativePageHeader(
@@ -33,7 +36,7 @@ class AboutPage extends StatelessWidget {
               onBack: () => Navigator.maybePop(context),
             ),
             Expanded(
-              child: ListView(
+              child: SafeBottomListView(
                 padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
                 children: [
                   const SizedBox(height: 8),
@@ -78,6 +81,7 @@ class AboutPage extends StatelessWidget {
                   }.entries)
                     NativeSettingCard(
                       key: ValueKey('about-${entry.key.name}'),
+                      douTransientHighlight: true,
                       title: entry.value,
                       subtitle: '',
                       value: '›',
@@ -86,6 +90,7 @@ class AboutPage extends StatelessWidget {
                   if (showUpdate)
                     NativeSettingCard(
                       key: const Key('about-update'),
+                      douTransientHighlight: true,
                       isAction: true,
                       title: updateTitle,
                       subtitle: '',
@@ -94,6 +99,7 @@ class AboutPage extends StatelessWidget {
                     ),
                   NativeSettingCard(
                     key: const Key('about-account'),
+                    douTransientHighlight: true,
                     isAction: true,
                     title: '账号管理',
                     subtitle: '',

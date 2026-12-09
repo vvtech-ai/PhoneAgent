@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate, CheckedState;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,11 +90,9 @@ void main() {
                 .where(
                   (node) =>
                       node.label.startsWith(label) &&
-                      node.hasFlag(
-                        kind == 'agreement'
-                            ? SemanticsFlag.hasCheckedState
-                            : SemanticsFlag.isButton,
-                      ),
+                      (kind == 'agreement'
+                          ? node.flagsCollection.isChecked != CheckedState.none
+                          : node.flagsCollection.isButton),
                 )
                 .toList();
             expect(matches, hasLength(1), reason: label);
@@ -107,37 +107,43 @@ void main() {
           void check() {
             final choices = nodes(tester)
                 .where(
-                  (node) => node.hasFlag(
-                    kind == 'agreement'
-                        ? SemanticsFlag.hasCheckedState
-                        : SemanticsFlag.isButton,
-                  ),
+                  (node) => (kind == 'agreement'
+                      ? node.flagsCollection.isChecked != CheckedState.none
+                      : node.flagsCollection.isButton),
                 )
                 .toList();
             expect(choices, hasLength(kind == 'agreement' ? 1 : 3));
             final node = selection(label);
-            expect(node.hasFlag(SemanticsFlag.isEnabled), !busy);
+            expect(node.flagsCollection.isEnabled == Tristate.isTrue, !busy);
             expect(
               node.getSemanticsData().hasAction(SemanticsAction.tap),
               !busy,
             );
             if (kind == 'agreement') {
-              expect(node.hasFlag(SemanticsFlag.isChecked), accepted);
+              expect(
+                node.flagsCollection.isChecked == CheckedState.isTrue,
+                accepted,
+              );
               expect(find.bySemanticsLabel('《用户协议》'), findsOneWidget);
               expect(find.bySemanticsLabel('《隐私政策》'), findsOneWidget);
             } else {
               expect(
-                choices.where((node) => node.hasFlag(SemanticsFlag.isSelected)),
+                choices.where(
+                  (node) => node.flagsCollection.isSelected == Tristate.isTrue,
+                ),
                 hasLength(1),
               );
               expect(
-                node.hasFlag(SemanticsFlag.isSelected),
+                node.flagsCollection.isSelected == Tristate.isTrue,
                 selected == (kind == 'gender' ? '男' : 'second'),
               );
             }
             if (kind == 'model') {
               final disabled = selection('不可用模型');
-              expect(disabled.hasFlag(SemanticsFlag.isEnabled), isFalse);
+              expect(
+                disabled.flagsCollection.isEnabled == Tristate.isTrue,
+                isFalse,
+              );
               expect(
                 disabled.getSemanticsData().hasAction(SemanticsAction.tap),
                 isFalse,

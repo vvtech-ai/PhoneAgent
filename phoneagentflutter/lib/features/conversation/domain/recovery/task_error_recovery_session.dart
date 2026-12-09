@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import '../agent_protocol.dart';
 import 'task_error_recovery_policy.dart';
 import 'task_error_status_sync.dart';
@@ -10,8 +11,8 @@ class TaskErrorRecoverySession {
   TaskErrorRecoverySession(
     this.sessionId,
     this._sync, {
-    required bool Function() isCurrent,
-  }) : _isCurrent = isCurrent;
+    required this._isCurrent,
+  });
   final String sessionId;
   final TaskErrorStatusSync _sync;
   final bool Function() _isCurrent;

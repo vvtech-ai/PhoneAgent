@@ -6,8 +6,9 @@ class ShellBillingStore implements ConfirmationBillingStore {
   @override
   Future<ConfirmationBillingSnapshot> resolve(
     ConfirmationBillingRequest request,
-    ConfirmationBillingSnapshot current,
-  ) async {
+    ConfirmationBillingSnapshot current, {
+    Future<ConfirmationBillingSnapshot> Function()? capture,
+  }) async {
     final keys = [
       for (final alias in request.aliases) '${request.sessionId}\u0000$alias',
     ];
@@ -16,9 +17,9 @@ class ShellBillingStore implements ConfirmationBillingStore {
         .whereType<ConfirmationBillingSnapshot>()
         .firstOrNull;
     if (prior == null && !request.captureCurrent) {
-      return const ConfirmationBillingSnapshot();
+      return const ConfirmationBillingSnapshot.missing();
     }
-    final snapshot = prior ?? current;
+    final snapshot = prior ?? (capture == null ? current : await capture());
     for (final key in keys) {
       _values[key] = snapshot;
     }

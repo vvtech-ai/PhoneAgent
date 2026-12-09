@@ -1,4 +1,8 @@
+import '../../../../core/design/android_bundled_font.dart';
+
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
 import '../../../tasks/domain/task_records.dart';
 import '../../domain/home_notification.dart';
 
@@ -83,20 +87,22 @@ class HomeNotificationBanner extends StatelessWidget {
                   label: '关闭当前通知',
                   onTap: busy ? null : onDismiss,
                   excludeSemantics: true,
-                  child: IconButton(
-                    key: const ValueKey('home-notification-dismiss'),
-                    tooltip: '关闭当前通知',
-                    onPressed: busy ? null : onDismiss,
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    icon: const Text(
-                      '×',
-                      style: TextStyle(
-                        fontSize: 18,
-                        height: 22 / 18,
-                        color: Color(0xFF999999),
+                  child: NativeTooltipSemantics(
+                    child: IconButton(
+                      key: const ValueKey('home-notification-dismiss'),
+                      tooltip: '关闭当前通知',
+                      onPressed: busy ? null : onDismiss,
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      icon: const Text(
+                        '×',
+                        style: TextStyle(
+                          fontSize: 18,
+                          height: 22 / 18,
+                          color: Color(0xFF999999),
+                        ),
                       ),
                     ),
                   ),
@@ -143,7 +149,10 @@ class HomeNotificationBanner extends StatelessWidget {
     builder: (context, constraints) {
       const extraStyle = TextStyle(fontSize: 11, color: Color(0xFF007AFF));
       final measure = TextPainter(
-        text: TextSpan(text: extra, style: extraStyle),
+        text: TextSpan(
+          text: extra,
+          style: AndroidBundledFont.apply(extraStyle),
+        ),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
       )..layout();

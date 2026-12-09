@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../core/storage/app_local_storage.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/storage/preference_operation_queue.dart';
@@ -10,9 +12,8 @@ class IdentityInitializationStore {
   IdentityInitializationStore(
     AppConfig config, {
     FlutterSecureStorage? storage,
-    Future<bool?> Function()? legacyRead,
+    this._legacyRead,
   }) : _key = keyFor(config),
-       _legacyRead = legacyRead,
        _storage =
            storage ??
            const AppLocalStorage(

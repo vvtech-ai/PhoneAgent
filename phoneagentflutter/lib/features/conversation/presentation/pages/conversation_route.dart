@@ -1,8 +1,14 @@
+import '../../../calls/presentation/widgets/dou_special_safe_area.dart';
 import '../../../../core/design/native_confirmation_dialog.dart';
 import '../widgets/native_conversation_background.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/business_providers.dart';
+import '../../../../app/diy_skill_providers.dart';
+import '../../../diy_skill/data/diy_skill_repository.dart';
+import '../../../diy_skill/presentation/diy_task_configuration_card.dart';
 import '../../../../app/diagnostics_providers.dart';
 import '../../../../app/attachment_providers.dart';
 import '../../../../core/design/native_notice.dart';
@@ -46,6 +52,43 @@ class _ConversationRouteState extends ConsumerState<ConversationRoute> {
   late final int? _epoch;
   late final ConversationEntry entry;
   bool _permissionSettingsBusy = false;
+  bool _skillConfigurationExpanded = false;
+  bool _skillConfigurationLoading = false;
+  DiyTaskConfiguration? _skillConfiguration;
+  bool get _isDiyTask => entry.sessionId.startsWith('diy-');
+
+  void _toggleSkillConfiguration() {
+    if (_skillConfigurationExpanded) {
+      setState(() => _skillConfigurationExpanded = false);
+    } else {
+      setState(() => _skillConfigurationExpanded = true);
+      _loadSkillConfiguration();
+    }
+  }
+
+  Future<void> _loadSkillConfiguration() async {
+    bool current() => mounted && ref.read(loginEpochProvider) == _epoch;
+    if (!current() || _skillConfigurationLoading) return;
+    setState(() => _skillConfigurationLoading = true);
+    try {
+      final configuration = await ref
+          .read(diySkillRepositoryProvider)
+          .taskRules(entry.sessionId);
+      if (current()) {
+        setState(() {
+          _skillConfiguration = configuration;
+          _skillConfigurationLoading = false;
+        });
+      }
+    } catch (_) {
+      if (current()) {
+        setState(() {
+          _skillConfiguration = null;
+          _skillConfigurationLoading = false;
+        });
+      }
+    }
+  }
 
   Future<void> _openPermissionSettings() async {
     final controller = ref.read(conversationControllerProvider(entry).notifier);
@@ -85,6 +128,11 @@ class _ConversationRouteState extends ConsumerState<ConversationRoute> {
             selectedContact: original.selectedContact,
             ownerEpoch: _epoch,
           );
+    if (_isDiyTask && entry.restore) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loadSkillConfiguration();
+      });
+    }
   }
 
   @override
@@ -227,7 +275,7 @@ class _ConversationRouteState extends ConsumerState<ConversationRoute> {
                                 : ref.watch(callMonitorFactoryProvider),
                             controller: controller.calls,
                             modelName: selectedModel?.name ?? '选择模型',
-                            child: SafeArea(
+                            child: DouSpecialSafeArea(
                               child: ConversationOcrHost(
                                 controller: controller.attachments,
                                 boundary: controller.ocrBoundary,
@@ -255,7 +303,8 @@ class _ConversationRouteState extends ConsumerState<ConversationRoute> {
                                             sessionId: state.entry.sessionId,
                                             executable:
                                                 ConfirmationBillingRequest.currentBatch(
-                                                  message, state.messages,
+                                                  message,
+                                                  state.messages,
                                                 ),
                                             confirmation:
                                                 message.batchConfirmation!,
@@ -266,6 +315,12 @@ class _ConversationRouteState extends ConsumerState<ConversationRoute> {
                                                   state.entry.sessionId,
                                                   message,
                                                   ordinal,
+                                                  captureCurrent:
+                                                      currentCard &&
+                                                      controller
+                                                              .calls
+                                                              ?.activeRequest ==
+                                                          null,
                                                 ),
                                             confirmation: message.confirmation!,
                                             executable:
@@ -324,8 +379,7 @@ class _ConversationRouteState extends ConsumerState<ConversationRoute> {
                                                 builder: (dialog) =>
                                                     NativeConfirmationDialog(
                                                       title: '停止批量任务？',
-                                                      message:
-                                                          '将取消尚未拨打的任务，并请求挂断进行中的外呼。已完成的结果会保留。',
+                                                      message: '将取消尚未拨打的任务，并请求挂断进行中的外呼。已完成的结果会保留。',
                                                       dismissLabel: '继续执行',
                                                       confirmLabel: '确认停止',
                                                       danger: true,
@@ -337,6 +391,23 @@ class _ConversationRouteState extends ConsumerState<ConversationRoute> {
                                       controller.retryConfirmationSupplements,
                                   onNotice: controller.showNotice,
                                   onPermissionSettings: _openPermissionSettings,
+                                  skillConfiguration: _isDiyTask
+                                      ? DiyTaskConfigurationCard(
+                                          key: const ValueKey(
+                                            'diy-task-configuration',
+                                          ),
+                                          name:
+                                              _skillConfiguration?.name ??
+                                              (entry.restore
+                                                  ? ''
+                                                  : entry.title),
+                                          expanded: _skillConfigurationExpanded,
+                                          loading: _skillConfigurationLoading,
+                                          configuration: _skillConfiguration,
+                                          onToggle: _toggleSkillConfiguration,
+                                          onRetry: _loadSkillConfiguration,
+                                        )
+                                      : null,
                                   onAttachments: () =>
                                       openConversationAttachments(
                                         context,

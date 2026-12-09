@@ -13,6 +13,7 @@ class NativeVoiceSelectionRow extends StatelessWidget {
     this.previewPlaying = false,
     this.onPreview,
     this.previewName,
+    this.secondaryAction,
   });
   final CallVoice voice;
   final bool selected, enabled;
@@ -20,6 +21,7 @@ class NativeVoiceSelectionRow extends StatelessWidget {
   final bool showPreview, previewLoading, previewPlaying;
   final VoidCallback? onPreview;
   final String? previewName;
+  final Widget? secondaryAction;
 
   bool get _canSelect => enabled && !selected;
 
@@ -108,7 +110,7 @@ class NativeVoiceSelectionRow extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (showPreview) const SizedBox(width: 48),
+                        if (showPreview || secondaryAction!=null) SizedBox(width:(showPreview?48.0:0)+(secondaryAction!=null?48.0:0)),
                       ],
                     ),
                   ),
@@ -116,6 +118,9 @@ class NativeVoiceSelectionRow extends StatelessWidget {
               ),
             ),
           ),
+          if (secondaryAction!=null)
+            Positioned(right:showPreview?50:2,top:0,bottom:0,
+              child:Center(child:secondaryAction!)),
           if (showPreview)
             Positioned(
               right: 2,

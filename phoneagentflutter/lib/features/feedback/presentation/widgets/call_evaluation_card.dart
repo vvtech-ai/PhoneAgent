@@ -1,4 +1,7 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_layout_scope.dart';
 import '../../domain/call_evaluation.dart';
 import '../controller/call_evaluation_controller.dart';
 
@@ -8,14 +11,17 @@ class CallEvaluationCard extends StatelessWidget {
     required this.state,
     required this.onRate,
   });
+  static const double douWidth = 240;
   final CallEvaluationState state;
   final ValueChanged<CallRating> onRate;
   @override
   Widget build(BuildContext context) {
     final evaluation = state.evaluation;
     if (evaluation?.visible != true) return const SizedBox.shrink();
-    return Container(
-      width: 198,
+    final dou = DouLayoutScope.dataOf(context).enabled;
+    final surface = Container(
+      key: const ValueKey('call-evaluation-surface'),
+      width: dou ? douWidth : 198,
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(
@@ -81,6 +87,13 @@ class CallEvaluationCard extends StatelessWidget {
         ],
       ),
     );
+    return dou
+        ? Align(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: 1,
+            child: surface,
+          )
+        : surface;
   }
 
   Widget _value(String label, String value) => Row(
@@ -127,35 +140,37 @@ class CallEvaluationCard extends StatelessWidget {
       selected: selected,
       onTap: enabled ? rate : null,
       excludeSemantics: true,
-      child: Tooltip(
-        message: label,
-        child: InkWell(
-          onTap: enabled ? rate : null,
-          borderRadius: BorderRadius.circular(10),
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: Center(
-              child: Container(
-                width: 30,
-                height: 29,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? const Color(0xFFE6F3FF)
-                      : const Color(0xFFF8FAFD),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
+      child: NativeTooltipSemantics(
+        child: Tooltip(
+          message: label,
+          child: InkWell(
+            onTap: enabled ? rate : null,
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: Container(
+                  width: 30,
+                  height: 29,
+                  decoration: BoxDecoration(
                     color: selected
-                        ? const Color(0xFFA7D4FF)
-                        : const Color(0xFFE8E8E9),
+                        ? const Color(0xFFE6F3FF)
+                        : const Color(0xFFF8FAFD),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: selected
+                          ? const Color(0xFFA7D4FF)
+                          : const Color(0xFFE8E8E9),
+                    ),
                   ),
-                ),
-                child: Icon(
-                  icon,
-                  size: 15,
-                  color: selected
-                      ? const Color(0xFF0A84FF)
-                      : const Color(0xFF344054),
+                  child: Icon(
+                    icon,
+                    size: 15,
+                    color: selected
+                        ? const Color(0xFF0A84FF)
+                        : const Color(0xFF344054),
+                  ),
                 ),
               ),
             ),

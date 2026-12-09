@@ -1,3 +1,5 @@
+import '../../support/retained_tooltip_finder.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/conversation/domain/receipts/call_receipt.dart';
@@ -27,14 +29,14 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         await open(tester, const PreviewCallRecording(compact: false));
         expect(find.byType(CircularProgressIndicator), findsNothing);
-        await tester.tap(find.byTooltip('播放录音'));
+        await tester.tap(findRetainedTooltip('播放录音'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
         await tester.pump();
-        expect(find.byTooltip('暂停录音'), findsOneWidget);
-        await tester.tap(find.byTooltip('暂停录音'));
+        expect(findRetainedTooltip('暂停录音'), findsOneWidget);
+        await tester.tap(findRetainedTooltip('暂停录音'));
         await tester.pumpAndSettle();
-        await tester.tap(find.byTooltip('保存录音'));
+        await tester.tap(findRetainedTooltip('保存录音'));
         // The underlying saving indicator intentionally spins until a choice.
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 350));
@@ -58,16 +60,16 @@ void main() {
         scenario: RecordingPreviewScenario.loadFailure,
       ),
     );
-    expect(find.byTooltip('保存录音'), findsNothing);
+    expect(findRetainedTooltip('保存录音'), findsNothing);
     expect(find.text('通话录音'), findsNothing);
-    await tester.tap(find.byTooltip('播放本次电话录音'));
+    await tester.tap(findRetainedTooltip('播放本次电话录音'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('录音加载失败，重新加载'), findsOneWidget);
-    await tester.tap(find.byTooltip('录音加载失败，重新加载'));
+    expect(findRetainedTooltip('录音加载失败，重新加载'), findsOneWidget);
+    await tester.tap(findRetainedTooltip('录音加载失败，重新加载'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
-    expect(find.byTooltip('暂停本次电话录音'), findsOneWidget);
+    expect(findRetainedTooltip('暂停本次电话录音'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/design/native_card_style.dart';
+import '../../../../core/design/dou/dou_layout_scope.dart';
 import '../../../../core/design/native_page_header.dart';
 import '../../domain/invite_entry_presentation.dart';
 import '../controller/invite_records_controller.dart';
@@ -36,179 +37,195 @@ class InviteRecordsPage extends StatelessWidget {
     ),
   );
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      NativePageHeader(title: '邀请记录', onBack: onBack),
-      Expanded(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-          child: Container(
-            decoration: NativeCardStyle.decoration,
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
+  Widget build(BuildContext context) {
+    final header = NativePageHeader(title: '邀请记录', onBack: onBack);
+    final summary = _summary();
+    final empty = _empty();
+    if (DouLayoutScope.dataOf(context).enabled) {
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView(
+          key: const PageStorageKey('dou-invite-records-scroll'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          children: [
+            header,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+              child: Container(
+                decoration: NativeCardStyle.decoration,
+                padding: const EdgeInsets.all(16),
+                child: Column(
                   children: [
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '本期邀请记录',
-                            style: TextStyle(
-                              fontSize: 19,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF111111),
-                            ),
-                          ),
-                          SizedBox(height: 5),
-                          Text(
-                            '好友完成有效注册后，奖励将显示在这里',
-                            style: TextStyle(fontSize: 12, color: inviteMuted),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEAF2FF),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Text(
-                        '${state.total}/$quota',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: inviteBlue,
-                        ),
-                      ),
-                    ),
+                    summary,
+                    const SizedBox(height: 14),
+                    const Divider(height: 1, color: Color(0xFFE8EBF0)),
+                    if (state.items.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24),
+                        child: empty,
+                      )
+                    else
+                      ..._rows(),
                   ],
                 ),
-                const SizedBox(height: 14),
-                const Divider(height: 1, color: Color(0xFFE8EBF0)),
-                Expanded(
-                  child: state.items.isEmpty
-                      ? state.loading
-                            ? const Center(
-                                child: CircularProgressIndicator(
-                                  color: inviteBlue,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : state.error.isNotEmpty
-                            ? Align(
-                                alignment: Alignment.topCenter,
-                                child: _error(() => onRefresh()),
-                              )
-                            : const Center(
-                                child: Text(
-                                  '本期暂无邀请记录',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: inviteMuted,
-                                  ),
-                                ),
-                              )
-                      : RefreshIndicator(
-                          onRefresh: onRefresh,
-                          child: ListView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            children: [
-                              for (final row in state.items) ...[
-                                Padding(
-                                  key: ValueKey('invite-record-${row.id}'),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 14,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              row.maskedPhone,
-                                              style: const TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                                color: Color(0xFF20242A),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 5),
-                                            Text(
-                                              inviteRecordTime(
-                                                row.registeredAt,
-                                              ),
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                                color: inviteMuted,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            '+${row.points}积分',
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w700,
-                                              color: Color(0xFF08A357),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 5),
-                                          Text(
-                                            row.credited ? '已到账' : '到账中',
-                                            style: const TextStyle(
-                                              fontSize: 10,
-                                              color: inviteMuted,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const Divider(
-                                  height: 1,
-                                  color: Color(0xFFE8EBF0),
-                                ),
-                              ],
-                              if (state.cursor != null)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: TextButton(
-                                    onPressed: state.loadingNext
-                                        ? null
-                                        : onLoadNext,
-                                    child: Text(
-                                      state.loadingNext ? '加载中...' : '加载更多',
-                                      style: const TextStyle(color: inviteBlue),
-                                    ),
-                                  ),
-                                ),
-                              if (state.error.isNotEmpty) _error(onLoadNext),
-                            ],
-                          ),
-                        ),
-                ),
-              ],
+              ),
             ),
+          ],
+        ),
+      );
+    }
+    return Column(
+      children: [
+        header,
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+            child: Container(
+              decoration: NativeCardStyle.decoration,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  summary,
+                  const SizedBox(height: 14),
+                  const Divider(height: 1, color: Color(0xFFE8EBF0)),
+                  Expanded(
+                    child: state.items.isEmpty
+                        ? empty
+                        : RefreshIndicator(
+                            onRefresh: onRefresh,
+                            child: ListView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              children: _rows(),
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _summary() => Row(
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: [
+      const Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '本期邀请记录',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF111111),
+              ),
+            ),
+            SizedBox(height: 5),
+            Text(
+              '好友完成有效注册后，奖励将显示在这里',
+              style: TextStyle(fontSize: 12, color: inviteMuted),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(width: 8),
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: const Color(0xFFEAF2FF),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Text(
+          '${state.total}/$quota',
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: inviteBlue,
           ),
         ),
       ),
     ],
   );
+
+  Widget _empty() => state.loading
+      ? const Center(
+          child: CircularProgressIndicator(color: inviteBlue, strokeWidth: 2),
+        )
+      : state.error.isNotEmpty
+      ? Align(alignment: Alignment.topCenter, child: _error(() => onRefresh()))
+      : const Center(
+          child: Text(
+            '本期暂无邀请记录',
+            style: TextStyle(fontSize: 14, color: inviteMuted),
+          ),
+        );
+
+  List<Widget> _rows() => [
+    for (final row in state.items) ...[
+      Padding(
+        key: ValueKey('invite-record-${row.id}'),
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    row.maskedPhone,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF20242A),
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    inviteRecordTime(row.registeredAt),
+                    style: const TextStyle(fontSize: 12, color: inviteMuted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '+${row.points}积分',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF08A357),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  row.credited ? '已到账' : '到账中',
+                  style: const TextStyle(fontSize: 10, color: inviteMuted),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      const Divider(height: 1, color: Color(0xFFE8EBF0)),
+    ],
+    if (state.cursor != null)
+      Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: TextButton(
+          onPressed: state.loadingNext ? null : onLoadNext,
+          child: Text(
+            state.loadingNext ? '加载中...' : '加载更多',
+            style: const TextStyle(color: inviteBlue),
+          ),
+        ),
+      ),
+    if (state.error.isNotEmpty) _error(onLoadNext),
+  ];
 }

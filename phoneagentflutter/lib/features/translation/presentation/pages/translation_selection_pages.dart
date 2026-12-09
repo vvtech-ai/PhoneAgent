@@ -1,4 +1,13 @@
+import '../../../../core/design/android_bundled_font.dart';
+
+import '../../../../core/design/safe_bottom_list_view.dart';
+
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_layout_scope.dart';
+import '../../../../core/design/native_page_header.dart';
+
 import '../../../../core/design/native_page_background.dart';
 import '../../../../core/design/native_detail_header.dart';
 import '../../../../core/design/native_setting_controls.dart';
@@ -33,41 +42,53 @@ class TranslationLanguagePage extends StatelessWidget {
     child: Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 18, 20, 10),
-              child: Row(
-                children: [
-                  Semantics(
-                    container: true,
-                    button: true,
-                    enabled: true,
-                    label: '返回',
-                    onTap: () => _finish(context),
-                    child: ExcludeSemantics(
-                      child: IconButton(
-                        tooltip: '返回',
-                        onPressed: () => _finish(context),
-                        icon: const Icon(Icons.arrow_back_ios_new, size: 19),
+            if (DouLayoutScope.dataOf(context).enabled)
+              NativePageHeader(
+                title: caller ? '我的语言' : '对方语言',
+                onBack: () => _finish(context),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 18, 20, 10),
+                child: Row(
+                  children: [
+                    Semantics(
+                      container: true,
+                      button: true,
+                      enabled: true,
+                      label: '返回',
+                      onTap: () => _finish(context),
+                      child: ExcludeSemantics(
+                        child: NativeTooltipSemantics(
+                          child: IconButton(
+                            tooltip: '返回',
+                            onPressed: () => _finish(context),
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new,
+                              size: 19,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: Text(
-                      caller ? '我的语言' : '对方语言',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF111318),
+                    Expanded(
+                      child: Text(
+                        caller ? '我的语言' : '对方语言',
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF111318),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
             Expanded(
-              child: ListView(
+              child: SafeBottomListView(
                 children: [
                   for (final language in languages)
                     Semantics(
@@ -127,7 +148,9 @@ class TranslationLanguagePage extends StatelessWidget {
                                           final painter = TextPainter(
                                             text: TextSpan(
                                               text: text.data,
-                                              style: text.style,
+                                              style: AndroidBundledFont.apply(
+                                                text.style,
+                                              ),
                                             ),
                                             textDirection: Directionality.of(
                                               context,
@@ -237,6 +260,7 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SafeArea(
+          bottom: false,
           child: Column(
             children: [
               NativeDetailHeader(
@@ -247,7 +271,7 @@ class _TranslationSettingsPageState extends State<TranslationSettingsPage> {
               ),
               TranslationStorageStatus(controller: widget.controller),
               Expanded(
-                child: ListView(
+                child: SafeBottomListView(
                   padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
                   children: [
                     const Text(

@@ -1,0 +1,9 @@
+{
+  "APP_ENV": "local",
+  "API_BASE_URL": "",
+  "SDK_API_BASE_URL": "",
+  "RUNTIME_API_BASE_URL": "",
+  "TRANSLATION_DEFAULT_URL": "",
+  "TRANSLATION_US_URL": "",
+  "TRANSLATION_JP_URL": ""
+}

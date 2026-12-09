@@ -1,0 +1,306 @@
+{
+  "flutter": "3.32.0",
+  "sourceHead": "2391dce6837eccfa45d4bc1ba66823af54ee81dc",
+  "colors": {
+    "primary": 4278879487,
+    "onPrimary": 4294967295,
+    "primaryContainer": 4292273151,
+    "onPrimaryContainer": 4278197054,
+    "primaryFixed": 4292273151,
+    "primaryFixedDim": 4289382399,
+    "onPrimaryFixed": 4278197054,
+    "onPrimaryFixedVariant": 4280764279,
+    "secondary": 4283850609,
+    "onSecondary": 4294967295,
+    "secondaryContainer": 4292535033,
+    "onSecondaryContainer": 4279442475,
+    "secondaryFixed": 4292535033,
+    "secondaryFixedDim": 4290693084,
+    "onSecondaryFixed": 4279442475,
+    "onSecondaryFixedVariant": 4282271577,
+    "tertiary": 4285486453,
+    "onTertiary": 4294967295,
+    "tertiaryContainer": 4294564093,
+    "onTertiaryContainer": 4280816430,
+    "tertiaryFixed": 4294564093,
+    "tertiaryFixedDim": 4292656352,
+    "onTertiaryFixed": 4280816430,
+    "onTertiaryFixedVariant": 4283842140,
+    "error": 4290386458,
+    "onError": 4294967295,
+    "errorContainer": 4294957782,
+    "onErrorContainer": 4282449922,
+    "surface": 4294572543,
+    "onSurface": 4279835680,
+    "surfaceDim": 4292467168,
+    "surfaceBright": 4294572543,
+    "surfaceContainerLowest": 4294967295,
+    "surfaceContainerLow": 4294177786,
+    "surfaceContainer": 4293783028,
+    "surfaceContainerHigh": 4293388526,
+    "surfaceContainerHighest": 4293059305,
+    "onSurfaceVariant": 4282664782,
+    "outline": 4285822847,
+    "outlineVariant": 4291086032,
+    "shadow": 4278190080,
+    "scrim": 4278190080,
+    "inverseSurface": 4281217078,
+    "onInverseSurface": 4293980407,
+    "inversePrimary": 4289382399,
+    "surfaceTint": 4282408848
+  },
+  "android": {
+    "transition": "ZoomPageTransitionsBuilder",
+    "text": {
+      "displayLarge": {
+        "size": 57.0,
+        "height": 1.12,
+        "weight": 400,
+        "spacing": -0.25,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "displayMedium": {
+        "size": 45.0,
+        "height": 1.16,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "displaySmall": {
+        "size": 36.0,
+        "height": 1.22,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "headlineLarge": {
+        "size": 32.0,
+        "height": 1.25,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "headlineMedium": {
+        "size": 28.0,
+        "height": 1.29,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "headlineSmall": {
+        "size": 24.0,
+        "height": 1.33,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "titleLarge": {
+        "size": 22.0,
+        "height": 1.27,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "titleMedium": {
+        "size": 16.0,
+        "height": 1.5,
+        "weight": 500,
+        "spacing": 0.15,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "titleSmall": {
+        "size": 14.0,
+        "height": 1.43,
+        "weight": 500,
+        "spacing": 0.1,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "bodyLarge": {
+        "size": 16.0,
+        "height": 1.5,
+        "weight": 400,
+        "spacing": 0.5,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "bodyMedium": {
+        "size": 14.0,
+        "height": 1.43,
+        "weight": 400,
+        "spacing": 0.25,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "bodySmall": {
+        "size": 12.0,
+        "height": 1.33,
+        "weight": 400,
+        "spacing": 0.4,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "labelLarge": {
+        "size": 14.0,
+        "height": 1.43,
+        "weight": 500,
+        "spacing": 0.1,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "labelMedium": {
+        "size": 12.0,
+        "height": 1.33,
+        "weight": 500,
+        "spacing": 0.5,
+        "font": "Roboto",
+        "color": 4279835680
+      },
+      "labelSmall": {
+        "size": 11.0,
+        "height": 1.45,
+        "weight": 500,
+        "spacing": 0.5,
+        "font": "Roboto",
+        "color": 4279835680
+      }
+    },
+    "forwardMs": 300,
+    "reverseMs": 300
+  },
+  "iOS": {
+    "transition": "CupertinoPageTransitionsBuilder",
+    "text": {
+      "displayLarge": {
+        "size": 57.0,
+        "height": 1.12,
+        "weight": 400,
+        "spacing": -0.25,
+        "font": "CupertinoSystemDisplay",
+        "color": 4279835680
+      },
+      "displayMedium": {
+        "size": 45.0,
+        "height": 1.16,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "CupertinoSystemDisplay",
+        "color": 4279835680
+      },
+      "displaySmall": {
+        "size": 36.0,
+        "height": 1.22,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "CupertinoSystemDisplay",
+        "color": 4279835680
+      },
+      "headlineLarge": {
+        "size": 32.0,
+        "height": 1.25,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "CupertinoSystemDisplay",
+        "color": 4279835680
+      },
+      "headlineMedium": {
+        "size": 28.0,
+        "height": 1.29,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "CupertinoSystemDisplay",
+        "color": 4279835680
+      },
+      "headlineSmall": {
+        "size": 24.0,
+        "height": 1.33,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "CupertinoSystemDisplay",
+        "color": 4279835680
+      },
+      "titleLarge": {
+        "size": 22.0,
+        "height": 1.27,
+        "weight": 400,
+        "spacing": 0.0,
+        "font": "CupertinoSystemDisplay",
+        "color": 4279835680
+      },
+      "titleMedium": {
+        "size": 16.0,
+        "height": 1.5,
+        "weight": 500,
+        "spacing": 0.15,
+        "font": "CupertinoSystemText",
+        "color": 4279835680
+      },
+      "titleSmall": {
+        "size": 14.0,
+        "height": 1.43,
+        "weight": 500,
+        "spacing": 0.1,
+        "font": "CupertinoSystemText",
+        "color": 4279835680
+      },
+      "bodyLarge": {
+        "size": 16.0,
+        "height": 1.5,
+        "weight": 400,
+        "spacing": 0.5,
+        "font": "CupertinoSystemText",
+        "color": 4279835680
+      },
+      "bodyMedium": {
+        "size": 14.0,
+        "height": 1.43,
+        "weight": 400,
+        "spacing": 0.25,
+        "font": "CupertinoSystemText",
+        "color": 4279835680
+      },
+      "bodySmall": {
+        "size": 12.0,
+        "height": 1.33,
+        "weight": 400,
+        "spacing": 0.4,
+        "font": "CupertinoSystemText",
+        "color": 4279835680
+      },
+      "labelLarge": {
+        "size": 14.0,
+        "height": 1.43,
+        "weight": 500,
+        "spacing": 0.1,
+        "font": "CupertinoSystemText",
+        "color": 4279835680
+      },
+      "labelMedium": {
+        "size": 12.0,
+        "height": 1.33,
+        "weight": 500,
+        "spacing": 0.5,
+        "font": "CupertinoSystemText",
+        "color": 4279835680
+      },
+      "labelSmall": {
+        "size": 11.0,
+        "height": 1.45,
+        "weight": 500,
+        "spacing": 0.5,
+        "font": "CupertinoSystemText",
+        "color": 4279835680
+      }
+    },
+    "forwardMs": 500,
+    "reverseMs": 500
+  }
+}

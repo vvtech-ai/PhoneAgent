@@ -1,6 +1,6 @@
 import 'dart:async';
-import '../../../../core/audio/audio_playback_focus.dart';
-import '../../../../core/audio/audio_resource_coordinator.dart';
+import '../../../core/audio/audio_playback_focus.dart';
+import '../../../core/audio/audio_resource_coordinator.dart';
 import '../domain/recording_audio.dart';
 
 /// Shared focus at the actual playback boundary, never on download/preload.

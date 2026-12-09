@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/commerce/data/commerce_dto.dart';
 import 'package:phone_agent/features/commerce/presentation/widgets/membership_confirmation_sheet.dart';
+
 import 'membership_contract_v2_test.dart' show fixture;
 
 void main() {
@@ -44,7 +45,10 @@ void main() {
       358,
     );
     expect(
-      tester.widget<Radio<bool>>(find.byType(Radio<bool>)).groupValue,
+      tester
+          .widget<Radio<bool>>(find.byType(Radio<bool>))
+          .groupRegistry!
+          .groupValue,
       true,
     );
     expect(find.byType(Checkbox), findsNothing);
@@ -85,8 +89,8 @@ void main() {
       ),
     );
     final channel = tester.widget<Radio<bool>>(find.byType(Radio<bool>));
-    expect(channel.groupValue, isNull);
-    expect(channel.onChanged, isNull);
+    expect(channel.groupRegistry!.groupValue, isNull);
+    expect(channel.enabled, isFalse);
     await tester.ensureVisible(find.text('支付 ¥40.00'));
     await tester.tap(find.text('支付 ¥40.00'));
     expect(payments, 0);

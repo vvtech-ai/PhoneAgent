@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// Display-only native fallback; never samples audio or starts playback.
@@ -38,7 +39,7 @@ class _WaveformState extends State<NativeRecordingWaveform>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _visible = TickerMode.of(context);
+    _visible = TickerMode.valuesOf(context).enabled;
     final media = MediaQuery.of(context);
     _reduceMotion = media.disableAnimations || media.accessibleNavigation;
     _syncTimer();

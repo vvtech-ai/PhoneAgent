@@ -2,16 +2,24 @@ import Flutter
 import UIKit
 import Photos
 
-final class InviteChannel: NSObject, FlutterPlugin, FlutterStreamHandler {
+final class InviteChannel: NSObject, FlutterPlugin, FlutterStreamHandler, FlutterSceneLifeCycleDelegate {
   private var initial: String?
   private var sink: FlutterEventSink?
   private var saving = false
 
+  private var canSavePoster: () -> Bool = { false }
+
   static func register(with registrar: FlutterPluginRegistrar) {
+    register(with: registrar, canSavePoster: { true })
+  }
+
+  static func register(with registrar: FlutterPluginRegistrar, canSavePoster: @escaping () -> Bool) {
     let instance = InviteChannel()
+    instance.canSavePoster = canSavePoster
     let methods = FlutterMethodChannel(name: "phone_agent/invite", binaryMessenger: registrar.messenger())
     registrar.addMethodCallDelegate(instance, channel: methods)
     registrar.addApplicationDelegate(instance)
+    registrar.addSceneDelegate(instance)
     FlutterEventChannel(name: "phone_agent/invite_links", binaryMessenger: registrar.messenger())
       .setStreamHandler(instance)
   }
@@ -20,6 +28,9 @@ final class InviteChannel: NSObject, FlutterPlugin, FlutterStreamHandler {
     case "initialLink":
       let value = initial; initial = nil; result(value)
     case "savePoster":
+      guard canSavePoster() else {
+        result(FlutterError(code: "PRIVACY_REQUIRED", message: "请先同意隐私说明", details: nil)); return
+      }
       guard !saving else { result(FlutterError(code: "BUSY", message: "保存进行中", details: nil)); return }
       guard let typed = call.arguments as? FlutterStandardTypedData,
             typed.data.count <= 10 * 1024 * 1024,
@@ -58,6 +69,30 @@ final class InviteChannel: NSObject, FlutterPlugin, FlutterStreamHandler {
     if let sink = sink { sink(url.absoluteString) } else { initial = url.absoluteString }
     return true
   }
+  func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+             options connectionOptions: UIScene.ConnectionOptions?) -> Bool {
+    var handled = false
+    for context in connectionOptions?.urlContexts ?? [] {
+      if receive(context.url) { handled = true }
+    }
+    for activity in connectionOptions?.userActivities ?? [] {
+      if receive(activity) { handled = true }
+    }
+    return handled
+  }
+  func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) -> Bool {
+    var handled = false
+    for context in contexts { if receive(context.url) { handled = true } }
+    return handled
+  }
+  func scene(_ scene: UIScene, continue userActivity: NSUserActivity) -> Bool {
+    receive(userActivity)
+  }
+  private func receive(_ activity: NSUserActivity) -> Bool {
+    guard activity.activityType == NSUserActivityTypeBrowsingWeb,
+          let url = activity.webpageURL else { return false }
+    return receive(url)
+  }
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [AnyHashable: Any]) -> Bool {
     if let url = launchOptions[UIApplication.LaunchOptionsKey.url] as? URL { _ = receive(url) }
     return true
@@ -67,9 +102,7 @@ final class InviteChannel: NSObject, FlutterPlugin, FlutterStreamHandler {
   }
   func application(_ application: UIApplication, continue userActivity: NSUserActivity,
                    restorationHandler: @escaping ([Any]) -> Void) -> Bool {
-    guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
-          let url = userActivity.webpageURL else { return false }
-    return receive(url)
+    return receive(userActivity)
   }
   func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
     sink = events; return nil

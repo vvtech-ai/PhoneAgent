@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../core/diagnostics/diagnostic_journal.dart';
 import '../../../../core/network/account_session.dart';
 import '../../domain/call_session.dart';
@@ -11,12 +13,10 @@ class CallSessionController extends StateNotifier<CallSessionState> {
   CallSessionController({
     required this.conversationId,
     required CallSessionTarget target,
-    required CallSessionRepository repository,
-    void Function(CallSessionSnapshot)? onTerminal,
+    required this._repository,
+    this._onTerminal,
     this.excludedCallIds = const {},
-  }) : _repository = repository,
-       _onTerminal = onTerminal,
-       super(CallSessionState(target: target));
+  }) : super(CallSessionState(target: target));
   final String conversationId;
   final Set<String> excludedCallIds;
   final CallSessionRepository _repository;

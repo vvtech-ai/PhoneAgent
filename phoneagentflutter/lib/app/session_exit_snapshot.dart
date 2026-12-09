@@ -1,13 +1,14 @@
 import 'dart:async';
 import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 
 /// One bounded in-memory frame. No disk/network, session credentials or widgets.
 class SessionExitSnapshot {
   SessionExitSnapshot({
-    required VoidCallback onReady,
+    required VoidCallback this._onReady,
     this.timeout = const Duration(milliseconds: 250),
-  }) : _onReady = onReady;
+  });
   VoidCallback? _onReady;
   final Duration timeout;
   ui.Image? _image;

@@ -1,4 +1,7 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../domain/dial_country.dart';
 import '../../domain/dial_phone_policy.dart';
 import 'dial_country_rows.dart';
@@ -80,7 +83,10 @@ class NativeDialNumberHeader extends StatelessWidget {
                       : const Color(0xFF111111),
                 );
                 final painter = TextPainter(
-                  text: TextSpan(text: display, style: base),
+                  text: TextSpan(
+                    text: display,
+                    style: AndroidBundledFont.apply(base),
+                  ),
                   textDirection: Directionality.of(context),
                   textScaler: scaler,
                   maxLines: 1,

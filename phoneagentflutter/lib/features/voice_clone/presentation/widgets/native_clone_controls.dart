@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/native_action_style.dart';
 
 const cloneInk = Color(0xFF111827);
@@ -25,16 +26,19 @@ class CloneCheckRow extends StatelessWidget {
     required this.label,
     required this.onChanged,
     this.result = false,
+    this.focusNode,
   });
   final bool checked, result;
   final String label;
   final ValueChanged<bool>? onChanged;
+  final FocusNode? focusNode;
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
     checked: checked,
     enabled: onChanged != null,
     child: InkWell(
+      focusNode: focusNode,
       onTap: onChanged == null ? null : () => onChanged!(!checked),
       borderRadius: BorderRadius.circular(result ? 9 : 3),
       child: Container(
@@ -61,9 +65,8 @@ class CloneCheckRow extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(3),
                     color: checked
-                        ? Color(
-                            result ? 0xFF1488F5 : 0xFF0A84FF,
-                          ).withValues(alpha: onChanged == null ? .45 : 1)
+                        ? Color(result ? 0xFF1488F5 : 0xFF0A84FF)
+                              .withValues(alpha: onChanged == null ? .45 : 1)
                         : Colors.white,
                     border: Border.all(
                       color: checked

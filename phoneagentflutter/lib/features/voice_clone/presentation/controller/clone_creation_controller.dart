@@ -1,6 +1,8 @@
 import '../../domain/clone_price_policy.dart';
 import '../../domain/clone_entitlement.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../domain/clone_creation.dart';
 
 class CloneCreationState {
@@ -12,6 +14,7 @@ class CloneCreationState {
     this.confirmReauthentication = false,
     this.launch,
     this.error = '',
+    this.balanceCheckFailed = false,
     this.entitlementDenied = false,
     this.entitlementUnknown = false,
   });
@@ -20,6 +23,7 @@ class CloneCreationState {
   final CloneCreationModel? selected;
   final CloneCreationLaunch? launch;
   final String error;
+  final bool balanceCheckFailed;
   final bool entitlementDenied, entitlementUnknown;
   CloneCreationState copy({
     List<CloneCreationModel>? models,
@@ -29,6 +33,7 @@ class CloneCreationState {
     bool? confirmReauthentication,
     CloneCreationLaunch? launch,
     String? error,
+    bool? balanceCheckFailed,
     bool? entitlementDenied,
     bool? entitlementUnknown,
   }) => CloneCreationState(
@@ -40,6 +45,7 @@ class CloneCreationState {
         confirmReauthentication ?? this.confirmReauthentication,
     launch: launch ?? this.launch,
     error: error ?? this.error,
+    balanceCheckFailed: balanceCheckFailed ?? this.balanceCheckFailed,
     entitlementDenied: entitlementDenied ?? this.entitlementDenied,
     entitlementUnknown: entitlementUnknown ?? this.entitlementUnknown,
   );
@@ -56,6 +62,7 @@ class CloneCreationController extends StateNotifier<CloneCreationState> {
     state = state.copy(
       loading: true,
       error: '',
+      balanceCheckFailed: false,
       entitlementDenied: false,
       entitlementUnknown: false,
     );
@@ -95,7 +102,10 @@ class CloneCreationController extends StateNotifier<CloneCreationState> {
     if (!_blocked) state = state.copy(entitlementDenied: false);
   }
 
-  Future<void> select(String modelId) async {
+  Future<void> select(
+    String modelId, {
+    bool precheckReauthenticationBalance = false,
+  }) async {
     if (_blocked || state.confirmReauthentication) return;
     final matches = state.models.where((m) => m.id == modelId);
     if (matches.length != 1) {
@@ -106,7 +116,11 @@ class CloneCreationController extends StateNotifier<CloneCreationState> {
     if (!mounted || model == null) return;
     state = state.copy(selected: model, error: '');
     if (model.requiresReauthentication) {
-      state = state.copy(confirmReauthentication: true);
+      if (precheckReauthenticationBalance) {
+        state = state.copy(busy: true);
+        if (!await _checkBalance(model) || !mounted) return;
+      }
+      state = state.copy(busy: false, confirmReauthentication: true);
     } else if (model.hasCandidate && !model.candidateFailed) {
       state = state.copy(
         launch: CloneCreationLaunch(
@@ -139,6 +153,7 @@ class CloneCreationController extends StateNotifier<CloneCreationState> {
     state = state.copy(
       busy: true,
       error: '',
+      balanceCheckFailed: false,
       entitlementDenied: false,
       entitlementUnknown: false,
     );
@@ -194,19 +209,8 @@ class CloneCreationController extends StateNotifier<CloneCreationState> {
 
   Future<void> _admit(CloneCreationModel model, {required bool reuse}) async {
     state = state.copy(busy: true);
+    if (!await _checkBalance(model) || !mounted) return;
     try {
-      final price = model.pricePoints;
-      if (price == null || price <= 0) {
-        state = state.copy(busy: false, error: cloneAdmissionError(price, 0));
-        return;
-      }
-      final points = await port.availablePoints();
-      if (!mounted) return;
-      final error = cloneAdmissionError(price, points);
-      if (error != null) {
-        state = state.copy(busy: false, error: error);
-        return;
-      }
       final recording = reuse && await port.hasValidRecording();
       if (!mounted) return;
       state = state.copy(
@@ -221,5 +225,23 @@ class CloneCreationController extends StateNotifier<CloneCreationState> {
     } catch (_) {
       if (mounted) state = state.copy(busy: false, error: '暂时无法检查克隆条件，请稍后重试');
     }
+  }
+
+  Future<bool> _checkBalance(CloneCreationModel model) async {
+    final price = model.pricePoints;
+    if (!model.hasPrice) {
+      state = state.copy(busy: false, error: cloneAdmissionError(price, 0));
+      return false;
+    }
+    String? error;
+    try {
+      error = cloneAdmissionError(price, await port.availablePoints());
+    } catch (_) {
+      error = '暂时无法检查克隆条件，请稍后重试';
+    }
+    if (!mounted) return false;
+    if (error == null) return true;
+    state = state.copy(busy: false, error: error, balanceCheckFailed: true);
+    return false;
   }
 }

@@ -6,38 +6,89 @@ import '../../../../core/design/native_action_style.dart';
 import '../../../../core/design/native_page_background.dart';
 
 class AuthFrame extends StatelessWidget {
-  const AuthFrame({required this.child, super.key});
+  const AuthFrame({
+    required this.child,
+    this.topTrailing,
+    this.bottom,
+    super.key,
+  });
   final Widget child;
+  final Widget? topTrailing, bottom;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: NativePageBackground(
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AuthTokens.horizontalPadding,
-                    24,
-                    AuthTokens.horizontalPadding,
-                    24,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: AuthTokens.formMaxWidth,
-                      ),
-                      child: child,
+  Widget build(BuildContext context) => NativePageBackground(
+    child: Scaffold(
+      backgroundColor: Colors.transparent,
+      bottomNavigationBar: bottom == null
+          ? null
+          : SafeArea(
+              top: false,
+              maintainBottomViewPadding: true,
+              child: Builder(
+                builder: (context) => Visibility(
+                  // Keep the footer at its resting position while the IME
+                  // covers it. Only the form should resize for the keyboard.
+                  visible: MediaQuery.viewInsetsOf(context).bottom == 0,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      bottom:
+                          Theme.of(context).platform == TargetPlatform.android
+                          ? 16
+                          : 0,
                     ),
+                    child: Center(heightFactor: 1, child: bottom),
                   ),
                 ),
               ),
-            );
-          },
+            ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            if (topTrailing != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AuthTokens.horizontalPadding,
+                ),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: topTrailing,
+                ),
+              ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.manual,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AuthTokens.horizontalPadding,
+                          24,
+                          AuthTokens.horizontalPadding,
+                          24,
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: AuthTokens.formMaxWidth,
+                            ),
+                            child: child,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     ),

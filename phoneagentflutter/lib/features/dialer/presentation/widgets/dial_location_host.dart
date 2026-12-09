@@ -1,5 +1,8 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/translation_location_providers.dart';
 import '../../../../app/translation_providers.dart';
 import '../../../translation/domain/translation_location.dart';
@@ -173,9 +176,11 @@ class _DialLocationHostState extends ConsumerState<DialLocationHost>
                                   vertical: 7,
                                 ),
                                 foregroundColor: const Color(0xFF0A84FF),
-                                textStyle: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
+                                textStyle: AndroidBundledFont.apply(
+                                  const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                               onPressed: state.busy

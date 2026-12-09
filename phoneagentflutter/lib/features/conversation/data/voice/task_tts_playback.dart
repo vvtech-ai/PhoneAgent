@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
+
 import '../../../../core/audio/audio_playback_focus.dart';
 import '../../../../core/audio/focused_pcm_output.dart';
 import '../../../../core/audio/pcm_output.dart';
@@ -34,14 +35,39 @@ class TaskTtsPlayback {
   final void Function()? onChanged;
   late final PcmPlaybackQueue playback;
   StreamSubscription<VoiceGatewayEvent>? _subscription;
+  Completer<void>? _outputChanged;
   bool _started = false, _cancelled = false, _audio = false;
   bool synthesisComplete = false, softTimeout = false;
   int audioBytes = 0;
   Future<PcmPlaybackPhase> get finished => playback.finished;
 
   void _changed() {
+    final waiter = _outputChanged;
+    _outputChanged = null;
+    waiter?.complete();
     if (playback.phase == PcmPlaybackPhase.failed) unawaited(tts.cancel());
     onChanged?.call();
+  }
+
+  /// Uses native playback acknowledgements to bound read-ahead from disk.
+  Future<void> playCached(Stream<Uint8List> chunks) async {
+    if (_started || _cancelled) throw StateError('TTS playback already used');
+    _started = true;
+    try {
+      await for (final bytes in chunks) {
+        while (playback.phase == PcmPlaybackPhase.accepting &&
+            playback.queuedBytes >= 96 * 1024) {
+          await (_outputChanged ??= Completer<void>()).future;
+        }
+        if (playback.phase != PcmPlaybackPhase.accepting) return;
+        _event(VoicePcmChunk(bytes));
+      }
+      if (playback.phase == PcmPlaybackPhase.accepting) {
+        _event(const VoiceSynthesisComplete());
+      }
+    } catch (_) {
+      if (!_cancelled) await playback.fail('cache_read_failed');
+    }
   }
 
   Future<void> start(

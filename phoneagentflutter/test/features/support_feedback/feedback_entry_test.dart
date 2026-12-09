@@ -23,7 +23,7 @@ void main() {
         ),
       );
       await tester.scrollUntilVisible(find.text('问题反馈'), 200);
-      expect(find.text('告诉我们遇到的问题或建议'), findsOneWidget);
+      expect(find.text('告诉我们遇到的问题、建议或投诉举报'), findsOneWidget);
     },
     variant: const TargetPlatformVariant({
       TargetPlatform.android,

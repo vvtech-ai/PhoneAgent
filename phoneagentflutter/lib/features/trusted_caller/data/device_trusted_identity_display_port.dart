@@ -1,15 +1,15 @@
 import 'dart:async';
+
 import 'package:flutter/services.dart';
+
 import '../domain/trusted_identity_display_port.dart';
 import '../domain/trusted_incoming_identity.dart';
 import 'trusted_identity_presentation_payload.dart';
 
 class DeviceTrustedIdentityDisplayPort implements TrustedIdentityDisplayPort {
   DeviceTrustedIdentityDisplayPort({
-    MethodChannel channel = const MethodChannel(
-      'phone_agent/trusted_identity_overlay',
-    ),
-  }) : _channel = channel {
+    this._channel = const MethodChannel('phone_agent/trusted_identity_overlay'),
+  }) {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'update' && !_updates.isClosed) {
         _updates.add(TrustedIdentityPresentationPayload.decode(call.arguments));

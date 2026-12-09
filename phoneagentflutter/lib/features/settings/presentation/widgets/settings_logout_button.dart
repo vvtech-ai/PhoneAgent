@@ -1,3 +1,5 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
 
 /// Settings footer matching Android SettingsLogoutAction.
@@ -64,7 +66,10 @@ class SettingsLogoutButton extends StatelessWidget {
                     final scaler = MediaQuery.textScalerOf(context);
                     double textWidth(Text text) {
                       final painter = TextPainter(
-                        text: TextSpan(text: text.data, style: text.style),
+                        text: TextSpan(
+                          text: text.data,
+                          style: AndroidBundledFont.apply(text.style),
+                        ),
                         textDirection: Directionality.of(context),
                         textScaler: scaler,
                       )..layout();

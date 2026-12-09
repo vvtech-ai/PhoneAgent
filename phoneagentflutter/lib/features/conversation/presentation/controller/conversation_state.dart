@@ -16,7 +16,7 @@ enum ConversationPhase {
 class ConversationEntry {
   const ConversationEntry({
     required this.sessionId,
-    this.title = 'Phone Agent',
+    this.title = 'PhoneAgent',
     this.restore = false,
     this.skillId,
     this.opening = '',

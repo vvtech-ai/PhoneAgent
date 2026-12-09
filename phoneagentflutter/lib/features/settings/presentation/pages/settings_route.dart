@@ -12,6 +12,8 @@ import 'about_route.dart';
 import '../../../support_feedback/presentation/feedback_route.dart';
 import '../../../home/presentation/pages/home_card_preferences_route.dart';
 import '../../../memory/presentation/pages/memory_settings_page.dart';
+import '../../../speech_habits/presentation/controller/habit_providers.dart';
+import '../../../speech_habits/presentation/pages/habit_entry_page.dart';
 import '../widgets/logout_dialog.dart';
 import 'developer_tools_route.dart';
 import 'original_audio_page.dart';
@@ -48,6 +50,7 @@ class SettingsRoute extends ConsumerWidget {
 
     return TrustedCallerSettingsEntry(
       builder: (context, openTrustedCaller) => SettingsPage(
+        showSpeechHabits: supportsSpeechHabits,
         inviteEntry: ref.watch(inviteEntryPresentationProvider),
         developer: ref.watch(developerModeProvider),
         loginPhone:
@@ -75,6 +78,8 @@ class SettingsRoute extends ConsumerWidget {
               );
             case SettingsDestination.memory:
               push(const MemorySettingsPage());
+            case SettingsDestination.speechHabits:
+              if (supportsSpeechHabits) push(const HabitEntryPage());
             case SettingsDestination.originalAudio:
               push(const OriginalAudioPage());
             case SettingsDestination.invite:

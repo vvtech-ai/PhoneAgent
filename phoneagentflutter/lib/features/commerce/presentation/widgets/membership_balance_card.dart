@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/native_text.dart';
 import '../../../points/domain/points_presentation.dart';
 import 'commerce_display_format.dart';
 import 'commerce_widgets.dart';
@@ -64,9 +66,12 @@ class MembershipBalanceCard extends StatelessWidget {
                   ),
                 ),
                 onPressed: onPoints,
-                child: const Text(
+                child: NativeText(
                   '+ 购买积分',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
           ],
@@ -80,7 +85,7 @@ class MembershipBalanceCard extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
+                child: NativeText(
                   availablePoints == null
                       ? '—'
                       : displayPoints(availablePoints!),

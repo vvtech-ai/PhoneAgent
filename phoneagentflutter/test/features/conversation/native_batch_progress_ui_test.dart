@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/conversation/domain/receipts/batch_receipt.dart';
@@ -29,9 +31,8 @@ void main() {
             MaterialApp(
               theme: ThemeData(platform: platform),
               builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: const TextScaler.linear(2)),
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(2)),
                 child: child!,
               ),
               home: Scaffold(
@@ -50,7 +51,10 @@ void main() {
             find.byType(LinearProgressIndicator),
           );
           expect(progress.value, running ? .5 : 1);
-          expect(progress.semanticsValue, running ? '1/2' : '2/2');
+          final semantics = tester
+              .getSemantics(find.bySemanticsLabel('已产生结果，不代表成功率'))
+              .getSemanticsData();
+          expect(semantics.value, running ? '1/2' : '2/2');
           expect(receipt.successCount, 1);
           final shell = tester.getRect(
             find
@@ -72,6 +76,66 @@ void main() {
         },
       );
     }
+  }
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('batch progress retains count semantics on $platform', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      try {
+        for (final phase in ['RUNNING', 'COMPLETED', 'UNAVAILABLE']) {
+          final unavailable = phase == 'UNAVAILABLE';
+          final running = phase == 'RUNNING';
+          final receipt = BatchReceipt.fromJson({
+            'status': running ? 'RUNNING' : 'COMPLETED',
+            if (unavailable) 'resultCode': 'BUSINESS_RESULT_UNAVAILABLE',
+            'totalCount': 2,
+            'items': [
+              {'itemId': 'a', 'targetName': '合成甲', 'status': 'SUCCESS'},
+              {
+                'itemId': 'b',
+                'targetName': '合成乙',
+                'status': running ? 'RUNNING' : 'FAILED',
+              },
+            ],
+          }, fallbackId: 'semantics');
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: ThemeData(platform: platform),
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: BatchReceiptCard(receipt: receipt),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: phase);
+          final label = unavailable ? '执行记录数量，业务结果无法确认' : '已产生结果，不代表成功率';
+          final node = tester.getSemantics(find.bySemanticsLabel(label));
+          final data = node.getSemanticsData();
+          expect(data.label, label, reason: phase);
+          expect(data.value, running ? '1/2' : '2/2', reason: phase);
+          expect(data.role, SemanticsRole.none, reason: phase);
+          expect(data.minValue, isNull);
+          expect(data.maxValue, isNull);
+          final progress = tester.widget<LinearProgressIndicator>(
+            find.byType(LinearProgressIndicator),
+          );
+          expect(progress.value, running ? .5 : 1);
+          expect(progress.minHeight, 7);
+          expect(progress.borderRadius, BorderRadius.circular(99));
+          expect(progress.color, const Color(0xFF0A84FF));
+          expect(progress.backgroundColor, const Color(0xFFE9EDF2));
+          expect(receipt.completedCount, running ? 1 : 2);
+          expect(receipt.successCount, 1);
+        }
+      } finally {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpAndSettle();
+        handle.dispose();
+      }
+    });
   }
   testWidgets(
     'zero count keeps server status and reduced motion jumps to target',

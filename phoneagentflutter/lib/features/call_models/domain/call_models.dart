@@ -1,3 +1,5 @@
+import 'call_model_price.dart';
+
 String normalizeProvider(String value) =>
     value.trim().toUpperCase() == 'QWEN_OMNI_FLASH'
     ? 'QWEN_OMNI_PLUS'
@@ -35,14 +37,35 @@ class CallModel {
     this.provider = '',
     this.cloneModelId = '',
     this.supportsVoiceClone,
+    this.supportsProfessionalVoiceClone = false,
+    this.supportsQuickVoiceClone = true,
+    this.supportsContactSpeakingHabits = false,
+    this.quickCloneProvidesCertifiedRecording = false,
+    this.professionalCloneProvidesCertifiedRecording = false,
     this.status = '',
     this.voiceName = '',
     this.multiplier,
+    this.price,
     this.recommended = false,
   });
   final String id, provider, name, description, status, voiceName;
   final String cloneModelId;
   final bool? supportsVoiceClone;
+  final bool supportsProfessionalVoiceClone, supportsQuickVoiceClone;
+  final bool supportsContactSpeakingHabits;
+  final bool quickCloneProvidesCertifiedRecording;
+  final bool professionalCloneProvidesCertifiedRecording;
+
+  bool get canQuickCloneForHabits =>
+      available &&
+      supportsQuickVoiceClone &&
+      quickCloneProvidesCertifiedRecording &&
+      capabilityProvider.isNotEmpty;
+  bool get canTrainForHabits =>
+      available &&
+      supportsProfessionalVoiceClone &&
+      professionalCloneProvidesCertifiedRecording;
+
   String get capabilityProvider {
     if (supportsVoiceClone == false) return '';
     // cloneModelId is internal catalog metadata. Public clone endpoints use
@@ -57,6 +80,7 @@ class CallModel {
 
   final bool available, active, recommended;
   final double? multiplier;
+  final CallModelPrice? price;
 }
 
 class CallModelCatalog {

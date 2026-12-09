@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/core/config/app_config.dart';
@@ -65,6 +66,49 @@ class _Adapter implements HttpClientAdapter {
 }
 
 void main() {
+  test('published numeric prices are parsed independently of model title and multiplier', () {
+    for (final (name, first, block) in [
+      ('FishAudioDrama3', 150, 15),
+      ('Qwen Audio 3.1', 120, 12),
+    ]) {
+      final catalog = ApiCallModelRepository.catalog({
+        'activeModelId': 'model',
+        'providers': [
+          {
+            'modelId': 'model',
+            'displayName': name,
+            'available': true,
+            'billingMultiplier': 1.5,
+            'firstMinutePoints': first,
+            'sixSecondPoints': block,
+            'firstPeriodDurationMs': 60000,
+            'blockDurationSeconds': 6,
+          },
+        ],
+      });
+      expect(catalog.current?.price?.firstMinutePoints, first);
+      expect(catalog.current?.price?.blockPoints, block);
+    }
+  });
+  test('missing or invalid quote does not invent a default price', () {
+    for (final value in [null, 0, -1, 1.5, '150', 9007199254740992]) {
+      final catalog = ApiCallModelRepository.catalog({
+        'activeModelId': 'model',
+        'providers': [
+          {
+            'modelId': 'model',
+            'available': true,
+            'firstMinutePoints': value,
+            'sixSecondPoints': 15,
+            'firstPeriodDurationMs': 60000,
+            'blockDurationSeconds': 6,
+          },
+        ],
+      });
+      expect(catalog.current?.price, isNull);
+      expect(catalog.current?.available, isTrue);
+    }
+  });
   test('current catalog uses model identity and published copy', () {
     final catalog = ApiCallModelRepository.catalog({
       'activeProvider': 'QWEN_OMNI_PLUS',

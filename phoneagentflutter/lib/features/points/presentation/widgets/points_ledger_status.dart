@@ -1,4 +1,7 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/auth_tokens.dart';
 
 const ledgerRefreshErrorMessage = '网络连接异常，暂时无法更新积分流水，请检查网络后重试';
@@ -52,9 +55,11 @@ class PointsLedgerStatus extends StatelessWidget {
                     foregroundColor: const Color(0xFF276EF1),
                     padding: const EdgeInsets.all(12),
                     minimumSize: const Size(48, 48),
-                    textStyle: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                    textStyle: AndroidBundledFont.apply(
+                      const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   child: const Text('重试'),

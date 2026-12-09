@@ -163,6 +163,7 @@ class DevicePcmOutput implements PcmOutput {
         'output_capacity',
         'output_start_failed',
         'output_play_failed',
+        'output_route_changed',
         'output_stop_failed',
       };
       throw PcmOutputFailure(

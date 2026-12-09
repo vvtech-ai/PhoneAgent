@@ -1,6 +1,8 @@
 import '../../../../core/design/native_page_background.dart';
 import '../../../../core/design/native_action_style.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/native_page_header.dart';
 import '../../../conversation/domain/conversation_messages.dart';
 import '../../domain/task_records.dart';
@@ -120,6 +122,7 @@ class TaskDetailPage extends StatelessWidget {
                       ConversationMessageTile(
                         key: ValueKey('detail:${message.id}'),
                         message: message,
+                        isDiyTask: row.sessionId?.startsWith('diy-') ?? false,
                         optionsEnabled: false,
                         onChoose: (_) {},
                         recordingBuilder: recordingBuilder,

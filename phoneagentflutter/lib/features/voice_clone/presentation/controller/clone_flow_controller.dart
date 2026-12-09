@@ -1,7 +1,10 @@
 import '../../domain/clone_price_policy.dart';
 import '../../domain/clone_generation_id.dart';
+
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../domain/clone_candidate.dart';
 import '../../domain/clone_creation.dart';
 import '../../domain/clone_enrollment.dart';
@@ -31,18 +34,44 @@ class CloneFlowController extends StateNotifier<CloneFlowState> {
   bool _working = false;
   int _workId = 0;
   int _previewEpoch = 0;
+  int _recordingRead = 0;
   bool get _current => mounted && services.isCurrent();
   bool get busy => (_working && !hasCandidateResult) || state.ui.busy;
   bool get exitBlocked =>
       busy || _candidate?.state.candidate?.processing == true;
   bool get hasCandidateResult => exposesCloneCandidate(_candidate?.state);
-  bool get candidateReady => _candidate?.state.candidate?.ready == true;
+  bool get candidateReady =>
+      _candidate?.state.candidate?.ready == true || candidatePublished;
+  bool get candidatePublished => _candidate?.state.candidate?.published == true;
   bool get _restoreOnExit => cloneResultNeedsRestore(state, _completion?.state);
-  bool get needsExitConfirmation =>
-      _restoreOnExit &&
-      _completion?.canSave == true &&
+  bool get _canManageResultRecording => _restoreOnExit || candidatePublished;
+  bool get hasPendingRecording =>
+      _canManageResultRecording &&
+      _candidate?.recordingGrant != null &&
       state.ui.showSaveRecording &&
-      state.ui.saveRecording;
+      !state.recordingSaved;
+  bool get needsExitConfirmation =>
+      hasPendingRecording && state.ui.saveRecording;
+
+  Future<void> refreshReadyRecording() async {
+    if (!_current || !_canManageResultRecording || hasPendingRecording) return;
+    final candidate = _candidate;
+    final read = ++_recordingRead;
+    var available = false;
+    try {
+      available = await services.recordings.read() != null;
+    } catch (_) {
+      // A failed local read cannot establish that the recording is available.
+    }
+    if (_current &&
+        _canManageResultRecording &&
+        identical(candidate, _candidate) &&
+        read == _recordingRead &&
+        !hasPendingRecording &&
+        state.localRecordingAvailable != available) {
+      state = state.copy(localRecordingAvailable: available);
+    }
+  }
 
   Future<void> start() async {
     if (!_current || _started) return;
@@ -199,6 +228,14 @@ class CloneFlowController extends StateNotifier<CloneFlowState> {
     if (!_current || _candidate != null) return;
     final attempt = _verification?.verifiedAttemptId;
     if (attempt == null) return;
+    final onVerified = launch.onProfessionalVerified;
+    if (onVerified != null) {
+      await onVerified(attempt);
+      if (_current) {
+        state = state.copy(ui: state.ui.copy(step: CloneStep.confirmed));
+      }
+      return;
+    }
     _newCandidate();
     await _candidate!.createFromVerification(attempt, attempt);
     await _handleExpired();
@@ -221,7 +258,9 @@ class CloneFlowController extends StateNotifier<CloneFlowState> {
         _previous?.dispose();
         _previous = null;
       }
-      if (item != null && !value.creationUncertain) _billing(item);
+      if (item != null && !value.creationUncertain) {
+        _billing(item, confirmed: item.published);
+      }
       final ready = item != null && item.ready;
       final settled = value.phase == CandidatePhase.settled;
       final canUse = settled && ready && !value.creationUncertain;
@@ -282,6 +321,7 @@ class CloneFlowController extends StateNotifier<CloneFlowState> {
         _reset('认证录音不可用，请重新认证');
         return;
       }
+      state = state.copy(localRecordingAvailable: true);
       _newCandidate();
       await _candidate!.createFromRecording(recording, cloneGenerationId());
       await _handleExpired();
@@ -307,6 +347,7 @@ class CloneFlowController extends StateNotifier<CloneFlowState> {
   }
 
   Future<bool> _admit() async {
+    if (launch.professionalTrainingId != null) return _current;
     final error = await refreshedCloneAdmission(
       launch.model,
       models: services.models,
@@ -318,11 +359,12 @@ class CloneFlowController extends StateNotifier<CloneFlowState> {
     return error == null;
   }
 
-  Future<void> rerecord() async {
+  Future<void> rerecord({bool requireFreshVerification = false}) async {
     if (!_current || busy || !state.canRerecord) return;
     final reuse =
+        !requireFreshVerification &&
         _candidate?.state.candidate?.source ==
-        CloneCandidateSource.localRecording;
+            CloneCandidateSource.localRecording;
     await _work(() async {
       if (!await _admit()) return;
       await stopPreview();
@@ -378,9 +420,13 @@ class CloneFlowController extends StateNotifier<CloneFlowState> {
   void saveRecording(bool value) {
     if (_current &&
         !busy &&
+        !state.recordingSaved &&
         (_completion?.state.phase == CloneCompletionPhase.ready ||
             _candidate?.recordingGrant != null)) {
-      state = state.copy(ui: state.ui.copy(saveRecording: value));
+      state = state.copy(
+        ui: state.ui.copy(saveRecording: value),
+        recordingSaveAccepted: value,
+      );
     }
   }
 
@@ -388,7 +434,11 @@ class CloneFlowController extends StateNotifier<CloneFlowState> {
     if (!_current || busy) return;
     await _work(() async {
       await stopPreview();
-      if (_current) await _completion?.confirm(save: state.ui.saveRecording);
+      if (_current) {
+        await _completion?.confirm(
+          save: state.ui.saveRecording && !state.recordingSaved,
+        );
+      }
     }, '确认未完成，请同步实际状态');
   }
 
@@ -415,7 +465,10 @@ class CloneFlowController extends StateNotifier<CloneFlowState> {
       ui: state.ui.copy(playing: false, previewLoading: true, error: ''),
     );
     try {
-      final bytes = await services.completion.preview(launch.model.id);
+      final bytes = await services.completion.preview(
+        launch.model.id,
+        current: candidatePublished,
+      );
       if (!_current || epoch != _previewEpoch) return;
       state = state.copy(
         ui: state.ui.copy(playing: true, previewLoading: false),
@@ -442,13 +495,29 @@ class CloneFlowController extends StateNotifier<CloneFlowState> {
     }
   }
 
-  Future<bool> prepareExit() async {
+  Future<bool> prepareExit({bool saveCertifiedRecording = false}) async {
     if (!_current || exitBlocked) return false;
     if (_exitPrepared) return true;
     var allowed = false;
     await _work(() async {
       await stopPreview();
       if (!_current) return;
+      final grant = _candidate?.recordingGrant;
+      if (saveCertifiedRecording &&
+          state.ui.saveRecording &&
+          !state.recordingSaved &&
+          grant != null) {
+        state = state.copy(recordingSaveAccepted: true);
+        try {
+          await services.recordings.save(grant);
+        } catch (_) {
+          if (_current) _error('认证录音保存失败，请重试或取消保存后继续');
+          return;
+        }
+        if (!_current) return;
+        _recordingRead++;
+        state = state.copy(recordingSaved: true, localRecordingAvailable: true);
+      }
       if (_restoreOnExit) {
         await services.completion.restoreSystemVoice(launch.model.id);
       }

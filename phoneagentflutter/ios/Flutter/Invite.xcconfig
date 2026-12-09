@@ -1,10 +1,11 @@
-// Public invitation entry points. PHONEAGENT_IOS_ENV is checked against APP_ENV.
-PHONEAGENT_INVITE_DOMAIN_prod = ioslink.chaken.ai
-PHONEAGENT_INVITE_DOMAIN_test = phoneagent-ioslink.vvtech.tech
-PHONEAGENT_INVITE_DOMAIN_dev = phoneagent-ioslink.vvtech.tech
-PHONEAGENT_INVITE_WEB_prod = www.chaken.ai
-PHONEAGENT_INVITE_WEB_test = chakenai-test.vvtech.tech
-PHONEAGENT_INVITE_WEB_dev = chakenai-dev.vvtech.tech
-PHONEAGENT_INVITE_SCHEME_prod = phoneagent
-PHONEAGENT_INVITE_SCHEME_test = phoneagent-test
-PHONEAGENT_INVITE_SCHEME_dev = phoneagent-test
+// 示例入口。集成时可在被忽略的 Local.xcconfig 中覆盖。
+PHONEAGENT_INVITE_DOMAIN_prod = invite.example.invalid
+PHONEAGENT_INVITE_DOMAIN_test = invite.example.invalid
+PHONEAGENT_INVITE_DOMAIN_dev = invite.example.invalid
+PHONEAGENT_INVITE_WEB_prod = web.example.invalid
+PHONEAGENT_INVITE_WEB_test = web.example.invalid
+PHONEAGENT_INVITE_WEB_dev = web.example.invalid
+PHONEAGENT_INVITE_SCHEME_prod = phoneagent-demo
+PHONEAGENT_INVITE_SCHEME_test = phoneagent-demo
+PHONEAGENT_INVITE_SCHEME_dev = phoneagent-demo
+#include? "Local.xcconfig"

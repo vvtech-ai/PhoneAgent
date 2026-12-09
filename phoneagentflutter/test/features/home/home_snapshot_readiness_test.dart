@@ -22,7 +22,7 @@ Map<String, dynamic> publishedHome({
 class SnapshotStore implements HomeLocalStore {
   SnapshotStore({Map<String, dynamic>? cached}) {
     if (cached != null) {
-      data['published'] = jsonEncode({'data': cached, 'etag': 'old-etag'});
+      data['published-v2'] = jsonEncode({'data': cached, 'etag': 'old-etag'});
     }
   }
   final data = <String, String>{};
@@ -33,16 +33,16 @@ class SnapshotStore implements HomeLocalStore {
   int writes = 0;
   @override
   Future<String?> read(String key) async =>
-      key == 'published' && readGate != null ? readGate!.future : data[key];
+      key == 'published-v2' && readGate != null ? readGate!.future : data[key];
   @override
   Future<void> write(String key, String value) async {
     writes++;
-    if (key == 'published' && !publishedWriteStarted.isCompleted) {
+    if (key == 'published-v2' && !publishedWriteStarted.isCompleted) {
       publishedWriteStarted.complete();
     }
     if (writeGate != null) await writeGate!.future;
     data[key] = value;
-    if (key == 'published' && !written.isCompleted) written.complete();
+    if (key == 'published-v2' && !written.isCompleted) written.complete();
   }
 }
 

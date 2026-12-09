@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import '../../domain/apology_voice.dart';
 
 /// Task-scoped consent and voice selection; never writes a global voice setting.
@@ -30,6 +31,7 @@ class ApologyVoiceController {
   ApologyVoice? selection, _pending;
   ApologyPrompt? prompt;
   int _generation = 0, _promptId = 0;
+  int get selectionRevision => _generation;
   bool _closed = false;
   bool _changed = false;
   String? _selectionSummary;

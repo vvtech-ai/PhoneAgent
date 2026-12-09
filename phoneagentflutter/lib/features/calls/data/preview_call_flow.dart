@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import '../../../core/identifiers/content_hash.dart';
 import '../../conversation/domain/agent_protocol.dart';
 import '../../conversation/domain/history/conversation_history.dart';
 import '../../conversation/domain/history/ledger_event.dart';
 import '../domain/call_admission.dart';
+import '../../call_models/domain/call_model_price.dart';
 import '../domain/call_admission_service.dart';
 import '../domain/call_launch_request.dart';
 import '../domain/call_session.dart';
@@ -46,6 +48,12 @@ class PreviewCallFlow
     refreshBalance: () async =>
         scenario == CallFlowScenario.insufficient ? 0 : 10000,
     readModel: () => '合成模型',
+    readPrice: () async => const CallModelPrice(
+      firstMinutePoints: 100,
+      firstPeriodDurationMs: 60000,
+      blockDurationSeconds: 6,
+      blockPoints: 10,
+    ),
   );
   @override
   AgentRun start(AgentCommand command) {

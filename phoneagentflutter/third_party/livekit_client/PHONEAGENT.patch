@@ -1,0 +1,44 @@
+--- upstream/lib/src/participant/local.dart
++++ local/lib/src/participant/local.dart
+@@ -311,21 +311,22 @@
+     logger.fine('Video layers: ${layers.map((e) => e)}');
+ 
+     Future<lk_models.TrackInfo> negotiate() async {
++      final effectivePublishOptions = publishOptions!;
+       track.transceiver = await room.engine
+-          .createTransceiverRTCRtpSender(track, publishOptions!, encodings);
++          .createTransceiverRTCRtpSender(track, effectivePublishOptions, encodings);
+ 
+       if (lkBrowser() != BrowserType.firefox) {
+         await room.engine.setPreferredCodec(
+           track.transceiver!,
+           'video',
+-          publishOptions.videoCodec,
++          effectivePublishOptions.videoCodec,
+         );
+-        track.codec = publishOptions.videoCodec;
++        track.codec = effectivePublishOptions.videoCodec;
+       }
+ 
+       if ([TrackSource.camera, TrackSource.screenShareVideo]
+           .contains(track.source)) {
+-        var degradationPreference = publishOptions.degradationPreference ??
++        var degradationPreference = effectivePublishOptions.degradationPreference ??
+             getDefaultDegradationPreference(
+               track,
+             );
+@@ -336,12 +337,12 @@
+           lkBrowser() == BrowserType.firefox &&
+           track.kind == TrackType.AUDIO) {
+         //TOOD:
+-      } else if (isSVCCodec(publishOptions.videoCodec) &&
++      } else if (isSVCCodec(effectivePublishOptions.videoCodec) &&
+           encodings?.first.maxBitrate != null) {
+         room.engine.publisher?.setTrackBitrateInfo(TrackBitrateInfo(
+             cid: track.getCid(),
+             transceiver: track.transceiver,
+-            codec: publishOptions.videoCodec,
++            codec: effectivePublishOptions.videoCodec,
+             maxbr: encodings![0].maxBitrate! ~/ 1000));
+       }
+ 

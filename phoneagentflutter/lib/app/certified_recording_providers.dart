@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../features/voice_clone/data/api_personal_certified_recording.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/auth/presentation/controller/auth_providers.dart';
 import '../features/voice_clone/data/api_certified_recording_download.dart';
@@ -47,6 +48,10 @@ final certifiedRecordingRepositoryProvider =
         blobs: blobs,
         downloads: ApiCertifiedRecordingDownload(ref.watch(accountApiProvider)),
         isCurrent: current,
+        prepareServerSave: ApiPersonalCertifiedRecording(
+          ref.watch(accountApiProvider),
+          isCurrent: current,
+        ).prepareSave,
       );
       ref.onDispose(() {
         alive = false;

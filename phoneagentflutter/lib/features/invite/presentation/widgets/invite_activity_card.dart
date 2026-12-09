@@ -97,8 +97,8 @@ class InviteActivityCard extends StatelessWidget {
           if (activity != null) ...[
             Text(
               activity.subtitle.isNotEmpty
-                  ? activity.subtitle
-                  : '邀请好友注册 Phone Agent\n${state.overview!.personal?.eligible == true && state.overview!.personal!.inviterPoints > 0 ? '你得 ${state.overview!.personal!.inviterPoints} 积分' : state.overview!.inviterLabel}，好友得 ${activity.inviteePoints} 积分',
+                  ? activity.subtitle.replaceAll('Phone Agent', 'PhoneAgent')
+                  : '邀请好友注册 PhoneAgent\n${state.overview!.personal?.eligible == true && state.overview!.personal!.inviterPoints > 0 ? '你得 ${state.overview!.personal!.inviterPoints} 积分' : state.overview!.inviterLabel}，好友得 ${activity.inviteePoints} 积分',
               style: const TextStyle(
                 fontSize: 12,
                 height: 1.5,

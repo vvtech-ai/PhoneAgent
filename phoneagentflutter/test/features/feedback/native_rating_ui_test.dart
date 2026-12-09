@@ -1,11 +1,13 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:phone_agent/features/feedback/domain/task_rating_draft_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/feedback/domain/task_rating.dart';
 import 'package:phone_agent/features/feedback/presentation/controller/task_rating_controller.dart';
 import 'package:phone_agent/features/feedback/presentation/widgets/native_task_rating_entry.dart';
 import 'package:phone_agent/features/feedback/presentation/widgets/task_rating_sheet.dart';
+
 import '../../support/rating_fakes.dart';
 
 void main() {
@@ -116,8 +118,10 @@ void main() {
       );
       expect(
         tester
-            .getSemantics(find.bySemanticsLabel('未试听 / 不评价'))
-            .hasFlag(SemanticsFlag.isSelected),
+                .getSemantics(find.bySemanticsLabel('未试听 / 不评价'))
+                .flagsCollection
+                .isSelected ==
+            Tristate.isTrue,
         isTrue,
       );
       state = state.copy(

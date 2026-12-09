@@ -84,6 +84,7 @@ final cloneFlowProvider = StateNotifierProvider.autoDispose
             verification: ApiCloneVerificationRepository(
               api,
               modelId: launch.model.id,
+              professionalTrainingId: launch.professionalTrainingId,
             ),
             candidates: ApiCloneCandidateRepository(
               api,

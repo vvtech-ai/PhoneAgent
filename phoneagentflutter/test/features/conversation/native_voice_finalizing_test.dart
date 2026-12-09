@@ -1,5 +1,6 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/conversation/presentation/controller/voice_input_state.dart';
 import 'package:phone_agent/features/conversation/presentation/widgets/native_voice_finalizing_dots.dart';
@@ -38,8 +39,8 @@ void main() {
             ),
           );
           final node = tester.getSemantics(find.bySemanticsLabel('识别中'));
-          expect(node.hasFlag(SemanticsFlag.isButton), isTrue);
-          expect(node.hasFlag(SemanticsFlag.isEnabled), isFalse);
+          expect(node.flagsCollection.isButton, isTrue);
+          expect(node.flagsCollection.isEnabled == Tristate.isTrue, isFalse);
           expect(find.byType(NativeVoiceFinalizingDots), findsOneWidget);
           final dots = find.descendant(
             of: find.byType(NativeVoiceFinalizingDots),

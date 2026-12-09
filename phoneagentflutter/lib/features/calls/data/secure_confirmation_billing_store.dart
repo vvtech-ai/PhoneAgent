@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../core/storage/app_local_storage.dart';
 import '../../../core/storage/preference_operation_queue.dart';
 import '../domain/confirmation_billing.dart';
@@ -34,8 +36,9 @@ class SecureConfirmationBillingStore implements ConfirmationBillingStore {
   @override
   Future<ConfirmationBillingSnapshot> resolve(
     ConfirmationBillingRequest request,
-    ConfirmationBillingSnapshot current,
-  ) => PreferenceOperationQueue.run('confirmation-billing:$scope', () async {
+    ConfirmationBillingSnapshot current, {
+    Future<ConfirmationBillingSnapshot> Function()? capture,
+  }) => PreferenceOperationQueue.run('confirmation-billing:$scope', () async {
     _guard();
     if (scope.isEmpty ||
         request.sessionId.trim().isEmpty ||
@@ -51,7 +54,10 @@ class SecureConfirmationBillingStore implements ConfirmationBillingStore {
       _guard();
       if (raw == null) continue;
       final value = jsonDecode(raw);
-      if (value is! Map || value['schema'] != 1) {
+      if (value is! Map ||
+          ![1, 2].contains(value['schema']) ||
+          (value['schema'] == 2 &&
+              (!value.containsKey('price') || value['modelId'] == null))) {
         throw const FormatException('Invalid stored billing snapshot');
       }
       final parsed = ConfirmationBillingSnapshot.fromJson(value);
@@ -60,10 +66,14 @@ class SecureConfirmationBillingStore implements ConfirmationBillingStore {
     final saved = existing ?? await legacyRead?.call(request);
     _guard();
     if (saved == null && !request.captureCurrent) {
-      return const ConfirmationBillingSnapshot();
+      return const ConfirmationBillingSnapshot.missing();
     }
-    final snapshot = saved ?? current;
-    final encoded = jsonEncode({'schema': 1, ...snapshot.toJson()});
+    final snapshot = saved ?? (capture == null ? current : await capture());
+    _guard();
+    final encoded = jsonEncode({
+      'schema': snapshot.price == null ? 1 : 2,
+      ...snapshot.toJson(),
+    });
     // One scope queue also serializes requests with overlapping aliases.
     for (final key in keys) {
       _guard();

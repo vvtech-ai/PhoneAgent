@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../core/storage/app_local_storage.dart';
 import '../../../core/config/app_config.dart';
 import '../domain/task_rating.dart';
@@ -12,9 +14,8 @@ class SecureTaskRatingDraftStore implements TaskRatingDraftStore {
     AppConfig config,
     String accountId, {
     FlutterSecureStorage? storage,
-    Future<SavedRatingDraft?> Function(TaskRatingEligibility)? legacyRead,
+    this._legacyRead,
   }) : _scope = scopeFor(config, accountId),
-       _legacyRead = legacyRead,
        _storage =
            storage ??
            const AppLocalStorage(

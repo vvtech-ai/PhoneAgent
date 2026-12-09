@@ -1,6 +1,10 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
+
 import '../../../../core/design/native_confirmation_dialog.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
 import '../../../../core/design/native_gradient_action.dart';
 import '../../../../core/design/native_card_style.dart';
 
@@ -101,29 +105,33 @@ class IdentityIconButton extends StatelessWidget {
       label: label,
       onTap: onTap == null ? null : () => _activate(context),
       excludeSemantics: true,
-      child: IconButton(
-        tooltip: label,
-        onPressed: onTap == null ? null : () => _activate(context),
-        padding: EdgeInsets.zero,
-        icon: !edit && (asset == 1 || asset == 2)
-            ? Icon(
-                asset == 2 ? Icons.edit_rounded : Icons.delete_outline_rounded,
-                size: asset == 2 ? 21 : 22,
-                color: asset == 2 ? IdentityStyle.ink : IdentityStyle.danger,
-              )
-            : SvgPicture.asset(
-                'assets/images/identity/identity_$asset.svg',
-                width: asset == 0
-                    ? 24
-                    : edit
-                    ? 20
-                    : 21,
-                height: asset == 0
-                    ? 24
-                    : edit
-                    ? 20
-                    : 21,
-              ),
+      child: NativeTooltipSemantics(
+        child: IconButton(
+          tooltip: label,
+          onPressed: onTap == null ? null : () => _activate(context),
+          padding: EdgeInsets.zero,
+          icon: !edit && (asset == 1 || asset == 2)
+              ? Icon(
+                  asset == 2
+                      ? Icons.edit_rounded
+                      : Icons.delete_outline_rounded,
+                  size: asset == 2 ? 21 : 22,
+                  color: asset == 2 ? IdentityStyle.ink : IdentityStyle.danger,
+                )
+              : SvgPicture.asset(
+                  'assets/images/identity/identity_$asset.svg',
+                  width: asset == 0
+                      ? 24
+                      : edit
+                      ? 20
+                      : 21,
+                  height: asset == 0
+                      ? 24
+                      : edit
+                      ? 20
+                      : 21,
+                ),
+        ),
       ),
     ),
   );

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:dio/dio.dart';
+
 import 'account_session.dart';
 
 abstract final class AccountTransportPolicy {
@@ -15,6 +17,7 @@ abstract final class AccountTransportPolicy {
     'api/commerce',
     'api/membership',
     'api/account/settings',
+    'api/app/habits',
     'api/account/cancellation',
     'api/points',
     'api/invite',

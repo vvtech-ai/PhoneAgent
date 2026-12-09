@@ -1,4 +1,6 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
 import '../order_payment_amount.dart';
 import '../../domain/commerce_order.dart';
 import '../controller/orders_controller.dart';
@@ -103,33 +105,37 @@ class _CommerceOrdersPageState extends State<CommerceOrdersPage> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  IconButton(
-                    tooltip: '向左滚动',
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(32, 32),
-                      padding: EdgeInsets.zero,
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFFE2E5E9)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(9),
+                  NativeTooltipSemantics(
+                    child: IconButton(
+                      tooltip: '向左滚动',
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(32, 32),
+                        padding: EdgeInsets.zero,
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: Color(0xFFE2E5E9)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(9),
+                        ),
                       ),
+                      onPressed: () => _move(-160),
+                      icon: const Icon(Icons.chevron_left, size: 18),
                     ),
-                    onPressed: () => _move(-160),
-                    icon: const Icon(Icons.chevron_left, size: 18),
                   ),
-                  IconButton(
-                    tooltip: '向右滚动',
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(32, 32),
-                      padding: EdgeInsets.zero,
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: Color(0xFFE2E5E9)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(9),
+                  NativeTooltipSemantics(
+                    child: IconButton(
+                      tooltip: '向右滚动',
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(32, 32),
+                        padding: EdgeInsets.zero,
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(color: Color(0xFFE2E5E9)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(9),
+                        ),
                       ),
+                      onPressed: () => _move(160),
+                      icon: const Icon(Icons.chevron_right, size: 18),
                     ),
-                    onPressed: () => _move(160),
-                    icon: const Icon(Icons.chevron_right, size: 18),
                   ),
                 ],
               ),

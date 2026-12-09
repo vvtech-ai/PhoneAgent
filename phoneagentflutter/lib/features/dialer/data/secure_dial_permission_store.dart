@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../core/storage/app_local_storage.dart';
 import '../../../core/storage/preference_operation_queue.dart';
 import '../domain/dial_permission_store.dart';
@@ -7,8 +9,8 @@ import '../domain/dial_permission_store.dart';
 class SecureDialPermissionStore implements DialPermissionStore {
   const SecureDialPermissionStore(
     this.scope, {
-    FlutterSecureStorage storage = const AppLocalStorage(preference: true),
-  }) : _storage = storage;
+    this._storage = const AppLocalStorage(preference: true),
+  });
   final String scope;
   final FlutterSecureStorage _storage;
   String get _key =>

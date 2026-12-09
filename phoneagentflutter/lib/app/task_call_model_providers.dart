@@ -1,11 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../features/call_models/domain/call_models.dart';
 
-typedef TaskCallModelReader = ({String? modelId, bool ready})? Function();
+typedef TaskCallModelReader =
+    ({String? modelId, bool ready, Object revision})? Function();
 
 /// Reads the existing task owner without keeping another copy of its state.
 class TaskCallModelSource {
   TaskCallModelReader? _read;
+  Object? selectionIdentity(Object globalRevision) {
+    final task = _read?.call();
+    return task == null
+        ? globalRevision
+        : (_read, task.modelId, task.ready, task.revision);
+  }
 
   void Function() bind(TaskCallModelReader read) {
     _read = read;

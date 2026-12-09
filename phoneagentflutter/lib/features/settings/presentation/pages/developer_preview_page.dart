@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/shell_tokens.dart';
 import 'outbound_preview_page.dart';
 import 'developer_network_preview_page.dart';
@@ -299,9 +300,12 @@ class _DeveloperPreviewPageState extends State<DeveloperPreviewPage> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: ShellTokens.cardDecoration,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
           ),
         ),
       ],

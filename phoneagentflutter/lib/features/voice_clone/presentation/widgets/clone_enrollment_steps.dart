@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import '../../../../core/design/dou/dou_layout_scope.dart';
 import '../../domain/clone_enrollment.dart';
 import '../controller/clone_enrollment_controller.dart';
 import 'native_clone_controls.dart';
@@ -215,7 +217,9 @@ class _CloneIdentityStepState extends State<CloneIdentityStep> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
-        widget.preview
+        DouLayoutScope.dataOf(context).enabled && widget.verifiedName.isNotEmpty
+            ? '认证姓名已锁定，请重新输入本人身份证号继续认证'
+            : widget.preview
             ? '仅填写合成数据，不要输入真实身份信息'
             : widget.verifiedName.isNotEmpty
             ? '认证姓名已锁定，请重新输入本人身份证号继续认证'
@@ -330,6 +334,20 @@ class _CloneIdentityStepState extends State<CloneIdentityStep> {
           color: Color(0xFF6B7280),
         ),
       ),
+      if (DouLayoutScope.dataOf(context) case DouLayoutData(
+        enabled: true,
+        innerDisplay: true,
+      )) ...[
+        const SizedBox(height: 8),
+        const Text(
+          '进入认证页后，如果看不到底部的协议和继续按钮，请向上滑动页面。',
+          style: TextStyle(
+            fontSize: 13,
+            height: 21 / 13,
+            color: Color(0xFF6B7280),
+          ),
+        ),
+      ],
       const SizedBox(height: 16),
       ClonePrimaryAction(
         onPressed: widget.busy

@@ -1,4 +1,6 @@
+import 'support/retained_tooltip_finder.dart';
 import 'support/pump_ui_transitions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +9,7 @@ import 'package:phone_agent/features/auth/presentation/controller/auth_providers
 import 'package:phone_agent/features/feedback/domain/call_evaluation.dart';
 import 'package:phone_agent/features/feedback/presentation/widgets/call_evaluation_card.dart';
 import 'package:phone_agent/features/feedback/presentation/widgets/task_rating_sheet.dart';
+
 import '../tool/previews/auth_scenario.dart';
 import '../tool/previews/migration_workbench.dart';
 import '../tool/previews/shell_conversation_ports.dart';
@@ -77,7 +80,7 @@ void main() {
 
         Future<void> key(String id) => tap(find.byKey(ValueKey(id)));
         Future<void> text(String value) => tap(find.text(value));
-        Future<void> tooltip(String value) => tap(find.byTooltip(value));
+        Future<void> tooltip(String value) => tap(findRetainedTooltip(value));
         Future<void> open(String session) async {
           await key('conversation:$session');
         }
@@ -112,7 +115,7 @@ void main() {
         await tooltip('好评');
         expect(rating(), CallRating.good);
         await tooltip('播放录音');
-        expect(find.byTooltip('暂停录音'), findsOneWidget);
+        expect(findRetainedTooltip('暂停录音'), findsOneWidget);
         await tooltip('暂停录音');
         await tooltip('保存录音');
         await text('取消保存');
@@ -178,7 +181,10 @@ void main() {
           find.byKey(const ValueKey('loginPhone')),
           '13800000000',
         );
-        await tester.enterText(find.byKey(const ValueKey('loginCode')), '123456');
+        await tester.enterText(
+          find.byKey(const ValueKey('loginCode')),
+          '123456',
+        );
         await key('loginAgreement');
         await key('loginBtn');
         expect(container.read(shellFeedbackPortsProvider), isNot(same(ports)));

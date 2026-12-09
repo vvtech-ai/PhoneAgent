@@ -6,3 +6,10 @@ abstract interface class ClonePreviewPlayer {
   Future<void> stop();
   Future<void> close();
 }
+
+/// Optional native playback controls; positions come from the player, not a UI clock.
+abstract interface class SeekableClonePreviewPlayer
+    implements ClonePreviewPlayer {
+  Stream<Duration> get positions;
+  Future<void> seek(Duration position);
+}

@@ -1,6 +1,9 @@
 import '../../domain/trusted_caller_failure_message.dart';
+
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../domain/trusted_caller.dart';
 
 class TrustedCallerState {
@@ -19,13 +22,11 @@ class TrustedCallerState {
 class TrustedCallerController extends StateNotifier<TrustedCallerState> {
   TrustedCallerController({
     required this.owner,
-    required TrustedCallerPort port,
-    required bool Function(TrustedCallerOwner) isCurrent,
+    required this._port,
+    required this._isCurrent,
     this.onCleanupFailure,
     this.ensureAccount,
-  }) : _port = port,
-       _isCurrent = isCurrent,
-       super(const TrustedCallerState());
+  }) : super(const TrustedCallerState());
 
   final TrustedCallerOwner owner;
   final Future<bool> Function(TrustedCallerOwner)? ensureAccount;

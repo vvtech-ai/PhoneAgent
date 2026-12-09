@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/design/native_page_header.dart';
+import '../../../../core/design/dou/dou_layout_scope.dart';
+import '../../../../core/design/dou/dou_page_layout.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/business_providers.dart';
 import '../../../../app/update_install_providers.dart';
@@ -25,6 +27,27 @@ class _UpdateInstallRouteState extends ConsumerState<UpdateInstallRoute> {
   @override
   Widget build(BuildContext context) {
     if (_owner != ref.watch(loginEpochProvider)) {
+      if (DouLayoutScope.dataOf(context).enabled) {
+        final canReturn = Navigator.canPop(context);
+        return Scaffold(
+          body: DouPageLayout(
+            child: SafeArea(
+              child: Column(
+                children: [
+                  NativePageHeader(
+                    title: '会话已变化',
+                    showBack: canReturn,
+                    onBack: canReturn
+                        ? () => Navigator.maybePop(context)
+                        : null,
+                  ),
+                  const Expanded(child: Center(child: Text('请返回后重新进入'))),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
       return Scaffold(
         appBar: NativePageAppBar(
           title: '会话已变化',

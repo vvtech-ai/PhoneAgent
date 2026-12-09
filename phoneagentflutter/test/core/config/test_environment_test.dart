@@ -84,11 +84,12 @@ void main() {
     expect((port as DeviceTrustedCallerPort).sdkEnvironment, 'test');
   });
 
-  test('test preserves non-production translation defaults and overrides', () {
+  test('dev and test need explicitly configured translation endpoints', () {
     final test = TranslationServiceConfig.forEnvironment(AppEnvironment.test);
     final dev = TranslationServiceConfig.forEnvironment(AppEnvironment.dev);
     for (final region in ['DEFAULT', 'US', 'JP']) {
-      expect(test.resolve(region), dev.resolve(region));
+      expect(() => test.resolve(region), throwsFormatException);
+      expect(() => dev.resolve(region), throwsFormatException);
     }
     expect(
       TranslationServiceConfig.forEnvironment(

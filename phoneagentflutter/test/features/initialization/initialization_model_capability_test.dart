@@ -1,5 +1,6 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/initialization/domain/initialization_gateway.dart';
 import 'package:phone_agent/features/initialization/presentation/widgets/initialization_model_cards.dart';
@@ -60,7 +61,7 @@ void main() {
           find.byKey(const ValueKey('init-model-QWEN_OMNI_PLUS')),
         );
         expect(semantics.label, contains('支持系统音色和声音克隆'));
-        expect(semantics.hasFlag(SemanticsFlag.isSelected), isTrue);
+        expect(semantics.flagsCollection.isSelected == Tristate.isTrue, isTrue);
         expect(tester.takeException(), isNull);
       } finally {
         handle.dispose();

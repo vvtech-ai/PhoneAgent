@@ -11,7 +11,7 @@ abstract interface class DialPermissionPort {
 
 /// App prompt memory only; it is never proof of OS authorization.
 class DialPermissionMemory {
-  DialPermissionMemory({DialPermissionStore? store}) : _store = store {
+  DialPermissionMemory({this._store}) {
     ready = _restore();
   }
   final DialPermissionStore? _store;

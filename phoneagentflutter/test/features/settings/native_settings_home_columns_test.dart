@@ -25,6 +25,7 @@ void main() {
                     identitySummary: '未填写',
                     modelSummary: '模型A',
                     originalSummary: '设置',
+                    showSpeechHabits: platform == TargetPlatform.iOS,
                   ),
                 ),
               ),
@@ -52,6 +53,24 @@ void main() {
             tester.getTopLeft(value).dy,
             lessThan(tester.getBottomLeft(description).dy),
           );
+          final speechHabits = find.byKey(const Key('settings-speechHabits'));
+          if (platform == TargetPlatform.iOS) {
+            final models = find.byKey(const Key('settings-models'));
+            final originalAudio = find.byKey(
+              const Key('settings-originalAudio'),
+            );
+            await tester.ensureVisible(speechHabits);
+            expect(
+              tester.getTopLeft(speechHabits).dy,
+              greaterThan(tester.getTopLeft(models).dy),
+            );
+            expect(
+              tester.getTopLeft(speechHabits).dy,
+              lessThan(tester.getTopLeft(originalAudio).dy),
+            );
+          } else {
+            expect(speechHabits, findsNothing);
+          }
           await tester.tap(find.byKey(const Key('settings-models')));
           expect(opened, [SettingsDestination.models]);
           expect(find.byKey(const Key('settings-update')), findsNothing);

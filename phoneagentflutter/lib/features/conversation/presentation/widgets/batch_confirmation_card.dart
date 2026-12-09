@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_avoid_region.dart';
 import 'package:flutter/material.dart';
 import '../../domain/batch_confirmation.dart';
 import '../../domain/call_confirmation.dart';
@@ -87,86 +88,91 @@ class BatchConfirmationPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerLeft,
-    child: Container(
-      width: green ? 280 : 308,
-      padding: EdgeInsets.zero,
-      margin: const EdgeInsets.only(bottom: 10),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: green ? null : Colors.white,
-        gradient: green
-            ? const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFEDFAF0), Color(0xFFD6F5DC)],
-              )
-            : null,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: green ? const Color(0x3334C759) : const Color(0xFFE4E9F0),
+    child: DouAvoidRegion(
+      child: Container(
+        width: green ? 280 : 308,
+        padding: EdgeInsets.zero,
+        margin: const EdgeInsets.only(bottom: 10),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: green ? null : Colors.white,
+          gradient: green
+              ? const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFEDFAF0), Color(0xFFD6F5DC)],
+                )
+              : null,
+          borderRadius: BorderRadius.circular(16),
         ),
-      ),
-      child: green
-          ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: child,
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title.isNotEmpty) ...[
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: green ? const Color(0x3334C759) : const Color(0xFFE4E9F0),
+          ),
+        ),
+        child: green
+            ? Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: child,
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (title.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                height: 19 / 14,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF1D2633),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            fit: FlexFit.tight,
+                            child: Text(
+                              status,
+                              textAlign: TextAlign.right,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF596579),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: Color(0xFFEEF1F5),
+                    ),
+                  ],
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 12,
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            title,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              height: 19 / 14,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF1D2633),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          fit: FlexFit.tight,
-                          child: Text(
-                            status,
-                            textAlign: TextAlign.right,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF596579),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: Color(0xFFEEF1F5),
+                    child: child,
                   ),
                 ],
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  child: child,
-                ),
-              ],
-            ),
+              ),
+      ),
     ),
   );
 }

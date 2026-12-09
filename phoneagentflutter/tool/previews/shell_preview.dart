@@ -10,6 +10,8 @@ import 'package:phone_agent/features/call_models/domain/call_model_quality.dart'
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:phone_agent/app/dou_dock_preference_host.dart';
 import 'package:phone_agent/app/business_providers.dart';
 import 'package:phone_agent/app/conversation_providers.dart';
 import 'package:phone_agent/app/task_error_status_providers.dart';
@@ -22,6 +24,7 @@ import 'package:phone_agent/app/points_providers.dart';
 import 'package:phone_agent/app/points_session_providers.dart';
 import 'package:phone_agent/app/settings_providers.dart';
 import 'package:phone_agent/core/config/app_config.dart';
+import 'package:phone_agent/core/network/account_api.dart';
 import 'package:phone_agent/features/auth/domain/auth_session.dart';
 import 'package:phone_agent/features/auth/presentation/controller/auth_providers.dart';
 import 'package:phone_agent/features/identity/data/preview_identity_cleanup.dart';
@@ -66,16 +69,24 @@ class ShellPreviewPage extends StatefulWidget {
     this.formalClone = false,
     this.nativeSystemVoices = false,
     this.modelQuality,
+    this.modelRepository,
+    this.accountApi,
     this.commerce,
     this.cancellation,
     this.sessionStore,
     this.accountCleanup,
+    this.dockPreferenceStorage,
+    this.layoutPorts,
   });
   final CommerceRepository? commerce;
   final CancellationGateway? cancellation;
   final SessionStore? sessionStore;
   final TaskDraftCleanup? accountCleanup;
+  final FlutterSecureStorage? dockPreferenceStorage;
+  final ShellLayoutPreviewPorts? layoutPorts;
   final CallModelQualityRepository? modelQuality;
+  final FakeCallModelRepository? modelRepository;
+  final AccountApi? accountApi;
   final bool sessionControls;
   final bool errorControls;
   final bool initializeIdentity;
@@ -95,10 +106,12 @@ class _ShellPreviewPageState extends State<ShellPreviewPage> {
           )
         : null;
   final _home = FakeHomeRepository(translationEnabled: true);
-  late final _models = FakeCallModelRepository(
-    includeCloneModels: true,
-    nativeSystemVoices: widget.nativeSystemVoices,
-  );
+  late final _models =
+      widget.modelRepository ??
+      FakeCallModelRepository(
+        includeCloneModels: true,
+        nativeSystemVoices: widget.nativeSystemVoices,
+      );
   final _notificationReads = <String, MemoryHomeNotificationReadStore>{};
   late final _taskParity = shellTaskParityOverrides();
   final _points = ShellPreviewPoints();
@@ -119,6 +132,13 @@ class _ShellPreviewPageState extends State<ShellPreviewPage> {
     if (!kDebugMode) throw UnsupportedError('Preview is debug-only');
     return ProviderScope(
       overrides: [
+        if (widget.accountApi != null)
+          accountApiProvider.overrideWithValue(widget.accountApi!),
+        if (widget.dockPreferenceStorage != null)
+          douDockPreferenceStorageProvider.overrideWithValue(
+            widget.dockPreferenceStorage!,
+          ),
+        if (widget.layoutPorts != null) ...widget.layoutPorts!.overrides(),
         ..._taskParity,
         homeNotificationReadStoreProvider.overrideWith((ref) {
           ref.watch(loginEpochProvider);

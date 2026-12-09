@@ -1,11 +1,31 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phone_agent/features/tasks/data/task_page_mapper.dart';
 import 'package:phone_agent/features/tasks/data/task_record_mapper.dart';
+import 'package:phone_agent/features/tasks/domain/task_record_presentation.dart';
 import 'package:phone_agent/features/tasks/domain/task_records.dart';
 import 'package:phone_agent/features/tasks/presentation/controller/task_controller.dart';
 
 void main() {
   const mapper = TaskRecordMapper();
+  test('DIY page rows use historical Skill name and ignore generic title inference', () {
+    const mapper = TaskPageMapper();
+    final row = mapper.record({
+      'resourceType': 'AGENT_CONVERSATION',
+      'resourceId': 'diy-old-session',
+      'title': '通知客户取货',
+      'diySkillName': '旧版取货提醒',
+      'canDelete': true,
+      'unreadResult': false,
+    });
+    expect(TaskRecordPresentation.title(row), '旧版取货提醒 · 通知客户取货');
+    expect(
+      TaskRecordPresentation.title(row.copyWith(title: '上传了文件')),
+      '旧版取货提醒',
+    );
+    expect(row.sessionId, 'diy-old-session');
+    expect(row.canRestore, isTrue);
+  });
   test('conversation preserves optional native task identity', () {
     final rows = mapper.decode([
       {'sessionId': 's1', 'taskId': ' t1 ', 'status': 'COMPLETED'},

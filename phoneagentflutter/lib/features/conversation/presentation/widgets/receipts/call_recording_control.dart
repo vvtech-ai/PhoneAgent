@@ -1,4 +1,6 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
 import '../../../../../core/design/receipt_tokens.dart';
 import '../../../../translation_history/presentation/controller/recording_audio_controller.dart';
 import '../../../../translation_history/presentation/widgets/recording_audio_card.dart';
@@ -92,41 +94,43 @@ class _CallRecordingControlState extends State<CallRecordingControl> {
         }.contains(state.phase);
     final playing = state.phase == RecordingAudioPhase.playing;
     final failed = state.phase == RecordingAudioPhase.failed;
-    return IconButton(
-      key: const ValueKey('receipt-recording-play'),
-      tooltip: loading
-          ? '录音加载中'
-          : failed
-          ? '录音加载失败，重新加载'
-          : playing
-          ? '暂停本次电话录音'
-          : '播放本次电话录音',
-      onPressed: loading ? null : onPrimary,
-      padding: const EdgeInsets.all(12),
-      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-      icon: Container(
-        width: 24,
-        height: 24,
-        decoration: const BoxDecoration(
-          color: Color(0xFF0A84FF),
-          shape: BoxShape.circle,
-        ),
-        child: Center(
-          child: loading
-              ? const SizedBox.square(
-                  dimension: 12,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 1.5,
-                    color: Colors.white,
+    return NativeTooltipSemantics(
+      child: IconButton(
+        key: const ValueKey('receipt-recording-play'),
+        tooltip: loading
+            ? '录音加载中'
+            : failed
+            ? '录音加载失败，重新加载'
+            : playing
+            ? '暂停本次电话录音'
+            : '播放本次电话录音',
+        onPressed: loading ? null : onPrimary,
+        padding: const EdgeInsets.all(12),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        icon: Container(
+          width: 24,
+          height: 24,
+          decoration: const BoxDecoration(
+            color: Color(0xFF0A84FF),
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: loading
+                ? const SizedBox.square(
+                    dimension: 12,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 1.5,
+                      color: Colors.white,
+                    ),
+                  )
+                : NativeCompactRecordingGlyph(
+                    shape: failed
+                        ? NativeCompactRecordingShape.retry
+                        : playing
+                        ? NativeCompactRecordingShape.pause
+                        : NativeCompactRecordingShape.play,
                   ),
-                )
-              : NativeCompactRecordingGlyph(
-                  shape: failed
-                      ? NativeCompactRecordingShape.retry
-                      : playing
-                      ? NativeCompactRecordingShape.pause
-                      : NativeCompactRecordingShape.play,
-                ),
+          ),
         ),
       ),
     );

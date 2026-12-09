@@ -1,9 +1,18 @@
+import 'android_bundled_font.dart';
+
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 _NativeNoticeQueue? _noticeQueue;
+
+typedef NativeNoticeAnchor = ({
+  LayerLink link,
+  Alignment followerAlignment,
+  Offset offset,
+});
 
 /// Clear all notices, or only notices belonging to one presentation owner.
 void dismissNativeNotice({Object? owner}) {
@@ -22,13 +31,23 @@ void showNativeNotice(
   OverlayState? overlay,
   Object? owner,
   bool centered = false,
+  bool pill = false,
+  NativeNoticeAnchor? anchor,
 }) {
   if (message.isEmpty || !context.mounted) return;
   final hostOverlay = overlay ?? Overlay.of(context);
   if (!hostOverlay.mounted) return;
   if (_noticeQueue?.overlay != hostOverlay) dismissNativeNotice();
   final queue = _noticeQueue ??= _NativeNoticeQueue(hostOverlay);
-  queue.add(message, duration, owner, centered);
+  queue.add(
+    message,
+    duration,
+    owner,
+    centered,
+    pill,
+    anchor,
+    pill ? Theme.of(context).textTheme.bodyMedium?.fontFamily : null,
+  );
 }
 
 class _NativeNoticeQueue {
@@ -36,17 +55,36 @@ class _NativeNoticeQueue {
   final OverlayState overlay;
   final _pending =
       Queue<
-        ({String message, Duration duration, Object? owner, bool centered})
+        ({
+          String message,
+          Duration duration,
+          Object? owner,
+          bool centered,
+          bool pill,
+          NativeNoticeAnchor? anchor,
+          String? fontFamily,
+        })
       >();
   OverlayEntry? _entry;
   Object? _entryOwner;
 
-  void add(String message, Duration duration, Object? owner, bool centered) {
+  void add(
+    String message,
+    Duration duration,
+    Object? owner,
+    bool centered,
+    bool pill,
+    NativeNoticeAnchor? anchor,
+    String? fontFamily,
+  ) {
     _pending.add((
       message: message,
       duration: duration,
       owner: owner,
       centered: centered,
+      pill: pill,
+      anchor: anchor,
+      fontFamily: fontFamily,
     ));
     _showNext();
   }
@@ -69,6 +107,9 @@ class _NativeNoticeQueue {
       builder: (_) => _NativeNotice(
         message: request.message,
         centered: request.centered,
+        pill: request.pill,
+        anchor: request.anchor,
+        fontFamily: request.fontFamily,
         duration: request.duration,
         onDismiss: () => _finish(entry),
         onDisposed: () {
@@ -106,12 +147,17 @@ class _NativeNotice extends StatefulWidget {
   const _NativeNotice({
     required this.message,
     required this.centered,
+    required this.pill,
+    required this.anchor,
+    required this.fontFamily,
     required this.duration,
     required this.onDismiss,
     required this.onDisposed,
   });
   final String message;
-  final bool centered;
+  final bool centered, pill;
+  final NativeNoticeAnchor? anchor;
+  final String? fontFamily;
   final Duration duration;
   final VoidCallback onDismiss;
   final VoidCallback onDisposed;
@@ -158,90 +204,110 @@ class _NativeNoticeState extends State<_NativeNotice>
       MediaQuery.viewInsetsOf(context).bottom + 16,
       MediaQuery.viewPaddingOf(context).bottom + 96,
     );
-    return IgnorePointer(
-      child: FadeTransition(
-        opacity: _opacity,
-        child: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: EdgeInsets.only(bottom: widget.centered ? 0 : bottom),
-            child: Align(
-              alignment: widget.centered
-                  ? Alignment.center
-                  : Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: DecoratedBox(
-                  key: const ValueKey('nativeNoticeSurface'),
-                  decoration: BoxDecoration(
-                    color: widget.centered
-                        ? const Color(0xE6333333)
-                        : const Color(0xFAFFFFFF),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFD1D1D1)),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x1F000000),
-                        blurRadius: 8,
-                        offset: Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+    final surface = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 32),
+      child: DecoratedBox(
+        key: const ValueKey('nativeNoticeSurface'),
+        decoration: BoxDecoration(
+          color: widget.pill
+              ? Colors.black
+              : widget.centered
+              ? const Color(0xE6333333)
+              : const Color(0xFAFFFFFF),
+          borderRadius: BorderRadius.circular(widget.pill ? 999 : 10),
+          border: widget.pill
+              ? null
+              : Border.all(color: const Color(0xFFD1D1D1)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1F000000),
+              blurRadius: 8,
+              offset: Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!widget.centered && !widget.pill)
+                Image.asset(
+                  'assets/images/auth_brand_logo.png',
+                  key: const ValueKey('nativeNoticeBrand'),
+                  width: 22,
+                  height: 22,
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                ),
+              if (!widget.centered && !widget.pill) const SizedBox(width: 8),
+              Flexible(
+                child: Semantics(
+                  liveRegion: widget.pill,
+                  child: Text.rich(
+                    TextSpan(
                       children: [
-                        if (!widget.centered)
-                          Image.asset(
-                            'assets/images/auth_brand_logo.png',
-                            key: const ValueKey('nativeNoticeBrand'),
-                            width: 22,
-                            height: 22,
-                            fit: BoxFit.contain,
-                            excludeFromSemantics: true,
+                        for (final part in widget.message.split(
+                          RegExp(r'(?=✦)|(?<=✦)'),
+                        ))
+                          TextSpan(
+                            text: part,
+                            style: part == '✦'
+                                ? const TextStyle(color: Color(0xFFFFC400))
+                                : null,
                           ),
-                        if (!widget.centered) const SizedBox(width: 8),
-                        Flexible(
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                for (final part in widget.message.split(
-                                  RegExp(r'(?=✦)|(?<=✦)'),
-                                ))
-                                  TextSpan(
-                                    text: part,
-                                    style: part == '✦'
-                                        ? const TextStyle(
-                                            color: Color(0xFFFFC400),
-                                          )
-                                        : null,
-                                  ),
-                              ],
-                            ),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              inherit: false,
-                              decoration: TextDecoration.none,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: widget.centered
-                                  ? Colors.white
-                                  : const Color(0xFF1A1A1A),
-                            ),
-                          ),
-                        ),
                       ],
+                    ),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      inherit: false,
+                      decoration: TextDecoration.none,
+                      fontSize: 15,
+                      fontFamily:
+                          widget.fontFamily ?? AndroidBundledFont.family,
+                      fontWeight: FontWeight.w600,
+                      color: widget.centered || widget.pill
+                          ? Colors.white
+                          : const Color(0xFF1A1A1A),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
+      ),
+    );
+    final anchor = widget.anchor;
+    return IgnorePointer(
+      child: FadeTransition(
+        opacity: _opacity,
+        child: anchor == null
+            ? SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: widget.centered ? 0 : bottom,
+                  ),
+                  child: Align(
+                    alignment: widget.centered
+                        ? Alignment.center
+                        : Alignment.bottomCenter,
+                    child: surface,
+                  ),
+                ),
+              )
+            : Align(
+                alignment: Alignment.topCenter,
+                child: CompositedTransformFollower(
+                  link: anchor.link,
+                  showWhenUnlinked: false,
+                  targetAnchor: Alignment.topCenter,
+                  followerAnchor: anchor.followerAlignment,
+                  offset: anchor.offset,
+                  child: surface,
+                ),
+              ),
       ),
     );
   }

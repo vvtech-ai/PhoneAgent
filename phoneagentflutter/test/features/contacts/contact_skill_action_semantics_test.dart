@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,12 +43,12 @@ void main() {
           final action = find.bySemanticsLabel('合成技能，合成说明');
           expect(action, findsOneWidget);
           final node = tester.getSemantics(action);
-          expect(node.hasFlag(SemanticsFlag.isButton), true);
-          expect(node.hasFlag(SemanticsFlag.isEnabled), true);
+          expect(node.flagsCollection.isButton, true);
+          expect(node.flagsCollection.isEnabled == Tristate.isTrue, true);
           expect(node.getSemanticsData().hasAction(SemanticsAction.tap), true);
           final buttons = <SemanticsNode>[];
           void visit(SemanticsNode value) {
-            if (value.hasFlag(SemanticsFlag.isButton)) buttons.add(value);
+            if (value.flagsCollection.isButton) buttons.add(value);
             value.visitChildren((child) {
               visit(child);
               return true;

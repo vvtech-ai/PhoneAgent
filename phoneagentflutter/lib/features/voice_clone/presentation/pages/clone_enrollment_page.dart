@@ -1,5 +1,9 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
+
 import '../../../../core/design/native_confirmation_dialog.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/shell_tokens.dart';
 import '../../domain/clone_enrollment.dart';
 import '../../domain/clone_creation.dart';
@@ -140,10 +144,12 @@ class _CloneEnrollmentPreviewPageState
               ? '我的声音克隆'
               : '身份认证',
         ),
-        leading: IconButton(
-          tooltip: '返回',
-          onPressed: _state.busy ? null : _exit,
-          icon: const BackButtonIcon(),
+        leading: NativeTooltipSemantics(
+          child: IconButton(
+            tooltip: '返回',
+            onPressed: _state.busy ? null : _exit,
+            icon: const BackButtonIcon(),
+          ),
         ),
       ),
       body: SafeArea(

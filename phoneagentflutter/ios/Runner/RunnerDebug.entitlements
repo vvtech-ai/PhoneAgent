@@ -8,7 +8,6 @@
     <array>
         <string>applinks:$(INVITE_ASSOCIATED_DOMAIN)</string>
         <string>applinks:$(INVITE_WEB_HOST)</string>
-        <string>applinks:agent.vvtech.tech</string>
     </array>
     <key>com.apple.developer.usernotifications.communication</key>
     <true/>

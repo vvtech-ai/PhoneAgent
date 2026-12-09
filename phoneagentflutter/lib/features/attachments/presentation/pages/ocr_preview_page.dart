@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import 'package:flutter/material.dart';
 import '../../../conversation/presentation/controller/conversation_controller.dart';
 import '../../../conversation/presentation/controller/conversation_state.dart';
@@ -76,7 +77,7 @@ class _OcrPreviewPageState extends State<OcrPreviewPage> {
       _conversation.showNotice('附件处理中，请稍后添加');
       return;
     }
-    final scenario = await showModalBottomSheet<OcrPreviewScenario>(
+    final scenario = await showDouModalBottomSheet<OcrPreviewScenario>(
       context: context,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 430),

@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/calls/domain/call_admission.dart';
+import 'package:phone_agent/features/call_models/domain/call_model_price.dart';
+
 import '../../support/call_admission_fixture.dart';
 
 void main() {
@@ -51,76 +53,87 @@ void main() {
       );
     },
   );
-  test(
-    'prices and first-minute thresholds use v65 models, not two minutes',
-    () {
-      for (final pair in <String?, int>{
-        null: 100,
-        'unknown': 100,
-        'Doubao': 110,
-        'SEEDUPLEX': 110,
-        'doubao V3': 150,
-        '3_0': 150,
-        '3.0': 150,
-      }.entries) {
-        for (final count in [0, 1, 3]) {
-          final total = pair.value * (count < 1 ? 1 : count);
-          expect(
-            CallAdmissionPolicy.evaluate(
-              balance: total,
-              model: pair.key,
-              recipients: count,
-              notified: false,
-            ).kind,
-            CallAdmissionKind.allow,
-          );
-          expect(
-            CallAdmissionPolicy.evaluate(
-              balance: total - 1,
-              model: pair.key,
-              recipients: count,
-              notified: false,
-            ).kind,
-            CallAdmissionKind.firstInsufficient,
-          );
-        }
+  test('published first-period thresholds including new models gate one period, not two minutes', () {
+    for (final pair in <String?, int>{
+      null: 100,
+      'unknown': 100,
+      'Doubao': 110,
+      'SEEDUPLEX': 110,
+      'doubao V3': 150,
+      '3_0': 150,
+      '3.0': 150,
+      'FishAudioDrama3': 150,
+      'Qwen Audio 3.1': 120,
+    }.entries) {
+      for (final count in [0, 1, 3]) {
+        final total = pair.value * (count < 1 ? 1 : count);
+        expect(
+          CallAdmissionPolicy.evaluate(
+            balance: total,
+            price: CallModelPrice(
+              firstMinutePoints: pair.value,
+              firstPeriodDurationMs: 60000,
+              blockDurationSeconds: 6,
+              blockPoints: pair.value ~/ 10,
+            ),
+            recipients: count,
+            notified: false,
+          ).kind,
+          CallAdmissionKind.allow,
+        );
+        expect(
+          CallAdmissionPolicy.evaluate(
+            balance: total - 1,
+            price: CallModelPrice(
+              firstMinutePoints: pair.value,
+              firstPeriodDurationMs: 60000,
+              blockDurationSeconds: 6,
+              blockPoints: pair.value ~/ 10,
+            ),
+            recipients: count,
+            notified: false,
+          ).kind,
+          CallAdmissionKind.firstInsufficient,
+        );
       }
-      expect(
-        CallAdmissionPolicy.evaluate(
-          balance: null,
-          model: 'V3',
-          recipients: 3,
-          notified: true,
-        ).kind,
-        CallAdmissionKind.allow,
-      );
-    },
-  );
-  test(
-    'each confirmation refreshes; first insufficient is remembered and top-up allows',
-    () async {
-      final f = AdmissionFixture()
-        ..balance = 50
-        ..refreshed = 50;
-      final first = await f.service.evaluate(
-        callRequest(),
-        priorRequests: [],
-        isCurrent: () => true,
-      );
-      expect(first!.kind, CallAdmissionKind.firstInsufficient);
-      expect(first.firstNotice, '积分不足，无法发起本次通话。请补充积分后再试。');
-      expect(f.refreshes, 1);
-      f.refreshed = 100;
-      final next = await f.service.evaluate(
-        callRequest(),
-        priorRequests: [],
-        isCurrent: () => true,
-      );
-      expect(next!.kind, CallAdmissionKind.allow);
-      expect(f.refreshes, 2);
-      expect(f.commits, 0);
-    },
-  );
+    }
+    expect(
+      CallAdmissionPolicy.evaluate(
+        balance: null,
+        price: const CallModelPrice(
+          firstMinutePoints: 150,
+          firstPeriodDurationMs: 60000,
+          blockDurationSeconds: 6,
+          blockPoints: 15,
+        ),
+        recipients: 3,
+        notified: true,
+      ).kind,
+      CallAdmissionKind.allow,
+    );
+  });
+  test('each confirmation refreshes; first insufficient is remembered and top-up allows', () async {
+    final f = AdmissionFixture()
+      ..balance = 50
+      ..refreshed = 50;
+    final first = await f.service.evaluate(
+      callRequest(),
+      priorRequests: [],
+      isCurrent: () => true,
+    );
+    expect(first!.kind, CallAdmissionKind.firstInsufficient);
+    expect(first.firstNotice, '积分不足，无法发起本次通话。请补充积分后再试。');
+    expect(f.refreshes, 1);
+    f.refreshed = 100;
+    final next = await f.service.evaluate(
+      callRequest(),
+      priorRequests: [],
+      isCurrent: () => true,
+    );
+    expect(next!.kind, CallAdmissionKind.allow);
+    expect(f.refreshes, 2);
+    expect(f.commits, 0);
+  });
   test(
     'history same-task aliases detect repeats with new tool and ordinal',
     () async {
@@ -244,6 +257,25 @@ void main() {
       );
       expect(f.commits, 0);
       expect(f.keys, isEmpty);
+    },
+  );
+  test(
+    'switching model while latest balance is read cannot admit the old price',
+    () async {
+      final f = AdmissionFixture();
+      f.onRefresh = () async {
+        f.model = 'Doubao';
+        return 1000;
+      };
+      await expectLater(
+        f.service.evaluate(
+          callRequest(),
+          priorRequests: [],
+          isCurrent: () => true,
+        ),
+        throwsStateError,
+      );
+      expect(f.commits, 0);
     },
   );
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/native_text.dart';
 import '../../domain/commerce_catalog.dart';
 
 class MembershipOfferHeader extends StatelessWidget {
@@ -17,7 +19,7 @@ class MembershipOfferHeader extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Expanded(
-        child: Text(
+        child: NativeText(
           selectedLevel == 'FREE'
               ? '免费用户'
               : '${membershipName(selectedLevel)}会员',

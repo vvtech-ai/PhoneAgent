@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+
 import '../../../core/config/app_config.dart';
 import '../../../core/network/account_api.dart';
 import '../../../core/network/account_session.dart';
@@ -6,7 +7,7 @@ import '../domain/invite.dart';
 import '../domain/invite_link_policy.dart';
 import 'invite_codec.dart';
 import 'invite_protocol_diagnostics.dart';
-import '../../../../core/diagnostics/diagnostic_event.dart';
+import '../../../core/diagnostics/diagnostic_event.dart';
 import 'invite_resolve_diagnostics.dart';
 
 const inviteErrorCodes = {
@@ -119,22 +120,18 @@ class ApiInviteRepository implements InviteRepository {
 }
 
 class PublicInviteResolver implements InviteResolver {
-  PublicInviteResolver(
-    AppConfig config, {
-    Dio? client,
-    DiagnosticSink? Function()? diagnostics,
-  }) : _base = config.sdkApiBaseUri ?? config.apiBaseUri,
-       _diagnostics = diagnostics,
-       _client =
-           client ??
-           Dio(
-             BaseOptions(
-               followRedirects: false,
-               connectTimeout: const Duration(seconds: 15),
-               receiveTimeout: const Duration(seconds: 20),
-               validateStatus: (_) => true,
-             ),
-           );
+  PublicInviteResolver(AppConfig config, {Dio? client, this._diagnostics})
+    : _base = config.sdkApiBaseUri ?? config.apiBaseUri,
+      _client =
+          client ??
+          Dio(
+            BaseOptions(
+              followRedirects: false,
+              connectTimeout: const Duration(seconds: 15),
+              receiveTimeout: const Duration(seconds: 20),
+              validateStatus: (_) => true,
+            ),
+          );
   final Uri? _base;
   final DiagnosticSink? Function()? _diagnostics;
   final Dio _client;

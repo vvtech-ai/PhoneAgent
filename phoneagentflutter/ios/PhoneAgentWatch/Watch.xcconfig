@@ -1,0 +1,20 @@
+// The paired bundle must follow the iPhone target for test and production.
+#include "../Flutter/Generated.xcconfig"
+
+SDKROOT = watchos
+SUPPORTED_PLATFORMS = watchos watchsimulator
+TARGETED_DEVICE_FAMILY = 4
+WATCHOS_DEPLOYMENT_TARGET = 10.0
+SWIFT_VERSION = 5.0
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM = $(PHONEAGENT_DEVELOPMENT_TEAM)
+SKIP_INSTALL = YES
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_FILE = PhoneAgentWatch/Info.plist
+INFOPLIST_KEY_CFBundleDisplayName = $(PHONEAGENT_DISPLAY_NAME)
+INFOPLIST_KEY_WKApplication = YES
+INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO
+INFOPLIST_KEY_NSMicrophoneUsageDescription = 用于在手表录制您主动开始的录音并同步到 PhoneAgent。
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+CURRENT_PROJECT_VERSION = $(FLUTTER_BUILD_NUMBER)
+MARKETING_VERSION = $(FLUTTER_BUILD_NAME)

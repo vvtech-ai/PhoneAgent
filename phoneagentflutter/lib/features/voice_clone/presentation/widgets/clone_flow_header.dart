@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/native_page_header.dart';
 import '../../domain/clone_enrollment.dart';
 
@@ -17,12 +18,14 @@ class CloneFlowHeader extends StatelessWidget {
     required this.step,
     required this.onBack,
     this.onResetIdentity,
+    this.title,
   });
   final CloneStep step;
+  final String? title;
   final VoidCallback? onBack, onResetIdentity;
   @override
   Widget build(BuildContext context) => NativePageHeader(
-    title: cloneStepTitle(step),
+    title: title ?? cloneStepTitle(step),
     onBack: onBack,
     trailing: onResetIdentity == null
         ? null

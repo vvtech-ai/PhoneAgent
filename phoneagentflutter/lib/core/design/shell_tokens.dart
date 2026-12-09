@@ -34,6 +34,16 @@ abstract final class ShellTokens {
     color: muted,
     height: 1.5,
   );
+  static const diyCardBadge = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w600,
+    color: Color(0xFF3267A8),
+    height: 1.2,
+  );
+  static const diyCardBadgePadding = EdgeInsets.symmetric(
+    horizontal: 7,
+    vertical: 3,
+  );
   static const cardRadius = 24.0, gridGap = 12.0, navHeight = 74.0;
   static const softShadow = BoxShadow(
     color: Color(0x14101114),

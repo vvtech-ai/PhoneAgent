@@ -1,7 +1,13 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
+
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import 'task_voice_choice_row.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/task_voice_settings_providers.dart';
 import '../../../../app/task_voice_preview_providers.dart';
 import '../../../../app/business_providers.dart';
@@ -79,14 +85,16 @@ class _TaskVoiceSettingsSheetState extends ConsumerState<TaskVoiceSettingsSheet>
                           ),
                         ),
                       ),
-                      IconButton(
-                        tooltip: '关闭',
-                        onPressed: () => Navigator.pop(context),
-                        icon: const Text(
-                          '×',
-                          style: TextStyle(
-                            fontSize: 22,
-                            color: Color(0xFF8B919D),
+                      NativeTooltipSemantics(
+                        child: IconButton(
+                          tooltip: '关闭',
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Text(
+                            '×',
+                            style: TextStyle(
+                              fontSize: 22,
+                              color: Color(0xFF8B919D),
+                            ),
                           ),
                         ),
                       ),

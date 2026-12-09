@@ -6,10 +6,14 @@ import '../../../../app/business_providers.dart' show loginEpochProvider;
 import '../../../../app/translation_location_diagnostics.dart';
 import '../../../../app/translation_directory_providers.dart';
 import '../../../../app/translation_model_selection_providers.dart';
+
 import 'package:flutter/material.dart';
+
 import '../../domain/translation_dial_preflight.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../settings/presentation/widgets/online_entry_guard.dart';
 import '../../../../app/translation_providers.dart';
 import '../../../../core/widgets/route_provider_scope.dart';
@@ -232,6 +236,7 @@ class _TranslationDialerRouteState
     final languages =
         '我方 ${languageName(state.caller)}  ⇄  ${languageName(state.peer)} 对方';
     return DialerPage(
+      translationHistory: true,
       state: widget.preview && !state.enabled ? _dial : _dial.copy(message: ''),
       suggestions: Column(
         children: [

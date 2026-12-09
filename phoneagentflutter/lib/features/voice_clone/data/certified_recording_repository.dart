@@ -1,6 +1,9 @@
 import 'dart:convert';
+
 import '../../../core/diagnostics/diagnostic_event.dart';
+
 import 'package:crypto/crypto.dart';
+
 import '../domain/certified_recording_store.dart';
 import '../domain/clone_candidate.dart';
 import 'certified_recording_codec.dart';
@@ -12,7 +15,10 @@ class CertifiedRecordingRepository {
     required this.downloads,
     required this.isCurrent,
     this.diagnostics,
+    this.prepareServerSave,
   });
+  final Future<void> Function(CertifiedCloneRecording) Function()?
+  prepareServerSave;
   final String binding;
   final DiagnosticSink? diagnostics;
   final CertifiedRecordingBlobStore blobs;
@@ -27,25 +33,27 @@ class CertifiedRecordingRepository {
       sha256.convert(utf8.encode(binding)).toString();
 
   Future<CertifiedRecordingRead> read({String? personFingerprint}) =>
-      _serial(() async {
-        try {
-          final payload = await blobs.read();
-          _check();
-          if (payload == null) return const CertifiedRecordingRead.absent();
-          return CertifiedRecordingRead.ready(
-            CertifiedRecordingCodec.decode(
-              binding,
-              payload,
-              personFingerprint: personFingerprint,
-            ),
-          );
-        } on FormatException {
-          return _discardInvalid();
-        } on RecordingStoreFailure catch (failure) {
-          if (failure != RecordingStoreFailure.corrupt) rethrow;
-          return _discardInvalid();
-        }
-      });
+      _serial(() => _readLocal(personFingerprint: personFingerprint));
+
+  Future<CertifiedRecordingRead> _readLocal({String? personFingerprint}) async {
+    try {
+      final payload = await blobs.read();
+      _check();
+      if (payload == null) return const CertifiedRecordingRead.absent();
+      return CertifiedRecordingRead.ready(
+        CertifiedRecordingCodec.decode(
+          binding,
+          payload,
+          personFingerprint: personFingerprint,
+        ),
+      );
+    } on FormatException {
+      return _discardInvalid();
+    } on RecordingStoreFailure catch (failure) {
+      if (failure != RecordingStoreFailure.corrupt) rethrow;
+      return _discardInvalid();
+    }
+  }
 
   Future<CertifiedRecordingRead> _discardInvalid() async {
     _check();
@@ -57,9 +65,38 @@ class CertifiedRecordingRepository {
   Future<void> save(CloneRecordingGrant grant) async =>
       prepareSave(grant).commit();
 
-  PreparedCloneRecordingSave prepareSave(CloneRecordingGrant grant) {
+  /// Save the reference required by professional training on this device.
+  Future<void> saveLocally(CloneRecordingGrant grant) async =>
+      _prepareSave(grant, serverSave: null).commit();
+
+  /// Account-scoped local recovery; never invokes the explicit server-save callback.
+  Future<CertifiedCloneRecording?> restoreIfMissing(
+    Future<CertifiedCloneRecording?> Function() download,
+  ) => _serial(() async {
+    final existing = (await _readLocal()).recording;
+    _check();
+    if (existing != null) return existing;
+    final restored = await download();
+    _check();
+    if (restored == null) return null;
+    final bytes = CertifiedRecordingCodec.encode(binding, restored);
+    await blobs.replace(bytes);
+    _check();
+    _completedWrites[slot(binding)] = ++_nextWrite;
+    return restored;
+  });
+
+  PreparedCloneRecordingSave prepareSave(CloneRecordingGrant grant) =>
+      _prepareSave(grant, serverSave: prepareServerSave);
+
+  PreparedCloneRecordingSave _prepareSave(
+    CloneRecordingGrant grant, {
+    required Future<void> Function(CertifiedCloneRecording) Function()?
+    serverSave,
+  }) {
     _check();
     final write = ++_nextWrite;
+    final saveToServer = serverSave?.call();
     var cancelled = false;
     final payload = () async {
       final audio = await downloads.download(grant);
@@ -83,6 +120,10 @@ class CertifiedRecordingRepository {
           if (cancelled) return;
           await blobs.replace(bytes);
           _completedWrites[slot(binding)] = write;
+          _check();
+          await saveToServer?.call(
+            CertifiedRecordingCodec.decode(binding, bytes),
+          );
           _check();
           emitDiagnostic(
             diagnostics,
@@ -160,7 +201,19 @@ class _PreparedRecording implements PreparedCloneRecordingSave {
   final void Function() _cancel;
   Future<void>? _committed;
   @override
-  Future<void> commit() => _committed ??= _commit();
+  Future<void> commit() async {
+    final existing = _committed;
+    if (existing != null) return existing;
+    final pending = _commit();
+    _committed = pending;
+    try {
+      await pending;
+    } catch (_) {
+      if (identical(_committed, pending)) _committed = null;
+      rethrow;
+    }
+  }
+
   @override
   void cancel() => _cancel();
 }

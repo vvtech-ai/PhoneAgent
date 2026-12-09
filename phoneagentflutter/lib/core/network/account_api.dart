@@ -19,6 +19,7 @@ import 'stream_client.dart'
     if (dart.library.js_interop) 'stream_client_web.dart';
 
 part 'account_recording_stream.dart';
+part 'account_drama_preview.dart';
 part 'account_session_invalidation.dart';
 
 enum AccountIdempotencyHeader { legacy, standard }
@@ -348,16 +349,26 @@ class AccountApi {
       body: body,
     );
     _assertCurrent(credentials);
+    final logicalPath = _routes.logicalPathOf(uri);
     final cloneLog = CloneRequestDiagnostics(
       diagnostics,
-      '/${_routes.logicalPathOf(uri)}',
+      '/$logicalPath',
       request: body,
     );
-    final trace = signed?.$2['X-Reqid'] as String? ?? '';
+    final diyRefine =
+        method == 'POST' &&
+        logicalPath == 'api/agent/diy-skills/refine';
+    final signedTrace = signed?.$2['X-Reqid'] as String? ?? '';
+    final trace = diyRefine && signedTrace.isEmpty
+        ? C1Transport.newDeviceId()
+        : signedTrace;
+    final diagnosticOperation = diyRefine
+        ? DiagnosticOperation.diySkillRefine
+        : DiagnosticOperation.accountRequest;
     cloneLog.started(trace);
     final otaLog = OtaRequestDiagnostics(
       diagnostics,
-      _routes.logicalPathOf(uri),
+      logicalPath,
     );
     otaLog.started();
     final watch = Stopwatch()..start();
@@ -372,10 +383,13 @@ class AccountApi {
           responseType: responseType,
           receiveTimeout: responseType == ResponseType.stream
               ? Duration.zero
+              : logicalPath == 'api/account/settings/voice-clone/drama-demo/batches'
+              ? const Duration(minutes: 5)
               : null,
           headers: {
             ...contentHeaders,
             ...?signed?.$2,
+            if (diyRefine && signedTrace.isEmpty) 'X-Reqid': trace,
             if (clonePricePoints != null)
               'X-Expected-Clone-Price-Points': '$clonePricePoints',
             if (uri.path.endsWith('/api/agent/chat/stream'))
@@ -391,15 +405,32 @@ class AccountApi {
           },
         ),
       );
+      final payload = response.data;
+      final envelope = diyRefine && payload is Map ? payload : null;
+      final businessCode = envelope?['code'];
+      final details = envelope?['data'];
+      final refineStatus = details is Map ? details['status'] : null;
+      final httpStatus = response.statusCode ?? 0;
+      final succeeded = diyRefine
+          ? httpStatus >= 200 &&
+                httpStatus < 300 &&
+                _success(businessCode) &&
+                (refineStatus == 'READY' ||
+                    refineStatus == 'CONFLICT' ||
+                    refineStatus == 'UNCHANGED' ||
+                    refineStatus == 'NEEDS_CLARIFICATION')
+          : (response.statusCode ?? 500) < 300;
       emitDiagnostic(
         diagnostics,
         DiagnosticEvent(
-          operation: DiagnosticOperation.accountRequest,
-          result: (response.statusCode ?? 500) < 300
+          operation: diagnosticOperation,
+          result: succeeded
               ? DiagnosticResult.succeeded
               : DiagnosticResult.failed,
-          statusCode: response.statusCode ?? 0,
+          statusCode: httpStatus,
           elapsedMs: watch.elapsedMilliseconds,
+          traceId: diyRefine ? trace : '',
+          diyRefineCode: _success(businessCode) ? refineStatus : businessCode,
         ),
       );
       accountProtocolMetadata(uri, response.statusCode, response.data);
@@ -417,15 +448,20 @@ class AccountApi {
       await _checkSessionInvalidation(response, credentials, protected);
       return response;
     } on DioException catch (error) {
-      if (!credentials.sameLogin(_session.credentials)) throw ApiFailure.sessionChanged;
+      if (!credentials.sameLogin(_session.credentials)) {
+        throw ApiFailure.sessionChanged;
+      }
       otaLog.failed(watch.elapsedMilliseconds);
       cloneLog.failed(error, watch.elapsedMilliseconds, trace);
       emitDiagnostic(
         diagnostics,
         DiagnosticEvent(
-          operation: DiagnosticOperation.accountRequest,
+          operation: diagnosticOperation,
           result: DiagnosticResult.failed,
           elapsedMs: watch.elapsedMilliseconds,
+          statusCode: diyRefine ? error.response?.statusCode ?? 0 : 0,
+          traceId: diyRefine ? trace : '',
+          diyRefineTransportFailure: diyRefine ? error.type.name : null,
         ),
       );
       throw ApiFailure.network;

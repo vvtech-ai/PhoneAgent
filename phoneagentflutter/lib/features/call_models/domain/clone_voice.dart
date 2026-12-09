@@ -13,6 +13,8 @@ class CloneVoiceSnapshot {
     required this.available,
     required this.currentStatus,
     required this.currentHasAsset,
+    this.currentAssetId = '',
+    this.professionalSettingsAvailable = false,
     this.pricePoints,
     this.unavailableReason = '',
     this.candidateStatus = '',
@@ -22,14 +24,17 @@ class CloneVoiceSnapshot {
       currentStatus,
       candidateStatus,
       candidateBillingStatus,
+      currentAssetId,
       unavailableReason;
-  final bool available, currentHasAsset;
+  final bool available, currentHasAsset, professionalSettingsAvailable;
   final int? pricePoints;
   bool get currentReady =>
       currentStatus.toUpperCase() == 'READY' && currentHasAsset;
   bool get candidateReady =>
       candidateStatus.toUpperCase() == 'READY' &&
       candidateBillingStatus.toUpperCase() == 'CHARGED';
+  bool get canConfigureProfessionalVoice =>
+      currentReady && available && professionalSettingsAvailable;
   bool get canSelect =>
       supportsCloneVoice(modelId) && (currentReady || candidateReady);
   bool get hasProcessing =>

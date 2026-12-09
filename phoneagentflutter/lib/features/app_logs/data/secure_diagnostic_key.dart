@@ -1,20 +1,20 @@
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureDiagnosticKey {
   SecureDiagnosticKey(
     String scope, {
-    FlutterSecureStorage storage = const FlutterSecureStorage(
+    this._storage = const FlutterSecureStorage(
       aOptions: AndroidOptions(encryptedSharedPreferences: true),
       iOptions: IOSOptions(
         accessibility: KeychainAccessibility.unlocked_this_device,
       ),
     ),
   }) : key =
-           'phoneagent.diagnostics.key.v1.${sha256.convert(utf8.encode(scope))}',
-       _storage = storage;
+           'phoneagent.diagnostics.key.v1.${sha256.convert(utf8.encode(scope))}';
   final String key;
   final FlutterSecureStorage _storage;
 

@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/task_voice_settings_providers.dart';
@@ -40,7 +41,7 @@ class TaskVoiceSettingsSection extends ConsumerWidget {
               key: const Key('task-voice-entry'),
               onTap: () {
                 final container = ProviderScope.containerOf(context);
-                showModalBottomSheet<void>(
+                showDouModalBottomSheet<void>(
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,

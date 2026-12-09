@@ -1,6 +1,7 @@
 allprojects {
     repositories {
-        maven { url = uri("/Volumes/moveDisk/DevCaches/gradle-local-maven") }
+        google()
+        mavenCentral()
         maven { url = uri("https://maven.aliyun.com/repository/public") }
         maven { url = uri("https://maven.aliyun.com/repository/google") }
         maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }

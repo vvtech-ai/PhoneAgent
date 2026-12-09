@@ -58,6 +58,7 @@ void main() {
         await tester.tap(find.bySemanticsLabel('拨号盘'));
         await tester.pump();
         await tester.ensureVisible(find.byKey(const Key('translation-dtmf-1')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('translation-dtmf-1')));
         await tester.pump();
         expect(tester.takeException(), isNull);
@@ -92,9 +93,13 @@ void main() {
       await ready(tester);
       await tester.tap(find.bySemanticsLabel('拨号盘'));
       await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('translation-dtmf-1')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('translation-dtmf-1')));
       await transientNotice(tester, '当前媒体通道不支持发送按键');
       expect(find.bySemanticsLabel('挂断'), findsOneWidget);
+      await tester.ensureVisible(find.bySemanticsLabel('挂断'));
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('挂断'));
       await tester.pumpAndSettle();
       expect(
@@ -112,6 +117,8 @@ void main() {
       await tester.tap(find.bySemanticsLabel('静音'));
       await transientNotice(tester, '操作未成功，原状态未改变，请重试');
       expect(find.bySemanticsLabel('挂断'), findsOneWidget);
+      await tester.ensureVisible(find.bySemanticsLabel('挂断'));
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('挂断'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('结束状态待确认'));

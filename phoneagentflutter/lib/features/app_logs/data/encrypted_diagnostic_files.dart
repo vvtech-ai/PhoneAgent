@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:isolate';
 import 'package:crypto/crypto.dart';
-import '../../../../core/diagnostics/diagnostic_archive_files.dart';
+import '../../../core/diagnostics/diagnostic_archive_files.dart';
 import 'diagnostic_archive_cipher.dart';
 
 /// IO-only adapter: expensive crypto runs off the UI isolate. The underlying

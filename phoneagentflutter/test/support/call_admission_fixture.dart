@@ -1,4 +1,5 @@
 import 'package:phone_agent/features/calls/domain/call_admission.dart';
+import 'package:phone_agent/features/call_models/domain/call_model_price.dart';
 import 'package:phone_agent/features/calls/domain/call_admission_service.dart';
 import 'package:phone_agent/features/calls/domain/call_launch_request.dart';
 
@@ -39,6 +40,16 @@ class AdmissionFixture
     notices: this,
     readBalance: () => balance,
     readModel: () => model,
+    readPrice: () async {
+      final points =
+          {'Doubao': 110, 'Seeduplex': 110, 'Seeduplex V3': 150}[model] ?? 100;
+      return CallModelPrice(
+        firstMinutePoints: points,
+        firstPeriodDurationMs: 60000,
+        blockDurationSeconds: 6,
+        blockPoints: points ~/ 10,
+      );
+    },
     refreshBalance: () async {
       refreshes++;
       return onRefresh != null ? await onRefresh!() : refreshed;

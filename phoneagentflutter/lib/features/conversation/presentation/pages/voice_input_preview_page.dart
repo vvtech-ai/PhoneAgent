@@ -1,5 +1,9 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
+
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../contacts/domain/contact_name_matcher.dart';
 import '../../data/voice/preview_voice_input.dart';
 import '../../data/voice/preview_reply_speech.dart';
@@ -111,46 +115,57 @@ class _VoiceInputPreviewPageState extends State<VoiceInputPreviewPage>
                   ),
                   child: const Text('模拟 final'),
                 ),
-                PopupMenuButton<String>(
-                  tooltip: '模拟异常',
-                  onSelected: (value) => setState(() {
-                    if (value == 'asr') {
-                      _ports.latest?.emit(
-                        const VoiceGatewayFailure('synthetic'),
-                      );
-                    } else if (value == 'fallback' ||
-                        value == 'fallback-fail') {
-                      _ports.failPrimaryRecognition = true;
-                      _ports.failBackupRecognition = value == 'fallback-fail';
-                    } else if (value == 'normal') {
-                      _ports.failNextCommand = _ports.failHistory = false;
-                      _ports.failPrimaryRecognition =
-                          _ports.failBackupRecognition = false;
-                    } else {
-                      _ports.recoveryScenario(
-                        committed: value == 'committed',
-                        historyFails: value == 'history',
-                      );
-                    }
-                  }),
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'asr', child: Text('识别连接断开')),
-                    PopupMenuItem(value: 'fallback', child: Text('下次识别：备用成功')),
-                    PopupMenuItem(
-                      value: 'fallback-fail',
-                      child: Text('下次识别：备用也失败'),
+                NativeTooltipSemantics(
+                  child: PopupMenuButton<String>(
+                    tooltip: '模拟异常',
+                    onSelected: (value) => setState(() {
+                      if (value == 'asr') {
+                        _ports.latest?.emit(
+                          const VoiceGatewayFailure('synthetic'),
+                        );
+                      } else if (value == 'fallback' ||
+                          value == 'fallback-fail') {
+                        _ports.failPrimaryRecognition = true;
+                        _ports.failBackupRecognition = value == 'fallback-fail';
+                      } else if (value == 'normal') {
+                        _ports.failNextCommand = _ports.failHistory = false;
+                        _ports.failPrimaryRecognition =
+                            _ports.failBackupRecognition = false;
+                      } else {
+                        _ports.recoveryScenario(
+                          committed: value == 'committed',
+                          historyFails: value == 'history',
+                        );
+                      }
+                    }),
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'asr', child: Text('识别连接断开')),
+                      PopupMenuItem(
+                        value: 'fallback',
+                        child: Text('下次识别：备用成功'),
+                      ),
+                      PopupMenuItem(
+                        value: 'fallback-fail',
+                        child: Text('下次识别：备用也失败'),
+                      ),
+                      PopupMenuItem(
+                        value: 'pending',
+                        child: Text('下次提交断网：尚未完成'),
+                      ),
+                      PopupMenuItem(
+                        value: 'committed',
+                        child: Text('下次提交断网：后台已完成'),
+                      ),
+                      PopupMenuItem(
+                        value: 'history',
+                        child: Text('下次断网且历史同步失败'),
+                      ),
+                      PopupMenuItem(value: 'normal', child: Text('恢复正常连接')),
+                    ],
+                    child: const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Text('模拟异常'),
                     ),
-                    PopupMenuItem(value: 'pending', child: Text('下次提交断网：尚未完成')),
-                    PopupMenuItem(
-                      value: 'committed',
-                      child: Text('下次提交断网：后台已完成'),
-                    ),
-                    PopupMenuItem(value: 'history', child: Text('下次断网且历史同步失败')),
-                    PopupMenuItem(value: 'normal', child: Text('恢复正常连接')),
-                  ],
-                  child: const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Text('模拟异常'),
                   ),
                 ),
                 TextButton(

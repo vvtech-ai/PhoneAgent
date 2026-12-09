@@ -1,6 +1,8 @@
 import 'dart:convert';
+
 import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../core/storage/app_local_storage.dart';
 import '../domain/home_card_preferences.dart';
 
@@ -31,7 +33,32 @@ class SecureHomeCardPreferences implements HomeCardPreferenceRepository {
         )) {
       throw const FormatException('Invalid home preference');
     }
+    final initialized = value['diyOrderInitialized'];
+    final pending = value['diyChange'];
+    if (initialized != null && initialized is! bool) {
+      throw const FormatException('Invalid DIY ordering marker');
+    }
+    if (pending != null &&
+        (pending is! Map ||
+            pending['skillId'] is! String ||
+            pending['cardId'] is! String ||
+            pending['visible'] is! bool ||
+            pending['order'] is! List ||
+            (pending['order'] as List).any((id) => id is! String))) {
+      throw const FormatException('Invalid DIY home change');
+    }
     return HomeCardPreferences(
+      diyOrderInitialized: initialized as bool? ?? false,
+      diyChange: pending == null
+          ? null
+          : DiyHomeChange(
+              skillId: pending['skillId'] as String,
+              cardId: pending['cardId'] as String,
+              visible: pending['visible'] as bool,
+              order: List.unmodifiable(
+                (pending['order'] as List).cast<String>(),
+              ),
+            ),
       order: (value['order'] as List).cast<String>(),
       visibility: (value['visibility'] as Map).cast<String, bool>(),
     );
@@ -43,6 +70,14 @@ class SecureHomeCardPreferences implements HomeCardPreferenceRepository {
     value: jsonEncode({
       'order': preferences.order,
       'visibility': preferences.visibility,
+      'diyOrderInitialized': preferences.diyOrderInitialized,
+      if (preferences.diyChange case final change?)
+        'diyChange': {
+          'skillId': change.skillId,
+          'cardId': change.cardId,
+          'visible': change.visible,
+          'order': change.order,
+        },
     }),
   );
 }

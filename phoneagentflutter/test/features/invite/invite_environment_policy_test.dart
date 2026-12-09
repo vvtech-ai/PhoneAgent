@@ -25,9 +25,9 @@ void main() {
   tearDown(() => debugDefaultTargetPlatformOverride = null);
   for (final environment in ['dev', 'test', 'prod']) {
     final host = switch (environment) {
-      'dev' => 'chakenai-dev.vvtech.tech',
-      'test' => 'chakenai-test.vvtech.tech',
-      _ => 'chaken.ai',
+      'dev' => 'chakenai-dev.example.invalid',
+      'test' => 'chakenai-test.example.invalid',
+      _ => 'invite.example.invalid',
     };
     final scheme = environment == 'prod'
         ? 'phoneagent'
@@ -44,10 +44,10 @@ void main() {
       );
       expect(p.parse('$scheme://invite/?code=ABCD'), 'ABCD');
       for (final other in [
-        'chakenai-dev.vvtech.tech',
-        'chakenai-test.vvtech.tech',
-        'chaken.ai',
-        'agent.vvtech.tech',
+        'chakenai-dev.example.invalid',
+        'chakenai-test.example.invalid',
+        'invite.example.invalid',
+        'agent.example.invalid',
       ]) {
         if (other != host) {
           expect(
@@ -63,7 +63,7 @@ void main() {
       );
       expect(
         p.parse(
-          'https://phoneagent-ioslink.vvtech.tech/phoneagent/ios/invite/?code=ABCD',
+          'https://phoneagent-ioslink.example.invalid/phoneagent/ios/invite/?code=ABCD',
         ),
         isNull,
       );
@@ -71,17 +71,17 @@ void main() {
     test('iOS $environment retains Universal Link under current API', () {
       final p = policy(environment, 'https://$host/aiassistant-api/');
       final universalHost = environment == 'prod'
-          ? 'ioslink.chaken.ai'
-          : 'phoneagent-ioslink.vvtech.tech';
-      final webHost = environment == 'prod' ? 'www.chaken.ai' : host;
+          ? 'ioslink.example.invalid'
+          : 'phoneagent-ioslink.example.invalid';
+      final webHost = environment == 'prod' ? 'web.example.invalid' : host;
       expect(p.host, webHost);
       expect(
         p.parse('https://$webHost/aiassistant-api/invite/?code=ABCD'),
         'ABCD',
       );
       for (final other in [
-        'chakenai-dev.vvtech.tech',
-        'chakenai-test.vvtech.tech',
+        'chakenai-dev.example.invalid',
+        'chakenai-test.example.invalid',
       ]) {
         if (other != webHost) {
           expect(
@@ -97,7 +97,7 @@ void main() {
       if (environment != 'prod') {
         expect(
           p.parse(
-            'https://agent.vvtech.tech/aiassistant-api/invite/?code=ABCD',
+            'https://agent.example.invalid/aiassistant-api/invite/?code=ABCD',
           ),
           'ABCD',
         );
@@ -108,8 +108,8 @@ void main() {
   }
   test('mismatched API environment and nonstandard ports remain rejected', () {
     for (final api in [
-      'https://chakenai-test.vvtech.tech/aiassistant-api/',
-      'https://chakenai-dev.vvtech.tech:444/aiassistant-api/',
+      'https://chakenai-test.example.invalid/aiassistant-api/',
+      'https://chakenai-dev.example.invalid:444/aiassistant-api/',
     ]) {
       final config = AppConfig.parse(environment: 'dev', apiBaseUrl: api);
       for (final android in [true, false]) {
@@ -121,14 +121,14 @@ void main() {
     }
   });
   for (final apiHost in [
-    'chaken.ai',
-    'www.chaken.ai',
-    'phoneagent.chaken.net.cn',
+    'invite.example.invalid',
+    'web.example.invalid',
+    'phoneagent-service.example.invalid',
   ]) {
     test('prod API $apiHost accepts both real share hosts and iOS link', () {
       final p = policy('prod', 'https://$apiHost/aiassistant-api');
-      expect(p.host, 'www.chaken.ai');
-      for (final shareHost in ['chaken.ai', 'www.chaken.ai']) {
+      expect(p.host, 'web.example.invalid');
+      for (final shareHost in ['invite.example.invalid', 'web.example.invalid']) {
         final url = 'https://$shareHost/aiassistant-api/invite/?code=ABCD';
         expect(p.parse(url), 'ABCD');
         expect(
@@ -152,18 +152,18 @@ void main() {
         );
       }
       expect(
-        p.parse('https://ioslink.chaken.ai/phoneagent/ios/invite/?code=ABCD'),
+        p.parse('https://ioslink.example.invalid/phoneagent/ios/invite/?code=ABCD'),
         'ABCD',
       );
       for (final url in [
-        'https://agent.vvtech.tech/aiassistant-api/invite/?code=ABCD',
-        'https://phoneagent-ioslink.vvtech.tech/phoneagent/ios/invite/?code=ABCD',
-        'https://www.chaken.ai.evil.test/aiassistant-api/invite/?code=ABCD',
-        'http://chaken.ai/aiassistant-api/invite/?code=ABCD',
-        'https://www.chaken.ai:444/aiassistant-api/invite/?code=ABCD',
-        'https://www.chaken.ai/invite/?code=ABCD',
-        'https://chaken.ai/aiassistant-api/invite/?code=ABCD&invite=EFGH',
-        'https://chaken.ai/aiassistant-api/invite/?code=ABC',
+        'https://agent.example.invalid/aiassistant-api/invite/?code=ABCD',
+        'https://phoneagent-ioslink.example.invalid/phoneagent/ios/invite/?code=ABCD',
+        'https://web.example.invalid.evil.test/aiassistant-api/invite/?code=ABCD',
+        'http://invite.example.invalid/aiassistant-api/invite/?code=ABCD',
+        'https://web.example.invalid:444/aiassistant-api/invite/?code=ABCD',
+        'https://web.example.invalid/invite/?code=ABCD',
+        'https://invite.example.invalid/aiassistant-api/invite/?code=ABCD&invite=EFGH',
+        'https://invite.example.invalid/aiassistant-api/invite/?code=ABC',
       ]) {
         expect(p.parse(url), isNull, reason: url);
       }
@@ -172,22 +172,22 @@ void main() {
   test('production API retains exact iOS link and Android entry policy', () {
     final config = AppConfig.parse(
       environment: 'prod',
-      apiBaseUrl: 'https://phoneagent.chaken.net.cn/aiassistant-api/',
+      apiBaseUrl: 'https://phoneagent-service.example.invalid/aiassistant-api/',
     );
     final ios = invitePolicyFor(config, android: false);
     expect(
-      ios.parse('https://ioslink.chaken.ai/phoneagent/ios/invite/?code=VYFX'),
+      ios.parse('https://ioslink.example.invalid/phoneagent/ios/invite/?code=VYFX'),
       'VYFX',
     );
     expect(
       ios.parse(
-        'https://phoneagent.chaken.net.cn/aiassistant-api/invite/?code=VYFX',
+        'https://phoneagent-service.example.invalid/aiassistant-api/invite/?code=VYFX',
       ),
       isNull,
     );
     final android = invitePolicyFor(config, android: true);
     expect(
-      android.parse('https://chaken.ai/aiassistant-api/invite/?code=VYFX'),
+      android.parse('https://invite.example.invalid/aiassistant-api/invite/?code=VYFX'),
       'VYFX',
     );
     expect(android.parse('phoneagent://invite/?code=VYFX'), 'VYFX');
@@ -196,10 +196,10 @@ void main() {
     for (final environment in ['dev', 'test', 'prod']) {
       final apis = environment == 'prod'
           ? [
-              'https://phoneagent.chaken.net.cn.evil.test/aiassistant-api/',
-              'https://phoneagent.chaken.net.cn:444/aiassistant-api/',
+              'https://phoneagent-service.example.invalid.evil.test/aiassistant-api/',
+              'https://phoneagent-service.example.invalid:444/aiassistant-api/',
             ]
-          : ['https://phoneagent.chaken.net.cn/aiassistant-api/'];
+          : ['https://phoneagent-service.example.invalid/aiassistant-api/'];
       for (final api in apis) {
         final config = AppConfig.parse(
           environment: environment,
@@ -215,36 +215,36 @@ void main() {
     }
   });
   test('dev accepts only test environment links', () {
-    final p = policy('dev', 'https://agent.vvtech.tech/aiassistant-api');
+    final p = policy('dev', 'https://agent.example.invalid/aiassistant-api');
     expect(
-      p.parse('https://agent.vvtech.tech/aiassistant-api/invite/?code=ABCD'),
+      p.parse('https://agent.example.invalid/aiassistant-api/invite/?code=ABCD'),
       'ABCD',
     );
     expect(
       p.parse(
-        'https://phoneagent-ioslink.vvtech.tech/phoneagent/ios/invite/?code=ABCD',
+        'https://phoneagent-ioslink.example.invalid/phoneagent/ios/invite/?code=ABCD',
       ),
       'ABCD',
     );
-    for (final host in ['chaken.ai', 'www.chaken.ai']) {
+    for (final host in ['invite.example.invalid', 'web.example.invalid']) {
       expect(
         p.parse('https://$host/aiassistant-api/invite/?code=ABCD'),
         isNull,
       );
     }
     expect(
-      p.parse('https://ioslink.chaken.ai/phoneagent/ios/invite/?code=ABCD'),
+      p.parse('https://ioslink.example.invalid/phoneagent/ios/invite/?code=ABCD'),
       isNull,
     );
   });
   test('untrusted API does not enable trusted invitation entry points', () {
     final p = policy('prod', 'https://untrusted.test/aiassistant-api');
     expect(
-      p.parse('https://www.chaken.ai/aiassistant-api/invite/?code=ABCD'),
+      p.parse('https://web.example.invalid/aiassistant-api/invite/?code=ABCD'),
       isNull,
     );
     expect(
-      p.parse('https://ioslink.chaken.ai/phoneagent/ios/invite/?code=ABCD'),
+      p.parse('https://ioslink.example.invalid/phoneagent/ios/invite/?code=ABCD'),
       isNull,
     );
     expect(p.parse('phoneagent://invite/?code=ABCD'), isNull);

@@ -28,11 +28,7 @@ class ApiCloneVoiceRepository
   @override
   Future<CloneVoiceSnapshot> load(String provider) async {
     final modelId = _model(provider);
-    final root = AccountApi.object(await _api.request(_models));
-    final list = root['models'];
-    if (list is! List) throw ApiFailure.invalidResponse;
-    final matching = list
-        .map(AccountApi.object)
+    final matching = (await _catalog())
         .where((item) => normalizeProvider(_text(item, 'modelId')) == modelId)
         .toList();
     if (matching.length != 1) throw ApiFailure.invalidResponse;
@@ -44,16 +40,42 @@ class ApiCloneVoiceRepository
         : AccountApi.object(item['candidate']);
     if (candidate.isNotEmpty) _checkModel(candidate, modelId);
     if (item['available'] is! bool) throw ApiFailure.invalidResponse;
+    final assetId = _text(current, 'providerAssetId');
     return CloneVoiceSnapshot(
       modelId: modelId,
       pricePoints: _price(item['pricePoints']),
       available: item['available'] as bool,
       currentStatus: _text(current, 'status'),
-      currentHasAsset: _text(current, 'providerAssetId').isNotEmpty,
+      currentHasAsset: assetId.isNotEmpty,
+      currentAssetId: assetId,
+      professionalSettingsAvailable:
+          current['professionalSettingsAvailable'] == true,
       unavailableReason: _text(item, 'unavailableReason'),
       candidateStatus: _text(candidate, 'status'),
       candidateBillingStatus: _text(candidate, 'billingStatus'),
     );
+  }
+
+  Future<bool> hasReadyClone() async {
+    final models = await _catalog();
+    for (final item in models) {
+      final id = normalizeProvider(_text(item, 'modelId'));
+      if (!supportsCloneVoice(id)) continue;
+      final current = AccountApi.object(item['current']);
+      _checkModel(current, id);
+      if (_text(current, 'status').toUpperCase() == 'READY' &&
+          _text(current, 'providerAssetId').isNotEmpty) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  Future<List<Map<String, dynamic>>> _catalog() async {
+    final root = AccountApi.object(await _api.request(_models));
+    final list = root['models'];
+    if (list is! List) throw ApiFailure.invalidResponse;
+    return list.map(AccountApi.object).toList();
   }
 
   @override

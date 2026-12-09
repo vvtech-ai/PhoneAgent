@@ -1,3 +1,8 @@
+import 'android_bundled_font.dart';
+import 'native_text.dart';
+import 'native_tooltip_semantics.dart';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// AssistantBackTitleBar / AISettingsPageHeader. The parent owns SafeArea.
@@ -11,6 +16,7 @@ class NativeDetailHeader extends StatelessWidget {
     this.backKey,
     this.trailing,
     this.wrapTitle = false,
+    this.wrapTrailing = false,
     this.color = const Color(0xFF111111),
   });
   final String title;
@@ -20,10 +26,29 @@ class NativeDetailHeader extends StatelessWidget {
   final Key? backKey;
   final Widget? trailing;
   final bool wrapTitle;
+  final bool wrapTrailing;
   final Color color;
 
   static double heightFor(TextScaler textScaler) =>
       16 + (textScaler.scale(28) * 40 / 28).clamp(40.0, double.infinity);
+
+  // Flutter 3.47 selects an iOS w800 face whose “管” glyph is damaged on iOS 27.
+  // Select the intact w700 face, then request the original visual weight axis.
+  static bool get _iosTitleWeightCompat =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  TextStyle _backGlyphStyle(ThemeData theme) {
+    final bundledAndroid =
+        theme.platform == TargetPlatform.android &&
+        theme.textTheme.bodyMedium?.fontFamily == AndroidBundledFont.familyName;
+    return TextStyle(
+      fontFamily: bundledAndroid ? 'sans-serif' : null,
+      fontSize: 30,
+      height: 1,
+      fontWeight: bundledAndroid ? FontWeight.w600 : FontWeight.w700,
+      color: color,
+    );
+  }
 
   void _back(BuildContext context) {
     if (!context.mounted || ModalRoute.of(context)?.isCurrent == false) {
@@ -44,7 +69,7 @@ class NativeDetailHeader extends StatelessWidget {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: Text(
+                  child: NativeText(
                     title,
                     maxLines: wrapTitle ? null : 1,
                     overflow: wrapTitle
@@ -54,7 +79,12 @@ class NativeDetailHeader extends StatelessWidget {
                       fontSize: 28,
                       height: 40 / 28,
                       letterSpacing: 0,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: _iosTitleWeightCompat
+                          ? FontWeight.w700
+                          : FontWeight.w800,
+                      fontVariations: _iosTitleWeightCompat
+                          ? const [FontVariation('wght', 800)]
+                          : null,
                       color: color,
                     ),
                   ),
@@ -70,10 +100,37 @@ class NativeDetailHeader extends StatelessWidget {
                         2,
                     maxHeight: heightFor(MediaQuery.textScalerOf(context)) - 16,
                   ),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: trailing,
-                  ),
+                  child: wrapTrailing
+                      ? SingleChildScrollView(
+                          primary: false,
+                          child: TextButtonTheme(
+                            data: TextButtonThemeData(
+                              style:
+                                  (TextButtonTheme.of(context).style ??
+                                          const ButtonStyle())
+                                      .copyWith(
+                                        padding: const WidgetStatePropertyAll(
+                                          EdgeInsets.symmetric(horizontal: 8),
+                                        ),
+                                        minimumSize:
+                                            const WidgetStatePropertyAll(
+                                              Size(40, 40),
+                                            ),
+                                      ),
+                            ),
+                            child: Wrap(
+                              alignment: WrapAlignment.end,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: trailing is Row
+                                  ? (trailing! as Row).children
+                                  : [trailing!],
+                            ),
+                          ),
+                        )
+                      : SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: trailing,
+                        ),
                 ),
             ],
           ),
@@ -94,21 +151,18 @@ class NativeDetailHeader extends StatelessWidget {
                   label: backLabel,
                   onTap: onBack == null ? null : () => _back(context),
                   excludeSemantics: true,
-                  child: IconButton(
-                    key: backKey,
-                    tooltip: backLabel,
-                    padding: EdgeInsets.zero,
-                    onPressed: onBack == null ? null : () => _back(context),
-                    icon: Transform.translate(
-                      offset: const Offset(0, -2),
-                      child: Text(
-                        '‹',
-                        textScaler: TextScaler.noScaling,
-                        style: TextStyle(
-                          fontSize: 30,
-                          height: 1,
-                          fontWeight: FontWeight.w700,
-                          color: color,
+                  child: NativeTooltipSemantics(
+                    child: IconButton(
+                      key: backKey,
+                      tooltip: backLabel,
+                      padding: EdgeInsets.zero,
+                      onPressed: onBack == null ? null : () => _back(context),
+                      icon: Transform.translate(
+                        offset: const Offset(0, -2),
+                        child: Text(
+                          '‹',
+                          textScaler: TextScaler.noScaling,
+                          style: _backGlyphStyle(Theme.of(context)),
                         ),
                       ),
                     ),

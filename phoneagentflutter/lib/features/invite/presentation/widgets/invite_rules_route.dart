@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import 'package:flutter/material.dart';
 
 const _shape = RoundedRectangleBorder(
@@ -14,7 +15,7 @@ Future<void> showInviteRulesRoute(
   }
   final reduced = MediaQuery.disableAnimationsOf(context);
   if (Theme.of(context).platform != TargetPlatform.iOS) {
-    return showModalBottomSheet<void>(
+    return showDouModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -24,7 +25,7 @@ Future<void> showInviteRulesRoute(
       builder: builder,
     );
   }
-  return showGeneralDialog<void>(
+  return showDouGeneralDialog<void>(
     context: context,
     useRootNavigator: false,
     barrierDismissible: true,

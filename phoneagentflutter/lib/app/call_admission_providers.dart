@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
+
 import '../core/network/account_session.dart';
 import '../features/auth/presentation/controller/auth_providers.dart';
 import '../features/auth/data/device_legacy_session_source.dart';
@@ -11,6 +12,7 @@ import 'app_providers.dart';
 import 'business_providers.dart';
 import 'points_providers.dart';
 import 'task_call_model_providers.dart';
+import 'call_pricing_providers.dart';
 
 final legacyCallAdmissionSourceProvider =
     Provider<DeviceLegacyCallAdmissionSource?>((ref) {
@@ -40,6 +42,7 @@ final callAdmissionProvider = Provider.autoDispose
       final wallet = ref.watch(pointsWalletControllerProvider.notifier);
       ref.watch(callModelControllerProvider.notifier);
       final taskModel = ref.watch(taskCallModelSourceProvider(sessionId));
+      final readPrice = ref.watch(callPriceReaderProvider(sessionId));
       return CallAdmissionService(
         store: SecureCallAdmissionNoticeStore(
           environment: '${config.environment?.name}|${config.apiBaseUri}',
@@ -52,9 +55,10 @@ final callAdmissionProvider = Provider.autoDispose
         notices: ApiCallAdmissionNoticeRepository(api),
         readBalance: () =>
             ref.read(pointsWalletControllerProvider).admissionBalance,
-        readModel: () => taskModel
-            .resolve(ref.read(callModelControllerProvider).catalog)
-            ?.name,
+        readModel: () => taskModel.selectionIdentity(
+          ref.read(callModelControllerProvider.notifier).selectionRevision,
+        ),
+        readPrice: () async => (await readPrice()).price!,
         modelAvailable: () {
           final models = ref.read(callModelControllerProvider);
           return !models.loading &&

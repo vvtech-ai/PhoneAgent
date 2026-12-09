@@ -1,4 +1,8 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_layout_scope.dart';
+import '../../../../core/design/frosted_scroll_frame.dart';
 import '../../../../core/design/native_navigation_backdrop.dart';
 import '../../../../core/design/native_card_style.dart';
 import '../../../../core/design/shell_tokens.dart';
@@ -50,13 +54,16 @@ class HomePage extends StatelessWidget {
               (visibleCards != null || c.defaultVisible),
         )
         .toList();
+    final dou = DouLayoutScope.dataOf(context).enabled;
     final header = Padding(
       padding: const EdgeInsets.fromLTRB(22, 8, 22, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: dou
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Text(
@@ -65,10 +72,12 @@ class HomePage extends StatelessWidget {
                 ),
               ),
               if (onCardPreferences != null)
-                IconButton(
-                  onPressed: onCardPreferences,
-                  tooltip: '管理首页技能卡片',
-                  icon: const Icon(Icons.tune_rounded),
+                NativeTooltipSemantics(
+                  child: IconButton(
+                    onPressed: onCardPreferences,
+                    tooltip: '管理首页技能卡片',
+                    icon: const Icon(Icons.tune_rounded),
+                  ),
                 ),
               if (onPoints != null) ...[
                 const SizedBox(width: 8),
@@ -81,6 +90,9 @@ class HomePage extends StatelessWidget {
         ],
       ),
     );
+    if (dou) {
+      return _douContent(context, header, slogan, cards);
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final scrollHeader =
@@ -88,13 +100,16 @@ class HomePage extends StatelessWidget {
                     NativeNavigationBackdrop.viewportInsetOf(context) <
                 700 &&
             MediaQuery.textScalerOf(context).scale(14) > 21;
-        final scroll = RefreshIndicator(
+        Widget scroll({double topInset = 0}) => RefreshIndicator(
           onRefresh: onRefresh,
+          edgeOffset: topInset,
           child: CustomScrollView(
             key: const PageStorageKey('home-scroll'),
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               if (scrollHeader) SliverToBoxAdapter(child: header),
+              if (!scrollHeader && topInset > 0)
+                SliverToBoxAdapter(child: SizedBox(height: topInset)),
               if (scrollHeader && notification != null)
                 SliverToBoxAdapter(child: notification),
               SliverToBoxAdapter(
@@ -156,18 +171,174 @@ class HomePage extends StatelessWidget {
             ],
           ),
         );
+        final navigationInset = NativeNavigationBackdrop.viewportInsetOf(
+          context,
+        );
+        // The marked boundary sits 8dp below the raised dial button's top.
+        final footerHeight = navigationInset > 8 ? navigationInset - 8 : 0.0;
         return scrollHeader
-            ? scroll
-            : Column(
-                children: [
-                  header,
-                  if (notification != null) notification!,
-                  Expanded(child: scroll),
-                ],
+            ? scroll()
+            : FrostedScrollFrame(
+                fadeExtent: 200,
+                headerTint: const Color(0x33FFFFFF),
+                footerTint: const Color(0x33EAF0F6),
+                header: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [header, if (notification != null) notification!],
+                ),
+                footer: SizedBox(height: footerHeight),
+                bodyBuilder: (context, covered) =>
+                    scroll(topInset: covered.top),
               );
       },
     );
   }
+
+  Widget _douContent(
+    BuildContext context,
+    Widget header,
+    HomeSlogan slogan,
+    List<HomeCard> cards,
+  ) => LayoutBuilder(
+    builder: (context, constraints) {
+      // Qualification comes from the scope. Width only chooses presentation.
+      final wide =
+          DouLayoutScope.metricsOf(context).wide && constraints.maxWidth >= 720;
+      final introduction = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (!wide) header,
+          if (notification != null) notification!,
+          HomeHero(
+            slogan: slogan,
+            modelName: modelName,
+            modelMultiplier: modelMultiplier,
+            onModels: onModels,
+            onWelfare: onWelfare,
+          ),
+        ],
+      );
+      // Keep the wide cards' shadows inside the grid's paint bounds.
+      final gridPadding = wide ? const EdgeInsets.all(16) : EdgeInsets.zero;
+      Widget grid() => LayoutBuilder(
+        builder: (context, constraints) => GridView.builder(
+          key: const ValueKey('dou-home-skill-grid'),
+          shrinkWrap: true,
+          padding: gridPadding,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: cards.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            mainAxisExtent: homeCardExtent(
+              context,
+              gridWidth: constraints.maxWidth - gridPadding.horizontal,
+              cards: cards,
+            ),
+          ),
+          itemBuilder: (context, index) => _SkillCard(
+            card: cards[index],
+            installedVersion: installedVersion,
+            onTap: () => onEntry(cards[index]),
+          ),
+        ),
+      );
+      final tail = <Widget>[
+        if (state.loading)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(12),
+              child: Center(
+                child: SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            ),
+          ),
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: (wide ? 0 : 16) +
+                NativeNavigationBackdrop.homeContentInsetOf(context),
+          ),
+        ),
+      ];
+      final short = DouLayoutMetrics.from(
+        DouLayoutScope.dataOf(context),
+        constraints.biggest,
+      ).short;
+      if (wide && !short && MediaQuery.textScalerOf(context).scale(14) <= 21) {
+        return RefreshIndicator(
+          onRefresh: onRefresh,
+          child: Column(
+            children: [
+              header,
+              Expanded(
+                child: Row(
+                  key: const ValueKey('dou-home-wide'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: SingleChildScrollView(
+                        key: const PageStorageKey(
+                          'dou-home-introduction-scroll',
+                        ),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: introduction,
+                      ),
+                    ),
+                    Expanded(
+                      flex: 3,
+                      child: CustomScrollView(
+                        key: const PageStorageKey('home-scroll'),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverToBoxAdapter(child: grid()),
+                          ...tail,
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: CustomScrollView(
+          key: const PageStorageKey('home-scroll'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            if (wide) SliverToBoxAdapter(child: header),
+            if (wide)
+              SliverToBoxAdapter(
+                child: Row(
+                  key: const ValueKey('dou-home-wide'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 2, child: introduction),
+                    Expanded(flex: 3, child: grid()),
+                  ],
+                ),
+              )
+            else ...[
+              SliverToBoxAdapter(child: introduction),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverToBoxAdapter(child: grid()),
+              ),
+            ],
+            ...tail,
+          ],
+        ),
+      );
+    },
+  );
 }
 
 class _SkillCard extends StatelessWidget {
@@ -182,6 +353,7 @@ class _SkillCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = card.canEnter(installedVersion);
+    final isDiySkill = card.diyVersion != null;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -205,6 +377,7 @@ class _SkillCard extends StatelessWidget {
                     cardId: card.id,
                     url: card.imageUrl,
                     enabled: enabled,
+                    isDiySkill: isDiySkill,
                   ),
                 ),
                 Padding(
@@ -214,20 +387,38 @@ class _SkillCard extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: !enabled
-                                  ? const Color(0xFFC7C7CC)
-                                  : card.action == HomeAction.translation
-                                  ? const Color(0xFF7865F9)
-                                  : ShellTokens.accent,
+                          if (isDiySkill)
+                            Flexible(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE6EFFA),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Padding(
+                                  padding: ShellTokens.diyCardBadgePadding,
+                                  child: Text(
+                                    'DIY',
+                                    style: ShellTokens.diyCardBadge,
+                                    maxLines: 1,
+                                  ),
+                                ),
+                              ),
+                            )
+                          else
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: !enabled
+                                    ? const Color(0xFFC7C7CC)
+                                    : card.action == HomeAction.translation
+                                    ? const Color(0xFF7865F9)
+                                    : ShellTokens.accent,
+                              ),
                             ),
-                          ),
-                          const Spacer(),
-                          if (!enabled)
+                          if (!enabled) ...[
+                            const Spacer(),
                             Flexible(
                               child: Text(
                                 card.supports(installedVersion)
@@ -240,6 +431,7 @@ class _SkillCard extends StatelessWidget {
                                 maxLines: 1,
                               ),
                             ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 14),
@@ -253,19 +445,21 @@ class _SkillCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 6),
-                      Expanded(
-                        child: Text(
-                          card.subtitle,
-                          style: ShellTokens.cardSubtitle.copyWith(
-                            color: enabled
-                                ? ShellTokens.muted
-                                : const Color(0xFFA3A3AA),
+                      if (!isDiySkill) ...[
+                        const SizedBox(height: 6),
+                        Expanded(
+                          child: Text(
+                            card.subtitle,
+                            style: ShellTokens.cardSubtitle.copyWith(
+                              color: enabled
+                                  ? ShellTokens.muted
+                                  : const Color(0xFFA3A3AA),
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),

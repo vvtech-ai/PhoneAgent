@@ -37,6 +37,7 @@ enum DiagnosticOperation {
   commerceFlow,
   trustedCaller,
   accountRequest,
+  diySkillRefine,
   voiceCloneFlow,
   voiceCloneRequest,
   voiceCloneVerificationDecode,
@@ -66,6 +67,17 @@ enum DiagnosticOperation {
   androidBackgroundUnhandled,
   iosNativeCrash,
   iosIdentityTrace,
+  habitSupportPrompt,
+}
+
+enum DiagnosticHabitPromptStage {
+  markerMissing,
+  markerPresent,
+  markerReadFailed,
+  routeCovered,
+  modelChanged,
+  shown,
+  markerWriteFailed,
 }
 
 enum DiagnosticVoiceCloneStage {
@@ -101,6 +113,8 @@ class DiagnosticEvent {
     this.statusCode = 0,
     this.elapsedMs = 0,
     this.failureKind,
+    Object? diyRefineCode,
+    Object? diyRefineTransportFailure,
     this.voiceCloneStage,
     this.clone,
     this.cloneFlow,
@@ -118,9 +132,17 @@ class DiagnosticEvent {
     this.inviteResolve,
     this.iosCrash,
     this.iosTrace,
+    this.habitPromptStage,
     String sessionId = '',
     String traceId = '',
   }) : time = (time ?? DateTime.now()).toUtc(),
+       diyRefineCode = operation == DiagnosticOperation.diySkillRefine
+           ? _allowed(diyRefineCode, _diyRefineCodes)
+           : null,
+       diyRefineTransportFailure =
+           operation == DiagnosticOperation.diySkillRefine
+           ? _allowed(diyRefineTransportFailure, _diyRefineTransportFailures)
+           : null,
        sessionId =
            (operation == DiagnosticOperation.taskResultRead ||
                    operation == DiagnosticOperation.batchResultSync ||
@@ -140,6 +162,7 @@ class DiagnosticEvent {
   final DateTime time;
   final int statusCode, elapsedMs;
   final DiagnosticFailureKind? failureKind;
+  final String? diyRefineCode, diyRefineTransportFailure;
   final DiagnosticVoiceCloneStage? voiceCloneStage;
   final DiagnosticCloneDetails? clone;
   final DiagnosticCloneFlowDetails? cloneFlow;
@@ -157,8 +180,40 @@ class DiagnosticEvent {
   final DiagnosticInviteResolveDetails? inviteResolve;
   final DiagnosticIosCrashDetails? iosCrash;
   final DiagnosticIosTraceDetails? iosTrace;
+  final DiagnosticHabitPromptStage? habitPromptStage;
   final String sessionId, traceId;
   static final _hexId = RegExp(r'^[0-9a-fA-F]{32}$');
+  static const _diyRefineCodes = {
+    'CONFLICT',
+    'UNCHANGED',
+    'INVALID_MODEL_OUTPUT',
+    'UNSUPPORTED',
+    'AC0001',
+    'AC0002',
+    'AC0003',
+    'AC0004',
+    'AC0005',
+    'AC0006',
+    'AC0007',
+    'AC0008',
+    'AC0009',
+    'AC0010',
+    'AC0011',
+    'AC0012',
+    'AC9999',
+  };
+  static const _diyRefineTransportFailures = {
+    'connectionTimeout',
+    'sendTimeout',
+    'receiveTimeout',
+    'badCertificate',
+    'badResponse',
+    'cancel',
+    'connectionError',
+    'unknown',
+  };
+  static String? _allowed(Object? value, Set<String> allowed) =>
+      value is String && allowed.contains(value) ? value : null;
   static String _uuid(String value) =>
       RegExp(
         r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
@@ -169,11 +224,15 @@ class DiagnosticEvent {
     'operation': operation.name,
     if (iosCrash != null) 'iosCrash': iosCrash!.toJson(),
     if (iosTrace != null) 'iosTrace': iosTrace!.toJson(),
+    if (habitPromptStage != null) 'habitPromptStage': habitPromptStage!.name,
     'result': result.name,
     'time': time.toIso8601String(),
     'statusCode': statusCode.clamp(0, 599),
     'elapsedMs': elapsedMs.clamp(0, 86400000),
     if (failureKind != null) 'failureKind': failureKind!.name,
+    if (diyRefineCode != null) 'diyRefineCode': diyRefineCode!,
+    if (diyRefineTransportFailure != null)
+      'diyRefineTransportFailure': diyRefineTransportFailure!,
     if (voiceCloneStage != null) 'voiceCloneStage': voiceCloneStage!.name,
     if (commerce != null) 'commerce': commerce!.toJson(),
     if (inviteResolve != null) 'inviteResolve': inviteResolve!.toJson(),
@@ -197,6 +256,9 @@ class DiagnosticEvent {
     Map<String, dynamic> json,
   ) => DiagnosticEvent(
     operation: DiagnosticOperation.values.byName(json['operation'] as String),
+    habitPromptStage: DiagnosticHabitPromptStage.values
+        .where((stage) => stage.name == json['habitPromptStage'])
+        .firstOrNull,
     iosTrace: json['iosTrace'] is Map
         ? DiagnosticIosTraceDetails.fromJson(json['iosTrace'] as Map)
         : null,
@@ -217,6 +279,8 @@ class DiagnosticEvent {
     time: DateTime.parse(json['time'] as String),
     statusCode: json['statusCode'] as int,
     elapsedMs: json['elapsedMs'] as int,
+    diyRefineCode: json['diyRefineCode'],
+    diyRefineTransportFailure: json['diyRefineTransportFailure'],
     agent: json['agent'] is Map<String, dynamic>
         ? DiagnosticAgentDetails.fromJson(json['agent'] as Map<String, dynamic>)
         : null,

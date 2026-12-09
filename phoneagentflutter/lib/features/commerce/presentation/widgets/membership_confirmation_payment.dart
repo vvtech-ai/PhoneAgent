@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/design/native_action_style.dart';
+import '../../../../core/design/native_radio_registry.dart';
 
 class MembershipConfirmationPayment extends StatelessWidget {
   const MembershipConfirmationPayment({
@@ -50,13 +52,14 @@ class MembershipConfirmationPayment extends StatelessWidget {
                       height: 32,
                       child: Radio<bool>(
                         value: true,
-                        groupValue: selected && available ? true : null,
+                        groupRegistry: NativeRadioRegistry<bool>(
+                          groupValue: selected && available ? true : null,
+                          onChanged: (_) => onSelect(),
+                        ),
+                        enabled: available && !submitting,
                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         visualDensity: VisualDensity.compact,
                         activeColor: const Color(0xFF1677FF),
-                        onChanged: available && !submitting
-                            ? (_) => onSelect()
-                            : null,
                       ),
                     ),
                     const SizedBox(width: 6),

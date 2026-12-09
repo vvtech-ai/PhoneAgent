@@ -21,23 +21,35 @@
     <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
     <application
         android:allowBackup="false"
-        android:label="PhoneAgent Dev"
+        android:appComponentFactory="com.vvtech.phone_agent.StartupPrivacyComponentFactory"
+        tools:replace="android:appComponentFactory"
+        android:label="${appDisplayName}"
         android:name="com.vvtech.phone_agent.diagnostics.NativeCrashApplication"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round">
+        <!-- ML Kit is initialized by the consent-aware Application. -->
+        <provider android:name="com.google.mlkit.common.internal.MlKitInitProvider" tools:node="remove" />
+        <service android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" android:enabled="@bool/vendor_entry_modern_android" />
+        <receiver android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver" android:enabled="@bool/vendor_entry_modern_android" />
+        <receiver android:name="com.weway.chaken.api.impl.PreciseCallReceiver" android:enabled="@bool/vendor_entry_modern_android" />
+        <receiver android:name="com.weway.chaken.incallsdk.PhoneStateReceiver" android:enabled="@bool/vendor_entry_modern_android" />
+        <receiver android:name="com.weway.chaken.incallsdk.utils.SimStateReceiver" android:enabled="@bool/vendor_entry_modern_android" tools:replace="android:enabled" />
+        <service android:name="com.weway.chaken.incallsdk.ChakenCallScreeningService" android:enabled="@bool/vendor_entry_modern_android" />
+        <activity android:name="com.alipay.sdk.app.PayResultActivity" android:enabled="@bool/vendor_entry_modern_android" />
+        <activity android:name="com.alipay.sdk.app.AlipayResultActivity" android:enabled="@bool/vendor_entry_modern_android" />
         <!-- Match reference: vendor manifest owns incoming components and role service. -->
         <!-- Remove obsolete Flutter adapters from previously installed development builds. -->
         <!-- Flutter host orientation is not inherited by vendor Activities. -->
-        <activity android:name="com.weway.chaken.incallsdk.MainActivity" android:screenOrientation="portrait" />
-        <activity android:name="com.weway.chaken.incallsdk.AgreementActivity" android:screenOrientation="portrait" />
-        <activity android:name="com.weway.chaken.incallsdk.NewSplashActivity" android:screenOrientation="portrait" />
-        <activity android:name="com.weway.chaken.incallsdk.SettingActivity" android:screenOrientation="portrait" />
-        <activity android:name="com.weway.chaken.incallsdk.AboutUsActivity" android:screenOrientation="portrait" />
-        <activity android:name="com.weway.chaken.incallsdk.SettingFinishActivity" android:screenOrientation="portrait" />
-        <activity android:name="com.weway.chaken.incallsdk.WebBrowserActivity" android:screenOrientation="portrait" />
-        <activity android:name="com.weway.chaken.incallsdk.SelectSimLoginActivity" android:screenOrientation="portrait" />
-        <activity android:name="com.weway.chaken.incallsdk.login.CountrySelectActivity" android:screenOrientation="portrait" />
-        <activity android:name="com.weway.chaken.incallsdk.login.LoginActivity" android:screenOrientation="portrait" />
+        <activity android:name="com.weway.chaken.incallsdk.MainActivity" android:screenOrientation="portrait" android:enabled="@bool/vendor_entry_modern_android" />
+        <activity android:name="com.weway.chaken.incallsdk.AgreementActivity" android:screenOrientation="portrait" android:enabled="@bool/vendor_entry_modern_android" />
+        <activity android:name="com.weway.chaken.incallsdk.NewSplashActivity" android:screenOrientation="portrait" android:enabled="@bool/vendor_entry_modern_android" />
+        <activity android:name="com.weway.chaken.incallsdk.SettingActivity" android:screenOrientation="portrait" android:enabled="@bool/vendor_entry_modern_android" />
+        <activity android:name="com.weway.chaken.incallsdk.AboutUsActivity" android:screenOrientation="portrait" android:enabled="@bool/vendor_entry_modern_android" />
+        <activity android:name="com.weway.chaken.incallsdk.SettingFinishActivity" android:screenOrientation="portrait" android:enabled="@bool/vendor_entry_modern_android" />
+        <activity android:name="com.weway.chaken.incallsdk.WebBrowserActivity" android:screenOrientation="portrait" android:enabled="@bool/vendor_entry_modern_android" />
+        <activity android:name="com.weway.chaken.incallsdk.SelectSimLoginActivity" android:screenOrientation="portrait" android:enabled="@bool/vendor_entry_modern_android" />
+        <activity android:name="com.weway.chaken.incallsdk.login.CountrySelectActivity" android:screenOrientation="portrait" android:enabled="@bool/vendor_entry_modern_android" />
+        <activity android:name="com.weway.chaken.incallsdk.login.LoginActivity" android:screenOrientation="portrait" android:enabled="@bool/vendor_entry_modern_android" />
         <service android:name="com.vvtech.phone_agent.TranslationCallAudioService"
             android:exported="false" android:foregroundServiceType="microphone" />
         <provider

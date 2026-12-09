@@ -92,7 +92,7 @@ void main() {
       await tester.pumpWidget(app());
       await tester.pumpUntilUiSettled();
       expect(find.text('注册时将自动填写'), findsOneWidget);
-      await tester.tap(find.text('立即体验 Phone Agent'));
+      await tester.tap(find.text('立即体验 PhoneAgent'));
       await tester.pumpUntilUiSettled();
       await tester.enterText(
         find.byKey(const ValueKey('loginPhone')),

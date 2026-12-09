@@ -109,8 +109,12 @@ PODS:
   - path_provider_foundation (0.0.1):
     - Flutter
     - FlutterMacOS
+  - PhoneAgentCrashDiagnostics (1.0.0):
+    - Flutter
+    - PLCrashReporter (= 1.12.0)
   - PhoneAgentIdentityCapture (1.0.0):
     - Flutter
+    - PhoneAgentCrashDiagnostics
   - PhoneAgentTrustedCaller (1.0.0):
     - AFNetworking (= 4.0.1)
     - Flutter
@@ -120,6 +124,7 @@ PODS:
     - SDWebImage (= 5.21.0)
     - SnapKit (= 5.7.1)
     - SSZipArchive (= 2.4.3)
+  - PLCrashReporter (1.12.0)
   - PromisesObjC (2.4.1)
   - QMUIKit (4.6.0):
     - QMUIKit/QMUIComponents (= 4.6.0)
@@ -439,6 +444,7 @@ DEPENDENCIES:
   - integration_test (from `.symlinks/plugins/integration_test/ios`)
   - livekit_client (from `.symlinks/plugins/livekit_client/ios`)
   - path_provider_foundation (from `.symlinks/plugins/path_provider_foundation/darwin`)
+  - PhoneAgentCrashDiagnostics (from `CrashDiagnostics`)
   - PhoneAgentIdentityCapture (from `IdentityCaptureSDK`)
   - PhoneAgentTrustedCaller (from `TrustedCallerSDK`)
 
@@ -460,6 +466,7 @@ SPEC REPOS:
     - MLKitVision
     - nanopb
     - OpenSSL-Universal
+    - PLCrashReporter
     - PromisesObjC
     - QMUIKit
     - SDWebImage
@@ -494,6 +501,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/livekit_client/ios"
   path_provider_foundation:
     :path: ".symlinks/plugins/path_provider_foundation/darwin"
+  PhoneAgentCrashDiagnostics:
+    :path: CrashDiagnostics
   PhoneAgentIdentityCapture:
     :path: IdentityCaptureSDK
   PhoneAgentTrustedCaller:
@@ -505,7 +514,7 @@ SPEC CHECKSUMS:
   connectivity_plus: cb623214f4e1f6ef8fe7403d580fdad517d2f7dd
   device_info_plus: 21fcca2080fbcd348be798aa36c3e5ed849eefbe
   file_selector_ios: f92e583d43608aebc2e4a18daac30b8902845502
-  Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   flutter_secure_storage: 1ed9476fba7e7a782b22888f956cce43e2c62f13
   flutter_webrtc: fd0d3bdef8766a0736dbbe2e5b7e85f1f3c52117
   google_mlkit_commons: 9f155ff61a70e0fad8692a7edb5aa2dc468536d3
@@ -529,8 +538,10 @@ SPEC CHECKSUMS:
   nanopb: 438bc412db1928dac798aa6fd75726007be04262
   OpenSSL-Universal: ca89c20240633a77c776082ba76b7d90f992bf77
   path_provider_foundation: 080d55be775b7414fd5a5ef3ac137b97b097e564
-  PhoneAgentIdentityCapture: 2d2def9b80f1ffa3897282a291705f6063aa4d4d
-  PhoneAgentTrustedCaller: 99de98540b1e4e13a643cb35e6b8551367dcf6d1
+  PhoneAgentCrashDiagnostics: c3ff5a3293142c153a0c5ade6c8ce5090f1faa30
+  PhoneAgentIdentityCapture: 09b51338d06c3de998ea8e8dde45833baf89f382
+  PhoneAgentTrustedCaller: 94525cbea51de50ff332fbc2d29bf50935d08d9f
+  PLCrashReporter: db59ef96fa3d25f3650040d02ec2798cffee75f2
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
   QMUIKit: 6321cf1124623d686a9ec0a79a7cc59d0d64a52c
   SDWebImage: f84b0feeb08d2d11e6a9b843cb06d75ebf5b8868
@@ -538,6 +549,6 @@ SPEC CHECKSUMS:
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
   WebRTC-SDK: dff00a3892bc570b6014e046297782084071657e
 
-PODFILE CHECKSUM: 34bc07b3dc827a5d07e51631ad0d663eb0e8637d
+PODFILE CHECKSUM: 46f545f018b8f9e3cbf869bf0d5fc8bccdff610b
 
 COCOAPODS: 1.17.0

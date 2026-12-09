@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/design/safe_bottom_list_view.dart';
 import '../../../../app/settings_providers.dart';
 import '../../../../core/design/shell_tokens.dart';
 import '../../../../core/design/native_page_background.dart';
@@ -42,6 +44,7 @@ class OriginalAudioPage extends ConsumerWidget {
       backgroundColor: const Color(0xFFF8F9FC),
       body: NativePageBackground(
         child: SafeArea(
+          bottom: false,
           child: Column(
             children: [
               NativePageHeader(
@@ -51,7 +54,7 @@ class OriginalAudioPage extends ConsumerWidget {
                 },
               ),
               Expanded(
-                child: ListView(
+                child: SafeBottomListView(
                   padding: const EdgeInsets.all(16),
                   children: [
                     if (state.loading) const LinearProgressIndicator(),

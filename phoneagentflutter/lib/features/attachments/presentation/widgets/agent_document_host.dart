@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_modal_region.dart';
+
 import 'native_agent_document_sheet.dart';
 import '../controller/agent_document_controller.dart';
 
@@ -70,7 +73,8 @@ class _AgentDocumentHostState extends State<AgentDocumentHost> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) cancel();
       },
-      child: OverlayPortal.targetsRootOverlay(
+      child: OverlayPortal(
+        overlayLocation: OverlayChildLocation.rootOverlay,
         controller: _portal,
         child: ExcludeFocus(excluding: state != null, child: widget.child),
         overlayChildBuilder: (context) {
@@ -120,24 +124,25 @@ class _AgentDocumentHostState extends State<AgentDocumentHost> {
                                     onDismiss: cancel,
                                   ),
                                 ),
-                                Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: FadeTransition(
-                                    opacity: animation,
-                                    child: SlideTransition(
-                                      position: Tween<Offset>(
-                                        begin: const Offset(0, 1),
-                                        end: Offset.zero,
-                                      ).animate(animation),
-                                      child: ConstrainedBox(
-                                        constraints: BoxConstraints(
-                                          maxHeight:
-                                              MediaQuery.sizeOf(
-                                                context,
-                                              ).height *
-                                              .85,
+                                DouModalRegion(
+                                  builder: (context) => Align(
+                                    alignment: Alignment.bottomCenter,
+                                    child: FadeTransition(
+                                      opacity: animation,
+                                      child: SlideTransition(
+                                        position: Tween<Offset>(
+                                          begin: const Offset(0, 1),
+                                          end: Offset.zero,
+                                        ).animate(animation),
+                                        child: ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                            maxHeight:
+                                                MediaQuery.sizeOf(context)
+                                                    .height *
+                                                .85,
+                                          ),
+                                          child: child,
                                         ),
-                                        child: child,
                                       ),
                                     ),
                                   ),

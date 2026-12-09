@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/core/audio/audio_playback_focus.dart';
+import 'package:phone_agent/core/audio/pcm_output.dart';
 import 'package:phone_agent/features/calls/data/call_monitor_stream.dart';
 import 'package:phone_agent/features/calls/data/focused_call_monitor_media.dart';
 import 'package:phone_agent/features/calls/data/preview_call_monitor.dart';
@@ -84,6 +85,45 @@ void main() {
       await subscription.cancel();
       expect(socket.closed, isTrue);
       expect(output.stopped, isTrue);
+    },
+  );
+  test(
+    'a route reset drops queued audio and plays new PCM on the same stream',
+    () async {
+      final socket = PreviewMonitorSocket();
+      final output = TestMonitorOutput();
+      var connections = 0;
+      final stream = CallMonitorStream(
+        apiBase: Uri.parse('https://synthetic.invalid/'),
+        output: output,
+        connect: (_) async {
+          connections++;
+          return socket;
+        },
+      );
+      final errors = <Object>[];
+      final subscription = stream.disconnected.listen(
+        (_) {},
+        onError: (Object error) => errors.add(error),
+      );
+      await stream.start(monitorTicket(), 'earpiece');
+      socket.add(Uint8List(32000));
+      await flush();
+      await stream.route(select: 'speaker');
+      output.gates.single.completeError(
+        const PcmOutputFailure('output_route_changed'),
+      );
+      await flush();
+      expect(errors, isEmpty);
+      socket.add(Uint8List(640));
+      await flush();
+      expect(output.selected, 'speaker');
+      expect(output.played.map((buffer) => buffer.length), [32000, 640]);
+      output.gates.last.complete();
+      expect(await stream.audioStarted, isTrue);
+      expect(connections, 1);
+      await stream.close();
+      await subscription.cancel();
     },
   );
   for (final size in [1, 64002]) {

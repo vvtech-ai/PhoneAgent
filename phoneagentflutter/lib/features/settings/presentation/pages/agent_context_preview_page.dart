@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
+
 import '../controller/agent_context_preview_controller.dart';
 
 class AgentContextPreviewPage extends StatefulWidget {
@@ -29,7 +31,7 @@ class _AgentContextPreviewPageState extends State<AgentContextPreviewPage> {
             const Text('MOCK · 合成时间、位置及权限；不请求系统权限、不发送真实对话'),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: controller.zone,
+              initialValue: controller.zone,
               decoration: const InputDecoration(labelText: '合成时区'),
               items: [
                 for (final zone in AgentContextPreviewController.zones)
@@ -41,7 +43,7 @@ class _AgentContextPreviewPageState extends State<AgentContextPreviewPage> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: controller.mode,
+              initialValue: controller.mode,
               decoration: const InputDecoration(labelText: '合成权限状态'),
               items: [
                 for (final mode in AgentContextPreviewController.modes)

@@ -39,6 +39,7 @@ class _DialPermissionHostState extends ConsumerState<DialPermissionHost>
     super.initState();
     controller = DialPermissionController(
       port: ref.read(dialPermissionPortProvider),
+      iosDirectRequest: !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS,
       androidNativeParity:
           !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
       memory: ref.read(dialPermissionMemoryProvider),

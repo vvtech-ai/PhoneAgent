@@ -1,5 +1,8 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/commerce_providers.dart';
 import '../../../../app/apple_restore_providers.dart';
 import '../../../../app/membership_model_names_provider.dart';
@@ -22,7 +25,8 @@ import 'commerce_orders_route.dart';
 import 'purchase_result_route.dart';
 
 class MembershipRoute extends ConsumerStatefulWidget {
-  const MembershipRoute({super.key});
+  const MembershipRoute({super.key, this.openPointsPurchase = false});
+  final bool openPointsPurchase;
   @override
   ConsumerState<MembershipRoute> createState() => _MembershipRouteState();
 }
@@ -127,7 +131,7 @@ class _MembershipRouteState extends ConsumerState<MembershipRoute>
                 ) ==
                 true;
           }
-          return await showModalBottomSheet<bool>(
+          return await showDouModalBottomSheet<bool>(
                 context: owner,
                 isScrollControlled: true,
                 backgroundColor: Colors.white,
@@ -178,7 +182,7 @@ class _MembershipRouteState extends ConsumerState<MembershipRoute>
             ),
           );
         } else {
-          await showModalBottomSheet<void>(
+          await showDouModalBottomSheet<void>(
             context: owner,
             isScrollControlled: true,
             backgroundColor: Colors.white,
@@ -222,7 +226,7 @@ class _MembershipRouteState extends ConsumerState<MembershipRoute>
     final epoch = ref.read(loginEpochProvider);
     _pendingActive = true;
     try {
-      await showModalBottomSheet<void>(
+      await showDouModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.white,
@@ -241,6 +245,7 @@ class _MembershipRouteState extends ConsumerState<MembershipRoute>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.openPointsPurchase) return _pointsPurchase();
     final state = ref.watch(catalogControllerProvider);
     final purchase = ref.watch(purchaseControllerProvider);
     final wallet = ref.watch(pointsWalletControllerProvider);
@@ -275,12 +280,7 @@ class _MembershipRouteState extends ConsumerState<MembershipRoute>
             ref.invalidate(membershipModelNamesProvider);
             await _refreshMembership();
           },
-          onPoints: () => _push(
-            _PointsPurchaseRoute(
-              onBuy: (product, owner) => _buy(product, purchaseContext: owner),
-              onLegal: _legal,
-            ),
-          ),
+          onPoints: () => _push(_pointsPurchase()),
           onOrders: () async {
             final epoch = ref.read(loginEpochProvider);
             await _push(const CommerceOrdersRoute());
@@ -316,6 +316,11 @@ class _MembershipRouteState extends ConsumerState<MembershipRoute>
       ],
     );
   }
+
+  Widget _pointsPurchase() => _PointsPurchaseRoute(
+    onBuy: (product, owner) => _buy(product, purchaseContext: owner),
+    onLegal: _legal,
+  );
 }
 
 class _PointsPurchaseRoute extends ConsumerWidget {

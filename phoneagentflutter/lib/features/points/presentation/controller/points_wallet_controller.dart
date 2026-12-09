@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../domain/points_wallet.dart';
 import '../../domain/points_wallet_cache.dart';
 
@@ -46,9 +48,8 @@ class PointsWalletState {
 class PointsWalletController extends StateNotifier<PointsWalletState> {
   PointsWalletController(
     this._repository, {
-    PointsWalletCache cache = const EmptyPointsWalletCache(),
-  }) : _cache = cache,
-       super(const PointsWalletState());
+    this._cache = const EmptyPointsWalletCache(),
+  }) : super(const PointsWalletState());
   final PointsWalletRepository _repository;
   final PointsWalletCache _cache;
   int _snapshotRevision = 0;

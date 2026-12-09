@@ -1,4 +1,4 @@
-import '../../../../core/diagnostics/device_environment.dart';
+import '../../../core/diagnostics/device_environment.dart';
 
 /// The SDK log and feedback columns both accept at most 512 UTF-16 code units.
 String formatDeviceEnvironment(DeviceEnvironment value) {

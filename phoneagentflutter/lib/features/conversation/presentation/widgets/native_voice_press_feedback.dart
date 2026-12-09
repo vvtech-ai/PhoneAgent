@@ -1,5 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_layout_scope.dart';
 import '../../../../core/design/conversation_tokens.dart';
 import 'native_voice_hint_bubble.dart';
 
@@ -12,11 +15,13 @@ class NativeVoicePressFeedback extends StatefulWidget {
     required this.cancelEpoch,
     required this.child,
     this.guideHint = '',
+    this.hintToLeading = false,
   });
   final bool active, cancel;
   final int cancelEpoch;
   final Widget child;
   final String guideHint;
+  final bool hintToLeading;
 
   @override
   State<NativeVoicePressFeedback> createState() => _FeedbackState();
@@ -79,10 +84,27 @@ class _FeedbackState extends State<NativeVoicePressFeedback>
         ? '已取消'
         : widget.guideHint;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final hintWidth = screenWidth > 96 ? screenWidth - 40 : 280.0;
+    final dou = DouLayoutScope.metricsOf(context);
+    final hintOnRight =
+        widget.hintToLeading &&
+        dou.sideRail &&
+        DouLayoutScope.dataOf(context).barEdge == DouBarEdge.leading;
+    final rail = dou.sideRail
+        ? dou.railWidth(MediaQuery.textScalerOf(context))
+        : 0.0;
+    final hintWidth = screenWidth > 96
+        ? (screenWidth - 40 - rail).clamp(1.0, double.infinity)
+        : 280.0;
     final duration = _reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 120);
+    final bubble = NativeVoiceHintBubble(
+      hint: hint,
+      cancel: widget.cancel,
+      direction: widget.hintToLeading
+          ? (hintOnRight ? VoiceHintDirection.left : VoiceHintDirection.right)
+          : VoiceHintDirection.down,
+    );
     return SizedBox.square(
       dimension: ConversationTokens.voiceButton,
       child: Stack(
@@ -90,7 +112,14 @@ class _FeedbackState extends State<NativeVoicePressFeedback>
         alignment: Alignment.center,
         children: [
           if (widget.active)
-            Positioned.fill(
+            Positioned.fromRect(
+              rect: Rect.fromCircle(
+                center: const Offset(
+                  ConversationTokens.voiceButton / 2,
+                  ConversationTokens.voiceButton / 2,
+                ),
+                radius: _PulsePainter.maxRadius,
+              ),
               child: IgnorePointer(
                 child: ExcludeSemantics(
                   child: TweenAnimationBuilder<Color?>(
@@ -114,16 +143,30 @@ class _FeedbackState extends State<NativeVoicePressFeedback>
               ),
             ),
           Positioned(
-            left: (ConversationTokens.voiceButton - hintWidth) / 2,
+            left: dou.sideRail
+                ? (hintOnRight ? ConversationTokens.voiceButton + 12 : null)
+                : (ConversationTokens.voiceButton - hintWidth) / 2,
+            right: hintOnRight
+                ? null
+                : widget.hintToLeading
+                ? ConversationTokens.voiceButton + 12
+                : dou.sideRail
+                ? 0
+                : null,
             width: hintWidth,
-            bottom: ConversationTokens.voiceButton / 2 + 66,
+            // A side hint uses the Stack's vertical center at any text height.
+            bottom: widget.hintToLeading
+                ? null
+                : ConversationTokens.voiceButton / 2 + 66,
             child: IgnorePointer(
               child: ExcludeSemantics(
-                child: Center(
-                  child: NativeVoiceHintBubble(
-                    hint: hint,
-                    cancel: widget.cancel,
-                  ),
+                child: Align(
+                  alignment: dou.sideRail
+                      ? (hintOnRight
+                            ? Alignment.centerLeft
+                            : Alignment.centerRight)
+                      : Alignment.center,
+                  child: bubble,
                 ),
               ),
             ),
@@ -137,6 +180,7 @@ class _FeedbackState extends State<NativeVoicePressFeedback>
 
 class _PulsePainter extends CustomPainter {
   const _PulsePainter(this.phase, this.color);
+  static const maxRadius = 96 * .9;
   final double phase;
   final Color color;
 
@@ -147,7 +191,7 @@ class _PulsePainter extends CustomPainter {
       final fadeIn = (progress / .12).clamp(0.0, 1.0);
       canvas.drawCircle(
         size.center(Offset.zero),
-        (54 + (96 - 54) * progress) * .9,
+        54 * .9 + (maxRadius - 54 * .9) * progress,
         Paint()..color = color.withValues(alpha: .18 * fadeIn * (1 - progress)),
       );
     }

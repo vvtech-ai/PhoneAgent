@@ -10,11 +10,13 @@ class PermissionFixture {
     PreviewDialPermissionPort? port,
     DialPermissionMemory? memory,
     bool androidNativeParity = false,
+    bool iosDirectRequest = false,
   }) : port = port ?? PreviewDialPermissionPort(),
        memory = memory ?? DialPermissionMemory() {
     controller = DialPermissionController(
       port: this.port,
       androidNativeParity: androidNativeParity,
+      iosDirectRequest: iosDirectRequest,
       memory: this.memory,
       setTranslation: (value) {
         enabled = value;
@@ -39,6 +41,89 @@ class PermissionFixture {
 }
 
 void main() {
+  test(
+    'iOS direct denial keeps ordinary dialing; blocked entry keeps settings',
+    () async {
+      final f = PermissionFixture(
+        iosDirectRequest: true,
+        port: PreviewDialPermissionPort(supportsCallLog: false),
+      );
+      await f.controller.start(translationEnabled: true);
+      expect(f.enabled, isFalse);
+      expect(f.regions, 0);
+      expect(f.controller.snapshot.stage, DialPermissionStage.ready);
+      await f.controller.toggle(true);
+      expect(f.controller.snapshot.stage, DialPermissionStage.blocked);
+      expect(f.port.trace, [
+        'location:check',
+        'location:request',
+        'location:check',
+      ]);
+      await f.controller.confirm();
+      await f.controller.resume();
+      expect(f.enabled, isTrue);
+      expect(f.regions, 1);
+      expect(f.port.trace.where((e) => e == 'location:request'), hasLength(1));
+    },
+  );
+  test(
+    'iOS direct toggle enables only after grant and discards old result',
+    () async {
+      final port = _DelayedDirectPort();
+      final f = PermissionFixture(iosDirectRequest: true, port: port);
+      final toggle = f.controller.toggle(true);
+      await pumpEventQueue();
+      expect(f.memory.locationRequested, isTrue);
+      await f.controller.toggle(true);
+      expect(port.requests, 1);
+      f.memory.resetLocation();
+      port.pending.complete(DialPermissionGrant.granted);
+      await toggle;
+      expect(f.toggles, 0);
+      expect(f.regions, 0);
+    },
+  );
+  test('iOS direct toggle success preserves enable intent', () async {
+    final f = PermissionFixture(
+      iosDirectRequest: true,
+      port: PreviewDialPermissionPort(
+        supportsCallLog: false,
+        allowLocation: true,
+      ),
+    );
+    await f.controller.toggle(true);
+    expect(f.enabled, isTrue);
+    expect(f.toggles, 1);
+    expect(f.regions, 1);
+    expect(f.controller.snapshot.stage, DialPermissionStage.ready);
+  });
+
+  test(
+    'iOS first permission requests directly despite saved prompt marker',
+    () async {
+      for (final shown in [false, true]) {
+        final f = PermissionFixture(
+          iosDirectRequest: true,
+          memory: DialPermissionMemory()..locationShown = shown,
+          port: PreviewDialPermissionPort(
+            supportsCallLog: false,
+            allowLocation: true,
+          ),
+        );
+        final stages = <DialPermissionStage>[];
+        f.controller.addListener((s) => stages.add(s.stage));
+        await f.controller.start(translationEnabled: false);
+        expect(f.port.trace, ['location:check', 'location:request']);
+        expect(stages, isNot(contains(DialPermissionStage.request)));
+        expect(f.memory.locationShown, isTrue);
+        expect(f.memory.locationRequested, isTrue);
+        expect(f.toggles, 0);
+        expect(f.regions, 1);
+        expect(f.controller.snapshot.stage, DialPermissionStage.ready);
+      }
+    },
+  );
+
   test(
     'simulated location waits for saved CallLog marker before OS check',
     () async {
@@ -342,5 +427,17 @@ class _FailingPort extends PreviewDialPermissionPort {
   Future<DialPermissionGrant> location({bool request = false}) async {
     if (fail) throw StateError('synthetic');
     return super.location(request: request);
+  }
+}
+
+class _DelayedDirectPort extends PreviewDialPermissionPort {
+  _DelayedDirectPort() : super(supportsCallLog: false);
+  final pending = Completer<DialPermissionGrant>();
+  int requests = 0;
+  @override
+  Future<DialPermissionGrant> location({bool request = false}) {
+    if (!request) return Future.value(DialPermissionGrant.denied);
+    requests++;
+    return pending.future;
   }
 }

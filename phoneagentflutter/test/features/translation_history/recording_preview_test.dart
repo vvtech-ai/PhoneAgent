@@ -1,3 +1,5 @@
+import '../../support/retained_tooltip_finder.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,8 +48,8 @@ void main() {
             .shortestSide,
         greaterThanOrEqualTo(48),
       );
-      await tester.tap(find.byTooltip('播放录音'));
-      await tester.tap(find.byTooltip('保存录音'));
+      await tester.tap(findRetainedTooltip('播放录音'));
+      await tester.tap(findRetainedTooltip('保存录音'));
       expect(plays, 1);
       expect(saves, 1);
     });
@@ -87,10 +89,10 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.tap(primary);
         await tester.pump(const Duration(seconds: 1));
-        expect(find.byTooltip('暂停录音'), findsOneWidget);
+        expect(findRetainedTooltip('暂停录音'), findsOneWidget);
         await tester.tap(primary);
         await tester.pumpAndSettle();
-        expect(find.byTooltip('播放录音'), findsOneWidget);
+        expect(findRetainedTooltip('播放录音'), findsOneWidget);
         expect(find.textContaining('营业时间'), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       },
@@ -142,11 +144,11 @@ void main() {
       await tester.tap(primary);
       await tester.pump(const Duration(milliseconds: 450));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('播放录音'), findsOneWidget);
+      expect(findRetainedTooltip('播放录音'), findsOneWidget);
       await tester.tap(primary);
       await tester.pump(const Duration(seconds: 13));
       await tester.pump();
-      expect(find.byTooltip('播放录音'), findsOneWidget);
+      expect(findRetainedTooltip('播放录音'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -166,7 +168,7 @@ void main() {
       expect(tester.widget<IconButton>(save).onPressed, isNull);
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('播放录音'), findsOneWidget);
+      expect(findRetainedTooltip('播放录音'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_avoid_region.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,100 +24,102 @@ class TaskArtifactCard extends ConsumerWidget {
     final enabled = artifact.ready && !busy;
     return Align(
       alignment: Alignment.centerLeft,
-      child: Container(
-        width: 280,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFFEDFAF0), Color(0xFFD6F5DC)],
+      child: DouAvoidRegion(
+        child: Container(
+          width: 280,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFFEDFAF0), Color(0xFFD6F5DC)],
+            ),
+            border: Border.all(color: const Color(0x3334C759)),
+            borderRadius: BorderRadius.circular(16),
           ),
-          border: Border.all(color: const Color(0x3334C759)),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              csv ? '批量外呼回执' : '任务模板',
-              style: const TextStyle(
-                fontSize: 14,
-                color: Color(0xFF2E7D32),
-                fontWeight: FontWeight.bold,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                csv ? '批量外呼回执' : '任务模板',
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF2E7D32),
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
-            _SummaryRow('文件', artifact.fileName, maxLines: 2),
-            const SizedBox(height: 10),
-            _SummaryRow(
-              '类型',
-              csv
-                  ? (artifact.itemCount == null
-                        ? 'CSV 文件'
-                        : '${artifact.itemCount} 条回执')
-                  : 'Word 文档',
-            ),
-            if (!artifact.ready) Text('文件状态：${artifact.status}'),
-            if (state.notice.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: Text(
-                  state.notice,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: state.phase == ArtifactDownloadPhase.failed
-                        ? const Color(0xFFD70015)
-                        : null,
+              const SizedBox(height: 10),
+              _SummaryRow('文件', artifact.fileName, maxLines: 2),
+              const SizedBox(height: 10),
+              _SummaryRow(
+                '类型',
+                csv
+                    ? (artifact.itemCount == null
+                          ? 'CSV 文件'
+                          : '${artifact.itemCount} 条回执')
+                    : 'Word 文档',
+              ),
+              if (!artifact.ready) Text('文件状态：${artifact.status}'),
+              if (state.notice.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Text(
+                    state.notice,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: state.phase == ArtifactDownloadPhase.failed
+                          ? const Color(0xFFD70015)
+                          : null,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 12),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: enabled
+                        ? const [Color(0xFF34C759), Color(0xFF28A745)]
+                        : const [Color(0xFFEEF2F7), Color(0xFFE8EDF5)],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    disabledBackgroundColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    disabledForegroundColor: const Color(0xFF9CA7B5),
+                    minimumSize: const Size(0, 48),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  onPressed: !enabled
+                      ? null
+                      : () => unawaited(
+                          saved
+                              ? controller.open(artifact.id)
+                              : controller.download(artifact),
+                        ),
+                  child: Text(
+                    busy
+                        ? '下载中'
+                        : saved
+                        ? '查看'
+                        : state.phase == ArtifactDownloadPhase.failed
+                        ? '重试'
+                        : csv
+                        ? '下载回执'
+                        : '下载模板',
                   ),
                 ),
               ),
-            const SizedBox(height: 12),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: enabled
-                      ? const [Color(0xFF34C759), Color(0xFF28A745)]
-                      : const [Color(0xFFEEF2F7), Color(0xFFE8EDF5)],
-                ),
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  disabledBackgroundColor: Colors.transparent,
-                  foregroundColor: Colors.white,
-                  disabledForegroundColor: const Color(0xFF9CA7B5),
-                  minimumSize: const Size(0, 48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                onPressed: !enabled
-                    ? null
-                    : () => unawaited(
-                        saved
-                            ? controller.open(artifact.id)
-                            : controller.download(artifact),
-                      ),
-                child: Text(
-                  busy
-                      ? '下载中'
-                      : saved
-                      ? '查看'
-                      : state.phase == ArtifactDownloadPhase.failed
-                      ? '重试'
-                      : csv
-                      ? '下载回执'
-                      : '下载模板',
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

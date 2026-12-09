@@ -1,4 +1,8 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_layout_scope.dart';
+
 import '../../../home/domain/home_config.dart';
 
 class ContactSkillsSheet extends StatelessWidget {
@@ -43,7 +47,12 @@ class ContactSkillsSheet extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 16, 0),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              DouLayoutScope.dataOf(context).enabled ? 20 : 16,
+              0,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -64,24 +73,26 @@ class ContactSkillsSheet extends StatelessWidget {
                   button: true,
                   onTap: onClose,
                   excludeSemantics: true,
-                  child: IconButton(
-                    tooltip: '关闭Skill选择',
-                    onPressed: onClose,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 48,
-                      minHeight: 48,
-                    ),
-                    icon: Text(
-                      '×',
-                      style: TextStyle(
-                        fontSize: 28,
-                        height: 1,
-                        color: Color(0xFF68707D),
-                        letterSpacing:
-                            .5 *
-                            MediaQuery.textScalerOf(context).scale(28) /
-                            28,
+                  child: NativeTooltipSemantics(
+                    child: IconButton(
+                      tooltip: '关闭Skill选择',
+                      onPressed: onClose,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 48,
+                        minHeight: 48,
+                      ),
+                      icon: Text(
+                        '×',
+                        style: TextStyle(
+                          fontSize: 28,
+                          height: 1,
+                          color: Color(0xFF68707D),
+                          letterSpacing:
+                              .5 *
+                              MediaQuery.textScalerOf(context).scale(28) /
+                              28,
+                        ),
                       ),
                     ),
                   ),
@@ -178,15 +189,14 @@ class _SkillRow extends StatelessWidget {
   final HomeCard card;
   final bool enabled;
   final ValueChanged<HomeCard> onSelect;
+  String get _subtitle => card.diyVersion == null ? card.subtitle : '';
+
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
     button: true,
     enabled: enabled,
-    label: [
-      card.title,
-      card.subtitle,
-    ].where((value) => value.isNotEmpty).join('，'),
+    label: [card.title, _subtitle].where((value) => value.isNotEmpty).join('，'),
     onTap: enabled ? () => onSelect(card) : null,
     excludeSemantics: true,
     child: InkWell(
@@ -211,18 +221,22 @@ class _SkillRow extends StatelessWidget {
                           .5 * MediaQuery.textScalerOf(context).scale(16) / 16,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    card.subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF8B919B),
-                      letterSpacing:
-                          .5 * MediaQuery.textScalerOf(context).scale(13) / 13,
+                  if (_subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      _subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF8B919B),
+                        letterSpacing:
+                            .5 *
+                            MediaQuery.textScalerOf(context).scale(13) /
+                            13,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

@@ -1,7 +1,12 @@
+import 'package:phone_agent/core/design/native_tooltip_semantics.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/design/dou/dou_layout_scope.dart';
+
 import '../../../../core/design/shell_tokens.dart';
 import '../../domain/call_models.dart';
 import '../../domain/system_voice_preview.dart';
+import '../controller/drama_voice_entry_policy.dart';
 import '../controller/system_voice_preview_controller.dart';
 import '../controller/call_model_controller.dart';
 import '../widgets/native_voice_selection_row.dart';
@@ -20,6 +25,8 @@ class CallVoicesPage extends StatelessWidget {
     this.onCreateClone,
     this.preview = const SystemVoicePreviewState(),
     this.onPreview,
+    this.onConfigureClone,
+    this.onProfessionalTraining,
   });
   final CallModelState state;
   final SystemVoicePreviewState preview;
@@ -27,7 +34,7 @@ class CallVoicesPage extends StatelessWidget {
   final VoidCallback onBack, onRetry;
   final ValueChanged<CallVoice> onSelect;
   final VoidCallback? onSelectClone;
-  final VoidCallback? onCreateClone;
+  final VoidCallback? onCreateClone, onConfigureClone, onProfessionalTraining;
   final ValueChanged<String>? onDeleteClone;
   void _close(BuildContext context) {
     if (context.mounted && ModalRoute.of(context)?.isCurrent == true) {
@@ -40,7 +47,12 @@ class CallVoicesPage extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(18, 20, 10, 12),
+        padding: EdgeInsets.fromLTRB(
+          18,
+          20,
+          DouLayoutScope.dataOf(context).enabled ? 18 : 10,
+          12,
+        ),
         child: Row(
           children: [
             Expanded(
@@ -59,15 +71,17 @@ class CallVoicesPage extends StatelessWidget {
               label: '关闭音色选择',
               onTap: () => _close(context),
               excludeSemantics: true,
-              child: IconButton(
-                key: const ValueKey('backFromVoiceIdentity'),
-                tooltip: '关闭音色选择',
-                onPressed: () => _close(context),
-                icon: const ExcludeSemantics(
-                  child: Text(
-                    '×',
-                    textScaler: TextScaler.noScaling,
-                    style: TextStyle(fontSize: 22, color: Color(0xFF8B8FA3)),
+              child: NativeTooltipSemantics(
+                child: IconButton(
+                  key: const ValueKey('backFromVoiceIdentity'),
+                  tooltip: '关闭音色选择',
+                  onPressed: () => _close(context),
+                  icon: const ExcludeSemantics(
+                    child: Text(
+                      '×',
+                      textScaler: TextScaler.noScaling,
+                      style: TextStyle(fontSize: 22, color: Color(0xFF8B8FA3)),
+                    ),
                   ),
                 ),
               ),
@@ -92,6 +106,7 @@ class CallVoicesPage extends StatelessWidget {
                 onRefresh: onRetry,
                 onDelete: onDeleteClone,
                 onCreate: onCreateClone,
+                onConfigure:onConfigureClone,
                 previewLoading:
                     (preview.voiceId == cloneCurrentPreviewId ||
                         preview.voiceId == cloneCandidatePreviewId) &&
@@ -118,6 +133,19 @@ class CallVoicesPage extends StatelessWidget {
                             : cloneCurrentPreviewId,
                       )
                     : null,
+              ),
+            if (onProfessionalTraining != null &&
+                canShowStandaloneProfessionalTraining(
+                  state,
+                  hasCloneCreationAction:
+                      onSelectClone != null && onCreateClone != null,
+                ))
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: onProfessionalTraining,
+                  child: const Text('专业声音训练'),
+                ),
               ),
             Container(
               padding: const EdgeInsets.only(top: 14),

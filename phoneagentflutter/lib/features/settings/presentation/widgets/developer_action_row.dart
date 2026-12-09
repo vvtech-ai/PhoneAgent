@@ -1,3 +1,5 @@
+import '../../../../core/design/android_bundled_font.dart';
+
 import 'package:flutter/material.dart';
 
 class DeveloperActionRow extends StatelessWidget {
@@ -46,9 +48,8 @@ class DeveloperActionRow extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(9),
             ),
-            textStyle: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+            textStyle: AndroidBundledFont.apply(
+              const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
           ),
           child: Text(action),

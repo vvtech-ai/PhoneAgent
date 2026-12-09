@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../core/storage/app_local_storage.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/network/account_api.dart';
@@ -47,6 +49,7 @@ class DioHomeRepository
       responseType: ResponseType.json,
     );
   }
+  static const _publishedCacheKey = 'published-v2';
   final Uri? _base;
   final Dio _client;
   final HomeLocalStore _store;
@@ -80,13 +83,26 @@ class DioHomeRepository
     Map<String, dynamic>? cache;
     HomeConfig snapshot = initialSnapshot;
     try {
-      final raw = await _store.read('published');
+      final raw = await _store.read(_publishedCacheKey);
       if (raw != null) {
         cache = HomeConfigMapper.object(jsonDecode(raw));
         snapshot = mapper.parse(HomeConfigMapper.object(cache['data']));
       }
     } catch (_) {
       cache = null;
+    }
+    if (cache == null && !_closed) {
+      // On upgrade the legacy snapshot can render immediately. Its validator
+      // belongs to the old endpoint and must never enter the v2 cache.
+      try {
+        final raw = await _store.read('published');
+        if (raw != null) {
+          final legacy = HomeConfigMapper.object(jsonDecode(raw));
+          snapshot = mapper.parse(HomeConfigMapper.object(legacy['data']));
+        }
+      } catch (_) {
+        /* Keep the bundled snapshot when the legacy cache is unavailable. */
+      }
     }
     if (_closed) return snapshot;
     _cachedDocument ??= cache;
@@ -111,7 +127,7 @@ class DioHomeRepository
     try {
       final url = base
           .replace(path: '${base.path.replaceFirst(RegExp(r'/+$'), '')}/')
-          .resolve('api/home-config/published');
+          .resolve('api/home-config/published-v2');
       final signed = await signing?.prepare(
         url,
         service: ApiService.sdk,
@@ -144,7 +160,7 @@ class DioHomeRepository
       _snapshot = snapshot;
       if (changed) _published.add(snapshot);
       try {
-        await _store.write('published', jsonEncode(document));
+        await _store.write(_publishedCacheKey, jsonEncode(document));
       } catch (_) {
         /* Keep the current snapshot if background cache persistence fails. */
       }

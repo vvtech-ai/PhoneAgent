@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/design/dou/dou_layout_scope.dart';
 import '../../domain/translation_call_view.dart';
 import 'translation_environment_indicator.dart';
 
@@ -15,6 +16,7 @@ class TranslationCallIdentity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = translationEnvironmentColor(state.environment.overall);
+    final dou = DouLayoutScope.dataOf(context).enabled;
     final minutes = (state.elapsedSeconds ~/ 60).toString().padLeft(2, '0');
     final seconds = (state.elapsedSeconds % 60).toString().padLeft(2, '0');
     return Column(
@@ -22,8 +24,9 @@ class TranslationCallIdentity extends StatelessWidget {
       children: [
         Text(
           target,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          maxLines: dou ? null : 1,
+          overflow: dou ? TextOverflow.visible : TextOverflow.ellipsis,
+          textAlign: dou ? TextAlign.center : null,
           style: const TextStyle(
             color: Colors.white,
             fontSize: 24,

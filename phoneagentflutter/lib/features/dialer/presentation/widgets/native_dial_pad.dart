@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/design/dou/dou_layout_scope.dart';
 
 class NativeDialPad extends StatelessWidget {
   const NativeDialPad({super.key, this.onDigit});
@@ -33,6 +34,14 @@ class NativeDialPad extends StatelessWidget {
   ];
   static double keyHeight(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context);
+    final dou = DouLayoutScope.metricsOf(context);
+    if (dou.enabled) {
+      final normal = dou.wide && !dou.short ? 56.0 : 48.0;
+      return (scale.scale(24) * 1.2 + scale.scale(9) * 1.2 + 8).clamp(
+        normal,
+        double.infinity,
+      );
+    }
     return (scale.scale(24) * 1.2 + scale.scale(9) * 1.2 + 12).clamp(
       64,
       double.infinity,

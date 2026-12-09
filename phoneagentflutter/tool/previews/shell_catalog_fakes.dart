@@ -2,6 +2,7 @@ import 'package:phone_agent/features/home/domain/home_defaults.dart';
 import 'package:phone_agent/features/home/domain/home_config.dart';
 // Shared by the debug Web workbench and VM tests. No test-framework dependency.
 import 'package:phone_agent/features/call_models/domain/call_models.dart';
+import 'package:phone_agent/features/call_models/domain/call_model_price.dart';
 
 class FakeHomeRepository implements HomeRepository {
   FakeHomeRepository({this.translationEnabled = false});
@@ -56,6 +57,12 @@ class FakeCallModelRepository implements CallModelRepository {
       available: true,
       active: provider == 'QWEN_OMNI_PLUS',
       multiplier: 1,
+      price: const CallModelPrice(
+        firstMinutePoints: 100,
+        firstPeriodDurationMs: 60000,
+        blockDurationSeconds: 6,
+        blockPoints: 10,
+      ),
     ),
     CallModel(
       id: 'DOUBAO',
@@ -64,12 +71,24 @@ class FakeCallModelRepository implements CallModelRepository {
       available: true,
       active: provider == 'DOUBAO',
       multiplier: 2,
+      price: const CallModelPrice(
+        firstMinutePoints: 110,
+        firstPeriodDurationMs: 60000,
+        blockDurationSeconds: 6,
+        blockPoints: 11,
+      ),
       supportsVoiceClone: doubaoSupportsVoiceClone,
     ),
     if (includeCloneModels)
       CallModel(
         id: 'DOUBAO_SEEDUPLEX_3_0',
         name: 'Seeduplex V3',
+        price: const CallModelPrice(
+          firstMinutePoints: 150,
+          firstPeriodDurationMs: 60000,
+          blockDurationSeconds: 6,
+          blockPoints: 15,
+        ),
         description: '合成克隆模型',
         available: true,
         active: provider == 'DOUBAO_SEEDUPLEX_3_0',

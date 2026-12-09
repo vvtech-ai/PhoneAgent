@@ -13,6 +13,37 @@ HomeCard _card(int index) => HomeCard(
 );
 
 void main() {
+  testWidgets('DIY opening stays in selection data and is not a subtitle', (
+    tester,
+  ) async {
+    const card = HomeCard(
+      id: 'diy-skill-private',
+      title: '自定义邀约',
+      subtitle: '需要邀请谁？',
+      opening: '需要邀请谁？',
+      status: HomeCardStatus.enabled,
+      action: HomeAction.skill,
+      skillId: 'private',
+      diyVersion: 2,
+    );
+    HomeCard? selected;
+    await _host(
+      tester,
+      TargetPlatform.android,
+      [_card(1), card],
+      false,
+      (value) => selected = value,
+    );
+    await tester.tap(find.text('打开'));
+    await tester.pumpAndSettle();
+    expect(find.text(card.opening), findsNothing);
+    expect(find.bySemanticsLabel(card.title), findsOneWidget);
+    expect(find.text(_card(1).subtitle), findsOneWidget);
+    await tester.tap(find.text(card.title));
+    await tester.pumpAndSettle();
+    expect(selected, same(card));
+  });
+
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
     testWidgets(
       '$platform short big text skill list scrolls to selection and closes',

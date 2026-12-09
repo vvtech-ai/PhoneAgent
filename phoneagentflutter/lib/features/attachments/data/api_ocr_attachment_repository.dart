@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'ocr_object_uploader.dart';
-import '../../../../core/network/account_api.dart';
-import '../../../../core/network/account_session.dart';
+import '../../../core/network/account_api.dart';
+import '../../../core/network/account_session.dart';
 import '../domain/ocr_attachment.dart';
 import '../domain/ocr_persistence.dart';
 

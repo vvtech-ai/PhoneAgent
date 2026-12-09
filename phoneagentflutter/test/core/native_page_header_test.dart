@@ -1,9 +1,60 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phone_agent/core/design/dou/dou_layout_scope.dart';
+import 'package:phone_agent/core/design/native_page_background.dart';
 import 'package:phone_agent/core/design/native_page_header.dart';
 
 void main() {
+  testWidgets(
+    'Duo app bar reveals the page gradient and honors explicit colors',
+    (tester) async {
+      Future<Color?> rendered({
+        bool duo = true,
+        bool gradient = true,
+        Color? barColor,
+        Color? themeColor,
+      }) async {
+        final page = Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: NativePageAppBar(
+            title: '声音训练',
+            textScaler: TextScaler.noScaling,
+            backgroundColor: barColor,
+          ),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(
+              appBarTheme: AppBarTheme(backgroundColor: themeColor),
+            ),
+            home: DouLayoutScope(
+              data: DouLayoutData(enabled: duo),
+              child: gradient ? NativePageBackground(child: page) : page,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        return tester
+            .widget<Material>(
+              find
+                  .descendant(
+                    of: find.byType(AppBar),
+                    matching: find.byType(Material),
+                  )
+                  .first,
+            )
+            .color;
+      }
+
+      expect(await rendered(), Colors.transparent);
+      expect(await rendered(duo: false), isNot(Colors.transparent));
+      expect(await rendered(gradient: false), isNot(Colors.transparent));
+      expect(await rendered(barColor: Colors.white), Colors.white);
+      expect(await rendered(themeColor: Colors.blue), Colors.blue);
+    },
+  );
+
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
     for (final width in [320.0, 390.0, 430.0]) {
       for (final scale in [1.0, 2.0]) {

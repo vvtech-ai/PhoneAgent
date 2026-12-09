@@ -1,4 +1,6 @@
+import 'dart:ui' show Tristate;
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:phone_agent/features/contacts/presentation/widgets/contact_remark_editor_action.dart';
 import 'package:flutter/semantics.dart';
@@ -49,7 +51,7 @@ void main() {
             SemanticsNode field() {
               final found = <SemanticsNode>[];
               void visit(SemanticsNode node) {
-                if (node.hasFlag(SemanticsFlag.isTextField) &&
+                if (node.flagsCollection.isTextField &&
                     node.label.contains('联系人备注')) {
                   found.add(node);
                 }
@@ -75,7 +77,7 @@ void main() {
             expect(field().value, '合成原备注');
             await tester.tap(find.byType(TextFormField));
             await tester.pumpAndSettle();
-            expect(field().hasFlag(SemanticsFlag.isFocused), true);
+            expect(field().flagsCollection.isFocused == Tristate.isTrue, true);
             expect(
               field().getSemanticsData().hasAction(SemanticsAction.setText),
               true,

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
+
 import '../../../../core/diagnostics/diagnostic_event.dart';
 import '../../../../core/diagnostics/media_diagnostics.dart';
 import '../../../../core/network/signing/c1_transport.dart';
@@ -16,15 +17,14 @@ part 'task_tts_session_connection.dart';
 /// when no first PCM arrives.
 class TaskTtsSession {
   TaskTtsSession({
-    VoiceSocketConnector connector = connectVoiceSocket,
+    this._connector = connectVoiceSocket,
     Duration firstAudioTimeout = const Duration(seconds: 5),
     this.maxAudioBytes = 16 * 1024 * 1024,
     this.diagnostics,
     this.reuseEnabled = true,
     Duration heartbeatInterval = const Duration(seconds: 15),
     int maxRecoveryRetries = 1,
-  }) : _connector = connector,
-       firstAudioTimeout = _safeFirstAudioTimeout(firstAudioTimeout),
+  }) : firstAudioTimeout = _safeFirstAudioTimeout(firstAudioTimeout),
        heartbeatInterval = _safeHeartbeatInterval(heartbeatInterval),
        _maxRecoveryRetries = maxRecoveryRetries.clamp(0, 1) {
     _wire = _newWire();

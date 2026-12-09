@@ -1,7 +1,10 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import '../widgets/call_model_selection_feedback.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../../app/business_providers.dart';
 import '../../../../app/call_model_refresh_providers.dart';
 import '../../../../app/commerce_providers.dart';
@@ -12,13 +15,20 @@ import 'call_models_page.dart';
 
 /// Owns only this modal's latency requests, independent of the home sheet.
 class CallModelSheet extends ConsumerStatefulWidget {
-  const CallModelSheet({super.key, this.selectedModelId});
+  const CallModelSheet({
+    super.key,
+    this.selectedModelId,
+    this.supportsSpeakingHabitsOnly = false,
+  });
+
   final String? selectedModelId;
+  final bool supportsSpeakingHabitsOnly;
 
   static Future<CallModel?> open(
     BuildContext context, {
     String? selectedModelId,
-  }) => showModalBottomSheet<CallModel>(
+    bool supportsSpeakingHabitsOnly = false,
+  }) => showDouModalBottomSheet<CallModel>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -29,7 +39,10 @@ class CallModelSheet extends ConsumerStatefulWidget {
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
     clipBehavior: Clip.antiAlias,
-    builder: (_) => CallModelSheet(selectedModelId: selectedModelId),
+    builder: (_) => CallModelSheet(
+      selectedModelId: selectedModelId,
+      supportsSpeakingHabitsOnly: supportsSpeakingHabitsOnly,
+    ),
   );
 
   @override
@@ -104,7 +117,18 @@ class _SheetState extends ConsumerState<CallModelSheet>
       });
       return const SizedBox.shrink();
     }
-    final models = ref.watch(callModelControllerProvider);
+    final source = ref.watch(callModelControllerProvider);
+    final catalog = source.catalog;
+    final models = widget.supportsSpeakingHabitsOnly && catalog != null
+        ? source.copy(
+            catalog: CallModelCatalog(
+              catalog.activeProvider,
+              catalog.models
+                  .where((model) => model.supportsContactSpeakingHabits)
+                  .toList(),
+            ),
+          )
+        : source;
     final membership = ref.watch(catalogControllerProvider);
     final controller = ref.read(callModelControllerProvider.notifier);
     _syncModels(models.catalog?.models ?? const []);
@@ -131,6 +155,20 @@ class _SheetState extends ConsumerState<CallModelSheet>
           onRetry: controller.load,
           onVoices: (_) {},
           onSelect: (model) async {
+            if (widget.supportsSpeakingHabitsOnly &&
+                ref
+                        .read(callModelControllerProvider)
+                        .catalog
+                        ?.models
+                        .any(
+                          (current) =>
+                              current.id == model.id &&
+                              current.supportsContactSpeakingHabits &&
+                              current.available,
+                        ) !=
+                    true) {
+              return;
+            }
             if (await selectCallModelWithFeedback(
                   context,
                   controller,

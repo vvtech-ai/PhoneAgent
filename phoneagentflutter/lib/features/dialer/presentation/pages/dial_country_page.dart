@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../../core/design/dou/dou_page_layout.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/design/native_page_header.dart';
 import '../widgets/dial_country_rows.dart';
@@ -63,124 +64,132 @@ class _DialCountryPageState extends State<DialCountryPage> {
         .toList();
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FC),
-      body: SafeArea(
-        child: Column(
-          children: [
-            NativePageHeader(title: '选择国家或地区', onBack: _finish),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: TextField(
-                key: const Key('dial-country-search'),
-                style: const TextStyle(fontSize: 15, color: Color(0xFF202228)),
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => FocusScope.of(context).unfocus(),
-                decoration: InputDecoration(
-                  hintText: '搜索国家、地区或区号',
-                  hintStyle: const TextStyle(
-                    fontSize: 15,
-                    color: Color(0xFF98A2B3),
-                  ),
-                  prefixIcon: const Icon(
-                    Icons.search,
-                    size: 20,
-                    color: Color(0xFF98A2B3),
-                  ),
-                  filled: true,
-                  fillColor: const Color(0xFFEFF1F5),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 13,
-                    vertical: 11,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide.none,
-                  ),
+      body: DouPageLayout(
+        child: SafeArea(
+          child: Column(
+            children: [
+              NativePageHeader(title: '选择国家或地区', onBack: _finish),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 8,
                 ),
-                onChanged: (value) => setState(() => _query = value.trim()),
+                child: TextField(
+                  key: const Key('dial-country-search'),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: Color(0xFF202228),
+                  ),
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => FocusScope.of(context).unfocus(),
+                  decoration: InputDecoration(
+                    hintText: '搜索国家、地区或区号',
+                    hintStyle: const TextStyle(
+                      fontSize: 15,
+                      color: Color(0xFF98A2B3),
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      size: 20,
+                      color: Color(0xFF98A2B3),
+                    ),
+                    filled: true,
+                    fillColor: const Color(0xFFEFF1F5),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 13,
+                      vertical: 11,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  onChanged: (value) => setState(() => _query = value.trim()),
+                ),
               ),
-            ),
-            Expanded(
-              child: Stack(
-                children: [
-                  SingleChildScrollView(
-                    key: const Key('dial-country-list'),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (widget.location != null) widget.location!,
-                        if (rows.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.only(top: 48),
-                            child: Text(
-                              '暂无匹配的国家或地区',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFF98A2B3),
+              Expanded(
+                child: Stack(
+                  children: [
+                    SingleChildScrollView(
+                      key: const Key('dial-country-list'),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (widget.location != null) widget.location!,
+                          if (rows.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.only(top: 48),
+                              child: Text(
+                                '暂无匹配的国家或地区',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Color(0xFF98A2B3),
+                                ),
                               ),
                             ),
-                          ),
-                        if (_query.isEmpty) ...[
-                          DialCountrySectionHeader(
-                            key: _sections['G20'],
-                            title: 'G20',
-                          ),
-                          for (final country in rows.where(
-                            (country) => country.inG20,
-                          ))
-                            _row(country, g20: true),
-                          for (final title in _sections.keys.where(
-                            (title) => title != 'G20',
-                          )) ...[
+                          if (_query.isEmpty) ...[
                             DialCountrySectionHeader(
-                              key: _sections[title],
-                              title: title,
+                              key: _sections['G20'],
+                              title: 'G20',
                             ),
                             for (final country in rows.where(
-                              (country) => country.section == title,
+                              (country) => country.inG20,
                             ))
-                              _row(country),
-                          ],
-                        ] else
-                          for (final country in rows) _row(country),
-                      ],
-                    ),
-                  ),
-                  if (_query.isEmpty)
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: DialCountryIndex(
-                        sections: _sections.keys.toList(),
-                        onSection: _jump,
+                              _row(country, g20: true),
+                            for (final title in _sections.keys.where(
+                              (title) => title != 'G20',
+                            )) ...[
+                              DialCountrySectionHeader(
+                                key: _sections[title],
+                                title: title,
+                              ),
+                              for (final country in rows.where(
+                                (country) => country.section == title,
+                              ))
+                                _row(country),
+                            ],
+                          ] else
+                            for (final country in rows) _row(country),
+                        ],
                       ),
                     ),
-                  if (_feedback != null && _query.isEmpty)
-                    Center(
-                      child: IgnorePointer(
-                        child: Container(
-                          width: 72,
-                          height: 72,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: const Color(0xCC344054),
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Text(
-                            _feedback!,
-                            key: const Key('dial-index-feedback'),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: _feedback == 'G20' ? 22 : 32,
+                    if (_query.isEmpty)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: DialCountryIndex(
+                          sections: _sections.keys.toList(),
+                          onSection: _jump,
+                        ),
+                      ),
+                    if (_feedback != null && _query.isEmpty)
+                      Center(
+                        child: IgnorePointer(
+                          child: Container(
+                            width: 72,
+                            height: 72,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: const Color(0xCC344054),
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Text(
+                              _feedback!,
+                              key: const Key('dial-index-feedback'),
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: _feedback == 'G20' ? 22 : 32,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

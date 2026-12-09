@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
 import '../../../core/storage/app_local_storage.dart';
 import '../../../core/storage/preference_operation_queue.dart';
 import '../domain/original_audio_settings.dart';
@@ -8,14 +10,14 @@ class SecureOriginalAudioStore implements OriginalAudioStore {
   const SecureOriginalAudioStore(
     this.scope, {
     this.legacyRead,
-    FlutterSecureStorage storage = const AppLocalStorage(
+    this._storage = const AppLocalStorage(
       preference: true,
       aOptions: AndroidOptions(encryptedSharedPreferences: true),
       iOptions: IOSOptions(
         accessibility: KeychainAccessibility.unlocked_this_device,
       ),
     ),
-  }) : _storage = storage;
+  });
   final String scope;
   final FlutterSecureStorage _storage;
   final Future<OriginalAudioSettings?> Function()? legacyRead;

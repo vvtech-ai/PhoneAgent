@@ -1,6 +1,8 @@
 package com.vvtech.phone_agent.diagnostics
 
 import android.app.Application
+import com.google.mlkit.common.MlKit
+import com.vvtech.phone_agent.StartupPrivacy
 import com.vvtech.phone_agent.TrustedCallerIncomingRuntime
 import android.os.Looper
 import android.security.keystore.KeyGenParameterSpec
@@ -16,6 +18,8 @@ class NativeCrashApplication : Application() {
     lateinit var crashRecorder: NativeCrashRecorder
         private set
 
+    private var mlKitStarted = false
+
     override fun onCreate() {
         super.onCreate()
         crashStore = CrashSummaryStore(File(noBackupFilesDir, "native-diagnostics-v1"), ::key)
@@ -23,7 +27,17 @@ class NativeCrashApplication : Application() {
             crashStore::save, Thread.getDefaultUncaughtExceptionHandler(),
         ) { it === Looper.getMainLooper().thread }
         Thread.setDefaultUncaughtExceptionHandler(crashRecorder)
+        if (StartupPrivacy.accepted(this)) startBusiness()
+    }
+
+    fun startBusiness() {
+        if (StartupPrivacy.businessStarted || !StartupPrivacy.accepted(this)) return
+        if (!mlKitStarted) {
+            MlKit.initialize(this)
+            mlKitStarted = true
+        }
         TrustedCallerIncomingRuntime.shared(this).initializeAtStartup()
+        StartupPrivacy.markBusinessStarted(this)
     }
 
     @Synchronized

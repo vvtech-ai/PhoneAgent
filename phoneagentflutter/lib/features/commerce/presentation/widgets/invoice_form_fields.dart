@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/design/native_radio_registry.dart';
+
 class InvoiceFormField extends StatelessWidget {
   const InvoiceFormField({
     super.key,
@@ -103,12 +105,13 @@ class InvoiceChoiceRow extends StatelessWidget {
                         height: 44,
                         child: Radio<String>(
                           value: entry.key,
-                          groupValue: selected,
+                          groupRegistry: NativeRadioRegistry<String>(
+                            groupValue: selected,
+                            onChanged: (value) => onChanged(value!),
+                          ),
+                          enabled: !disabled.contains(entry.key),
                           visualDensity: VisualDensity.compact,
                           activeColor: const Color(0xFF1677FF),
-                          onChanged: disabled.contains(entry.key)
-                              ? null
-                              : (value) => onChanged(value!),
                         ),
                       ),
                       const SizedBox(width: 5),

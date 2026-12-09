@@ -1,6 +1,7 @@
 import '../../domain/clone_enrollment.dart';
 import '../../domain/clone_candidate.dart';
 import 'clone_candidate_controller.dart';
+import 'clone_flow_presentation.dart';
 import 'clone_flow_state.dart';
 
 bool exposesCloneCandidate(CloneCandidateState? value) =>
@@ -17,7 +18,7 @@ CloneFlowState presentCloneCandidate(
   String? chargeNoticeId,
 }) {
   final item = value.candidate;
-  final ready = exposesCloneCandidate(value) && item!.ready;
+  final ready = exposesCloneCandidate(value) && (item!.ready || item.published);
   final canUse =
       value.phase == CandidatePhase.settled &&
       ready &&
@@ -36,7 +37,7 @@ CloneFlowState presentCloneCandidate(
   return current.copy(
     chargeNoticeId: charged ? chargeNoticeId : null,
     chargeNotice: charged
-        ? '本次扣除 ✦${item.chargedPoints} 积分，剩余 ✦${item.remainingPoints} 积分'
+        ? cloneChargeNotice(item.chargedPoints, item.remainingPoints!)
         : null,
     creationFailed: creationFailed,
     creationModelError: !creationFailed

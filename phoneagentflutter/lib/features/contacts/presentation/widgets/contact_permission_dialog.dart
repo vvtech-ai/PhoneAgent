@@ -1,3 +1,4 @@
+import '../../../../core/design/dou/dou_modal_region.dart';
 import '../../../../core/design/native_business_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +11,7 @@ Future<bool> showContactPermissionDialog(
   final ios = Theme.of(context).platform == TargetPlatform.iOS;
   final blockingConsent = !ios && kind == ContactPermissionDialogKind.consent;
   if (ios || blockingConsent) {
-    return await showGeneralDialog<bool>(
+    return await showDouGeneralDialog<bool>(
           context: context,
           barrierDismissible: ios,
           barrierLabel: '关闭通讯录权限说明',

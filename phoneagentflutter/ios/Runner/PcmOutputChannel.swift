@@ -52,6 +52,7 @@ final class PcmOutputChannel: NSObject, FlutterPlugin {
     let output = Output(id, rate, format, session)
     output.callAudioId = callAudioId
     output.queuedTranslation = queuedTranslation
+    output.monitor = communication && !duplex && !queuedTranslation
     current = output
     var phase = "category"
     do {
@@ -62,7 +63,10 @@ final class PcmOutputChannel: NSObject, FlutterPlugin {
         output.routes = PcmCommunicationRoute(session)
       } else if communication {
         output.routes = PcmCommunicationRoute(session)
-        try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.allowBluetooth])
+        // Keep receiver routing without the playback attenuation of a chat
+        // mode without voice processing. The monitor graph only owns output.
+        try session.setCategory(.playAndRecord, mode: output.monitor ? .default : .voiceChat,
+                                options: [.allowBluetooth])
       } else { try session.setCategory(.playback, mode: .default, options: []) }
       phase = "activation"
       if !duplex { try session.setActive(true) }
@@ -88,6 +92,11 @@ final class PcmOutputChannel: NSObject, FlutterPlugin {
   private func play(_ id: String, _ data: Data?, _ result: @escaping FlutterResult, enqueue: Bool = false) {
     guard let output = current, output.id == id, !output.stopped, output.enabled else {
       result(failure("output_interrupted")); return
+    }
+    do { try recoverMonitorOutput(output) }
+    catch {
+      result(monitorRecoveryFailure(output, error))
+      return
     }
     guard !enqueue || output.queuedTranslation else { result(failure("output_invalid")); return }
     guard let data = data, !data.isEmpty, data.count % 2 == 0,
@@ -116,8 +125,13 @@ final class PcmOutputChannel: NSObject, FlutterPlugin {
         completionCallbackType: .dataPlayedBack) { [weak self, weak output] _ in
       DispatchQueue.main.async {
         guard let self = self, let output = output,
-              self.current === output, !output.stopped,
-              let completed = output.pending.removeValue(forKey: token) else { return }
+              self.current === output, !output.stopped, output.pending[token] != nil else { return }
+        do { try self.recoverMonitorOutput(output) }
+        catch {
+          _ = self.monitorRecoveryFailure(output, error)
+          return
+        }
+        guard let completed = output.pending.removeValue(forKey: token) else { return }
         output.pendingBytes -= completed.0
         output.playedBuffers += 1
         if output.pendingBytes == 0 { output.emptyTransitions += 1 }
@@ -176,9 +190,12 @@ final class PcmOutputChannel: NSObject, FlutterPlugin {
     output.enabled = false
     cancelPending(output, "output_interrupted")
     output.player.stop() // Discard queued buffers, not a pause-and-replay backlog.
-    if enabled { output.player.play() }
     output.enabled = enabled
-    result(true)
+    do {
+      if output.monitor { try recoverMonitorOutput(output) }
+      else if enabled { output.player.play() }
+      result(true)
+    } catch { result(monitorRecoveryFailure(output, error)) }
   }
 
   private func route(_ id: String, _ select: String?, _ result: @escaping FlutterResult) {
@@ -187,8 +204,26 @@ final class PcmOutputChannel: NSObject, FlutterPlugin {
     }
     do {
       if let select = select { try routes.select(select) }
-      result(try routes.snapshot())
+      let snapshot = try routes.snapshot()
+      try recoverMonitorOutput(output)
+      result(snapshot)
     } catch { result(failure("output_route_failed")) }
+  }
+
+  private func recoverMonitorOutput(_ output: Output) throws {
+    guard output.monitor, !output.engine.isRunning || (output.enabled && !output.player.isPlaying) else { return }
+    // The player discards queued buffers when the engine loses its hardware
+    // format. Reject those buffers without ending the live monitoring stream.
+    cancelPending(output, "output_route_changed")
+    output.player.stop()
+    if !output.engine.isRunning { try output.engine.start() }
+    if output.enabled { output.player.play() }
+  }
+
+  private func monitorRecoveryFailure(_ output: Output, _ error: Error) -> FlutterError {
+    let details = failureDetails(error, phase: "routeRecovery", output: output)
+    _ = release(output)
+    return failure("output_play_failed", details: details)
   }
 
   private func release(_ output: Output, reason: String = "output_interrupted") -> Bool {
@@ -226,6 +261,17 @@ final class PcmOutputChannel: NSObject, FlutterPlugin {
 
   private func observe() {
     let center = NotificationCenter.default
+    observers.append(center.addObserver(forName: .AVAudioEngineConfigurationChange,
+        object: nil, queue: nil) { [weak self] note in
+      guard let engine = note.object as? AVAudioEngine else { return }
+      // Leave AVAudioEngine's notification queue before touching the graph.
+      DispatchQueue.main.async { [weak self, weak engine] in
+        guard let self = self, let engine = engine, let output = self.current,
+              output.engine === engine, output.monitor, !output.stopped else { return }
+        do { try self.recoverMonitorOutput(output) }
+        catch { _ = self.monitorRecoveryFailure(output, error) }
+      }
+    })
     for name in [UIApplication.didEnterBackgroundNotification,
                  AVAudioSession.mediaServicesWereLostNotification,
                  TranslationCallAudioOwner.lost] {
@@ -305,6 +351,7 @@ final class PcmOutputChannel: NSObject, FlutterPlugin {
     var enabled = true
     var failureDetails: [String: Any]?
     var duplex = false
+    var monitor = false
     var routes: PcmCommunicationRoute?
     init(_ id: String, _ rate: Int, _ format: AVAudioFormat, _ session: AVAudioSession) {
       self.id = id

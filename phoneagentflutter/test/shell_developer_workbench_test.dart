@@ -1,4 +1,5 @@
 import 'support/pump_ui_transitions.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:phone_agent/app/phone_agent_app.dart';
 import 'package:phone_agent/features/dialer/domain/dial_recent_call.dart';
 import 'package:phone_agent/features/settings/data/preview_outbound_number_repository.dart';
 import 'package:phone_agent/features/settings/presentation/pages/developer_tools_route.dart';
+
 import '../tool/previews/migration_workbench.dart';
 import '../tool/previews/workbench_catalog.dart';
 
@@ -50,8 +52,8 @@ void main() {
 
       Future<void> key(String id) => tap(find.byKey(ValueKey(id)));
       Future<void> back() async {
-        if (find.byTooltip('返回').evaluate().isNotEmpty) {
-          await tester.tap(find.byTooltip('返回'));
+        if (find.bySemanticsLabel('返回').evaluate().isNotEmpty) {
+          await tester.tap(find.bySemanticsLabel('返回'));
         } else {
           await tester.pageBack();
         }
@@ -78,9 +80,9 @@ void main() {
       expect(find.byType(DeveloperToolsRoute), findsOneWidget);
       expect(find.text('固定外呼号码加载失败，请重试读取'), findsNothing);
       expect(find.text('尚未配置固定外呼号码'), findsOneWidget);
-      final repository =
-          container.read(outboundNumberRepositoryProvider)
-              as PreviewOutboundNumberRepository;
+      final repository = container.read(
+        outboundNumberRepositoryProvider,
+      ) as PreviewOutboundNumberRepository;
       Future<void> edit() async {
         await tester.drag(find.byType(ListView).last, const Offset(0, 1800));
         await tester.pumpUntilUiSettled();

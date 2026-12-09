@@ -1,10 +1,13 @@
 import '../../support/pump_ui_transitions.dart';
+
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:phone_agent/features/call_models/domain/call_model_quality.dart';
 import 'package:phone_agent/features/call_models/presentation/pages/call_models_page.dart';
+
 import '../../../tool/previews/shell_preview.dart';
 
 class _Port implements CallModelQualityRepository {
@@ -56,6 +59,7 @@ void main() {
         expect(visibleLabels(), isNot(contains('打开拨号盘')));
         expect(visibleLabels(), isNot(contains(contains('通话模型：QwenOmniPlus'))));
         expect(find.bySemanticsLabel('正在刷新模型状态'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('正在加载模型状态')), findsWidgets);
         await tester.tap(find.bySemanticsLabel('关闭'));
         await tester.pump(const Duration(milliseconds: 400));
         expect(find.byType(CallModelsPage), findsNothing);
@@ -84,6 +88,7 @@ void main() {
         });
         await tester.pumpUntilUiSettled();
         expect(find.text('199ms'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('正在加载模型状态')), findsNothing);
         await tester.tap(find.bySemanticsLabel('刷新模型状态'));
         await tester.pump();
         expect(port.pending.length, 3);
@@ -100,6 +105,8 @@ void main() {
           findsOneWidget,
         );
         await tester.pumpWidget(const SizedBox());
+        // The iOS preview's native Duo unwatch has a bounded channel timeout.
+        await tester.pump(const Duration(milliseconds: 350));
         await tester.pumpUntilUiSettled();
         expect(tester.takeException(), isNull);
         semantics.dispose();

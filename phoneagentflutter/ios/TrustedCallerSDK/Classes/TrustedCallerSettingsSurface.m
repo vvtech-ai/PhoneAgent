@@ -11,6 +11,11 @@
 #import <KXSDK/KXSSDK-Swift.h>
 #endif
 
+@interface TrustedCallerSettingsNavigationController : UINavigationController
+@end
+@implementation TrustedCallerSettingsNavigationController
+@end
+
 @interface TrustedCallerDismissProxy : NSObject <UIAdaptivePresentationControllerDelegate
 #if !TARGET_OS_SIMULATOR
     , KXSetViewControllerDelete
@@ -38,9 +43,18 @@
 @end
 
 @implementation TrustedCallerSettingsSurface
++ (BOOL)isSettingsPresentation:(UIViewController *)controller {
+    return [controller isKindOfClass:TrustedCallerSettingsNavigationController.class];
+}
+- (void)reportGeometryChangeInWindow:(UIWindow *)window {
+    if (window && self.geometryDidChange) self.geometryDidChange(window);
+}
 - (instancetype)initWithHost:(UIViewController *)host {
     if ((self = [super init])) { _host = host; _pending = [NSMutableArray array]; }
     return self;
+}
+- (void)updateHost:(UIViewController *)host {
+    self.host = host;
 }
 - (void)configureIdentityOverlayWithMessenger:(NSObject<FlutterBinaryMessenger> *)messenger {
     __weak typeof(self) weakSelf = self;
@@ -153,7 +167,11 @@
 }
 - (void)openSettings:(TrustedCallerSurfaceOwner *)owner reply:(TrustedCallerSurfaceReply)reply {
     if (![self readyFor:owner reply:reply]) return;
-    if (self.openRequest || !self.host.viewIfLoaded.window || self.host.presentedViewController) {
+    UIViewController *host = self.host;
+    UIWindow *window = host.viewIfLoaded.window;
+    if (self.openRequest || !window ||
+        window.windowScene.activationState == UISceneActivationStateUnattached ||
+        window.windowScene.activationState == UISceneActivationStateBackground || host.presentedViewController) {
         reply(nil, @"SDK_SURFACE_BUSY");
         return;
     }
@@ -204,17 +222,23 @@
             intro.onExit = proxy.onExit;
             root = intro;
         }
-        UINavigationController *navigation = [[UINavigationController alloc] initWithRootViewController:root];
+        UINavigationController *navigation = [[TrustedCallerSettingsNavigationController alloc] initWithRootViewController:root];
         navigation.navigationBarHidden = YES;
         navigation.modalPresentationStyle = UIModalPresentationFullScreen;
         self.navigation = navigation;
         self.dismissProxy = proxy;
         navigation.presentationController.delegate = proxy;
-        [self.host presentViewController:navigation animated:YES completion:nil];
+        [host presentViewController:navigation animated:YES completion:^{
+            if (weakSelf.navigation == navigation) [weakSelf reportGeometryChangeInWindow:window];
+        }];
     } @catch (NSException *exception) {
         UINavigationController *navigation = self.navigation;
         [self closePresentation];
-        if (navigation.presentingViewController) [navigation dismissViewControllerAnimated:NO completion:nil];
+        if (navigation.presentingViewController) {
+            [navigation dismissViewControllerAnimated:NO completion:^{
+                [self reportGeometryChangeInWindow:window];
+            }];
+        }
         [self finish:request fields:nil error:@"SDK_OPEN_FAILED"];
     }
 #else
@@ -223,8 +247,10 @@
 }
 - (void)finishPresentation:(TrustedCallerSurfaceRequest *)request {
     UINavigationController *navigation = self.navigation;
+    UIWindow *window = self.host.viewIfLoaded.window;
     [self closePresentation];
     void (^finish)(void) = ^{
+        [self reportGeometryChangeInWindow:window];
         if (request.completed) return;
         if ([self.owner matches:request.owner]) [self finish:request fields:@{} error:nil];
         else [self finish:request fields:nil error:@"SDK_SURFACE_CLOSED"];
@@ -242,6 +268,7 @@
 - (void)releaseSurface:(TrustedCallerSurfaceOwner *)owner { if ([self.owner matches:owner]) [self close]; }
 - (void)close {
     UINavigationController *navigation = self.navigation;
+    UIWindow *window = self.host.viewIfLoaded.window;
     [self closePresentation];
     self.owner = nil;
     self.ready = NO;
@@ -250,6 +277,10 @@
     for (TrustedCallerSurfaceRequest *request in requests) {
         [request finishWithFields:nil errorCode:@"SDK_SURFACE_CLOSED"];
     }
-    if (navigation.presentingViewController) [navigation dismissViewControllerAnimated:NO completion:nil];
+    if (navigation.presentingViewController) {
+        [navigation dismissViewControllerAnimated:NO completion:^{
+            [self reportGeometryChangeInWindow:window];
+        }];
+    }
 }
 @end

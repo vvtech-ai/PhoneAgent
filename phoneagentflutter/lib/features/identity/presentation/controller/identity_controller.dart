@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../domain/identity_profile.dart';
 import '../../domain/identity_deletion_cleanup.dart';
 
@@ -49,11 +50,8 @@ class IdentityState {
 }
 
 class IdentityController extends StateNotifier<IdentityState> {
-  IdentityController(
-    this._repository, {
-    IdentityDeletionCleanup Function()? createDeletionCleanup,
-  }) : _createDeletionCleanup = createDeletionCleanup,
-       super(const IdentityState());
+  IdentityController(this._repository, {this._createDeletionCleanup})
+    : super(const IdentityState());
   final IdentityRepository _repository;
   final IdentityDeletionCleanup Function()? _createDeletionCleanup;
   IdentityDeletionCleanup? _cleanup;

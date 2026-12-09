@@ -16,6 +16,7 @@ CloneFlowController flow(
   Future<int> Function()? points,
   Future<List<CloneCreationModel>> Function()? models,
   void Function(CloneCandidate, bool)? onBilling,
+  CloneFlowRecordings? recordings,
 }) => CloneFlowController(
   CloneCreationLaunch(
     const CloneCreationModel(
@@ -32,11 +33,13 @@ CloneFlowController flow(
     completion: ports,
     capture: () => ports.capture,
     player: ports,
-    recordings: CloneFlowRecordings(
-      read: ports.readRecording,
-      save: ports.save,
-      clear: ports.clear,
-    ),
+    recordings:
+        recordings ??
+        CloneFlowRecordings(
+          read: ports.readRecording,
+          save: ports.save,
+          clear: ports.clear,
+        ),
     points: points ?? () async => ports.points,
     models: models,
     verifiedName: () async => ports.verifiedName,
